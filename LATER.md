@@ -12,7 +12,8 @@ These ideas were deliberately left out to fit the 5-day jam. Revisit them after 
 ## Gameplay
 - More survival skills: foraging, finding water, knots, navigating by the stars and so on
 - Any fail state: timers, health, warmth or light meters
-- An inventory screen (the jam build uses gathered items automatically)
+- A full inventory with sorting, dragging or using items by hand (the jam build only has the view-only satchel)
+- Curiosities in areas 2 and 3 (the jam build has them in area 1 only)
 - Achievements and a score
 
 ## Story

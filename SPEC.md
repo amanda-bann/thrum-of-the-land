@@ -18,14 +18,51 @@ A LoFi, no-stress first-person journey through a dark, mysterious forest: a will
 
 | # | Area | Gather | Mini-game (tap-based) | Unlocks |
 |---|------|--------|-----------------------|---------|
-| 1 | Dark edge of the forest | Tinder, kindling | **Fire-building**: strike a spark, feed the flame | Light to enter area 2 |
+| 1 | Dark edge of the forest | Tinder, kindling, fuel, flint, plus optional curiosities | **Fire-building**: 5 calm steps (see "Area 1 in detail") | Light to enter area 2 |
 | 2 | Cold, deeper woods | Branches | **Shelter-building**: place branches into a shelter | Shelter from the cold, passage to area 3 |
 | 3 | Old-growth heart path | Nothing; notice tracks | **Tracking**: follow prints to find the hidden path | The heart of the forest |
 | 4 | Heart of the forest | — | **Star song**: the stag looks up, constellations play a note sequence, and you tap the stars to repeat it (3 rounds, 3 → 5 notes, one musical scale) | Ending |
 
 **Goal:** learn all three skills and reach the stag.
-**Ending (wordless, unexplained):** after the star song, a glow takes over the screen, with a vibration and a gentle screen shake, and the view drifts upward into the stars. The player can read into it whatever they like.
-**Fallback:** if the star game isn't finished by the end of day 4, the stars play their song on their own (non-interactive) and the ending continues as normal.
+**Ending (wordless, unexplained):** beneath the stag, the curiosities you found are laid out around you, a quiet "look what you found." After the star song, a glow takes over the screen, with a vibration and a gentle screen shake, and the view drifts upward into the stars. The player can read into it whatever they like.
+**Fallback:** if the star game uses up its token budget (see "Build budget") without being finished, the stars play their song on their own (non-interactive) and the ending continues as normal.
+
+## Area 1 in detail: gathering and fire-building (decided 2026-12-14)
+
+**What you can gather on the way to the fire clearing:**
+
+| Role | Items | Notes |
+|------|-------|-------|
+| Tinder (catches the spark) | dry grass, birch bark, lichen tufts, dry pine needles | On or near the main path |
+| Kindling (builds the flame) | twigs, old pine cones | On or near the main path |
+| Fuel (keeps it burning) | larger sticks | On or near the main path |
+| Spark | a flint stone | **Hidden**: half-buried by roots or glinting in a stream bed. If you pass it twice without picking it up, the wisp hovers near it. |
+| Curiosities (not needed) | bones, unusual flowers and other finds | Off to the side, for players who explore |
+
+**Arriving without everything:** the wisp waits. The fire ring shows soft outlines of whatever is missing (a tinder shape, a kindling shape, a fuel shape, the flint), and the wisp drifts back toward where those items can be found. You need at least one of each before you can start.
+
+**More is better:** extras make the fire easier or bigger. Each bonus is capped at 2 extras, so there's no grinding.
+- Extra tinder widens the spark-timing window.
+- Extra kindling makes the breathing meter fill faster.
+- Extra fuel gives a bigger final fire that lights up more of the clearing (visual only).
+
+**The fire-building mini-game:** 5 tap-only steps, none of which can fail outright.
+1. **Lay the tinder bed:** tap to place tinder in the fire ring.
+2. **Build the kindling:** tap twigs and cones to lean them into a small teepee.
+3. **Strike a spark:** tap the flint as a glow sweeps past. A miss makes a small spark that fizzles, and you try again.
+4. **Breathe on it:** press and hold to blow softly. A glow meter rises. Hold too long and the ember dims (it never goes out), so you let go and try again.
+5. **Feed the flame:** tap larger sticks to add them. The fire grows and lights up the clearing, the flame skill mark lights up, and the way to area 2 opens.
+
+**Satchel:** a small satchel icon next to the skill marks. Tapping it opens a "nature table" view of everything you've gathered, both useful items and curiosities. It's view-only: no sorting and no dragging.
+
+## Greybox scope
+The greybox is built with grey shapes and no final art, and covers the whole journey from start to finish:
+- The opening wisp screen, stepping between views, and all four areas, with the wisp leading throughout.
+- **Area 1 fully playable:** gathering (including the hidden flint and curiosities), the satchel, the missing-item outlines, the extras bonuses and all 5 fire-building steps.
+- Areas 2 and 3, and the star song: stub mini-games (one tap to complete).
+- The ending sequence, roughly in place.
+
+After the greybox, OpenSpec is initialized and this spec becomes the baseline specs.
 
 ## How you lose
 **You don't.** There's no fail state, timer or meter. Failing a mini-game just lets you try again straight away. The game should feel calm and stress-free.
@@ -41,7 +78,7 @@ Browser, built in Phaser 3 and uploaded to itch.io as an HTML5 zip. It must work
 ## On screen
 - **The view:** node-based 2D first person in an "animated movie" style. Each view is built from 3–5 layered silhouettes (far trees, mid trees, foreground ferns and rocks) with slight parallax drift. Layers are reused and rearranged across about 15–20 views.
 - **Art:** the designer draws silhouette layers (trees, ferns, rocks, hands, the stag). Code adds the fog, glow, wisp, fireflies, sparks, colour and light shifts per area, and fades between views.
-- **HUD:** three **skill marks** (flame, shelter, footprint) that light up as each skill is learned, and a **mute button**. Nothing else.
+- **HUD:** three **skill marks** (flame, shelter, footprint) that light up as each skill is learned, a **satchel** icon (see above) and a **mute button**. Nothing else.
 - **Sound:** forest ambience (wind, crickets, crackle) throughout, then the star music at the end.
 
 ## Art direction (chosen 2026-12-14, may be refined further)
@@ -59,14 +96,31 @@ Browser, built in Phaser 3 and uploaded to itch.io as an HTML5 zip. It must work
 
 **Wisp: "Flame with ghost streak."** A flickering teardrop flame with a bright white core and a soft glow. As it moves, it leaves a **long, comet-like streak**: 12 soft copies of itself, about 0.1s apart, that shrink, blur and fade toward the tail. The flicker is fast (about 0.75s) and lively, and the streak makes the direction it's heading obvious. Reference: the "Longest" option in round 3 on the design board.
 
-*Build note:* 12 trail copies plus a flicker is cheap in Phaser using a particle emitter or a short position history, but check it runs smoothly on a mid-range phone on day 1.
+*Build note:* 12 trail copies plus a flicker is cheap in Phaser using a particle emitter or a short position history, but check it runs smoothly on a mid-range phone during the greybox, in the wisp phase.
 
-## Rough schedule
-- **Day 1:** Phaser setup, view/node system, tap-to-move, fades, placeholder art, decide the art direction.
-- **Day 2:** Area 1 views, gathering, fire mini-game. Start the art layers.
-- **Day 3:** Areas 2 and 3, the shelter and tracking mini-games.
-- **Day 4:** Heart and stag, the star song game, the ending sequence, ambience. *(The cut-off for the star game fallback.)*
-- **Day 5:** Polish, mobile testing, an itch.io build. No new features.
+## Build budget (in tokens, not time)
+Scope is estimated in Claude tokens (input and output across every build session, subagents included), not days. The figures are rough ranges: compare them against actual usage after each phase, and re-estimate if a phase runs more than 25% over. Phases run in this order.
+
+| # | Phase | Estimate |
+|---|-------|----------|
+| **Greybox** | | |
+| 1 | Setup: Phaser project, 16:9 scaling and letterbox, "turn your phone" hint, scene structure | 100k–200k |
+| 2 | View system: views defined as data, tap-to-move, fades, opening wisp screen | 150k–250k |
+| 3 | Wisp: flame, flicker and 12-copy streak, leading between views, phone performance check | 100k–150k |
+| 4 | Area 1 gathering: items, hidden flint, curiosities, satchel, missing-item outlines | 250k–400k |
+| 5 | Fire-building: all 5 steps plus the extras bonuses | 250k–400k |
+| 6 | Areas 2–3 and the star song as one-tap stubs, the ending roughly in place | 150k–250k |
+| | **Greybox total** | **~1.0M–1.65M** |
+| **Full game** (each becomes an OpenSpec change) | | |
+| 7 | Shelter-building mini-game | 250k–400k |
+| 8 | Tracking mini-game | 250k–400k |
+| 9 | Star song game and ending polish *(the fallback applies if this runs out)* | 200k–350k |
+| 10 | Art integration: silhouette layers, parallax, fog and lighting per area | 300k–500k |
+| 11 | Audio: ambience, star notes, mute | 100k–200k |
+| 12 | Mobile testing fixes, itch.io build | 150k–300k |
+| | **Full game total** | **~2.5M–4.1M** |
+
+**If the budget gets tight, simplify in this order:** the extras bonuses → the wisp hovering near the flint → the star song (use the fallback) → the curiosities shown at the ending.
 
 ## Out of scope
-See **LATER.md**. In short: no 3D or free movement, no fail states, no extra skills, no inventory screen, no saving, no dialogue or story text, no settings beyond mute.
+See **LATER.md**. In short: no 3D or free movement, no fail states, no extra skills, no full inventory (only the view-only satchel), no saving, no dialogue or story text, no settings beyond mute.
