@@ -1,0 +1,103 @@
+# Greybox architecture and contracts
+
+How the greybox is put together, and the contracts that the scenes and shared modules rely on. SPEC.md decides *what* the game does; this file decides *how the code fits together*.
+
+## Rules for everyone
+- **Grey shapes only.** Rectangles, ellipses, circles, lines, and plain text labels where a shape needs naming. No fonts beyond Phaser's default, no images, no sound files. The only "real" colours are the wisp and the stars (SPEC.md); the rest come from `src/config/palette.js`.
+- **No new look-and-feel decisions.** If something seems to need one (a font, an icon, a colour), use a neutral grey placeholder and note it for the user.
+- **Every number lives in `src/config/tuning.js`** (pixels in the 1280x720 design space, times in ms or seconds as named). The one exception is the proportions *inside* a placeholder drawing (the stag's outline, the teardrop's curve): they describe throwaway art, not tuning, and stay next to the drawing code. Add new numbers to your own section with the Edit tool (never overwrite the file); other people edit it too.
+- **Pointer input only** (mouse and touch are the same). No keyboard. Nothing in the game can fail, and there are no timers that cost you anything.
+- **Game state changes only through `src/core/state.js`** (and `src/core/fireRules.js` inside the fire scene). After a change, call `changed(scene)` from `src/shared/gameState.js` so the HUD redraws.
+- Pure rules stay Phaser-free so `npm test` (Node's built-in runner) covers them.
+
+## Files and owners
+| Path | What | Owner |
+|------|------|-------|
+| `src/config/*`, `src/core/*`, `src/main.js`, `src/shared/gameState.js`, `src/data/constellations.js`, `test/*` | Config, pure rules, entry point, tests | Lead |
+| `src/data/world.js` | The maze: areas, views, items, wonders | Level designer |
+| `src/scenes/BootScene.js`, `OpeningScene.js`, `AreaScene.js`, `HudScene.js`, `src/shared/ViewRenderer.js` | Opening, walking between views, HUD and satchel | Navigation engineer |
+| `src/shared/Wisp.js`, `src/shared/Wonders.js` | The wisp and the four wonder moments | Wisp and wonders engineer |
+| `src/scenes/FireScene.js`, `StubScenes.js`, `EndingScene.js` | Fire-building, the three stubs, the ending | Mini-games engineer |
+
+## Scene flow (keys in quotes)
+```
+'Boot' --creates state--> 'Opening' --tap wisp--> launches 'Hud', starts 'Area1' { showTitle: true }
+'AreaN' --tap the clearing--> starts area.miniGame { areaId }
+   'Fire' | 'ShelterStub' | 'TrackingStub'  --done--> learnSkill, starts 'AreaN' (state.viewId is still the clearing)
+   'StarSongStub' --done--> state.starSongDone = true, starts 'Ending'
+'AreaN' --step into a view of another area--> starts 'AreaM'
+'Ending' stops 'Hud'. After the ending, a tap restarts from 'Boot' with a fresh state.
+```
+- `HudScene` is last in the scene list, so it always draws on top. It's launched once, by Opening, and keeps running across `scene.start` calls.
+- Phaser's `globalTopOnly` is on, so a full-screen interactive shape in the HUD (the open satchel) blocks taps to the scenes below.
+- Fades: use `this.cameras.main.fadeOut/fadeIn` with `FADE` timings.
+
+## Dev shortcuts
+With `npm run dev`, Boot reads URL parameters to jump anywhere: `?start=Fire&kit=1`, `?view=a2-start&skills=flame`, `?start=Ending&curios=1`. See the header of `src/scenes/BootScene.js`. A production build ignores them.
+
+## State
+One object from `createGameState(WORLD)`, kept in the registry: `getGame(scene)`. Fields: `viewId`, `started`, `satchel`, `curiosities`, `taken`, `skills`, `visits`, `wonders.{seen,traced}`, `fireLit`, `fireExtraFuel`, `starSongDone`, `muted`. See the header of `src/core/state.js` for the world schema and the helper functions (`move`, `exitsOf`, `lockedExit`, `visibleItems`, `gather`, `satchelContents`, `missingFireRoles`, `extras`, `learnSkill`, `markWonder`, `guide`, `flintHint`).
+
+## World data (`src/data/world.js`)
+Exports `WORLD` in the shape described in `src/core/state.js`, plus these view fields:
+- `label`: a short internal name, shown small at the bottom left in the greybox.
+- `layers`: grey silhouettes, `[{ depth: 'far'|'mid'|'near', shape: 'trunk'|'bush'|'rock'|'log', x, w, h }]`. A trunk rises from `LAYOUT.groundLine[depth]` up to the top of the screen (`h` is ignored for trunks). Bushes, rocks and logs sit on that line with height `h`. `x` is the left edge.
+- `items[].x, y`: the item's centre, on the ground (y between 460 and 690), clear of the exit boxes in `LAYOUT.exits`.
+- `wonder` (optional, at most one per view):
+  - `{ id, type: 'stag', x, y }`: far-off silhouette standing at (x, y) (its feet).
+  - `{ id, type: 'starMark', constellation, x, y, size }`: dots on a tree trunk; `constellation` is a key of `src/data/constellations.js`; (x, y) is the top-left corner and `size` is the box size in pixels.
+  - `{ id, type: 'fireflies', x, y, constellation }`: they gather into that constellation's shape, centred on (x, y).
+  - `{ id, type: 'wispPause', points: [[x, y], ...] }`: the path the wisp drifts over the scene.
+- `clearing: true` on each area's clearing view. `unlock` on the clearing makes the exit into the next area (it requires that area's skill).
+
+`validateWorld(WORLD)` in `src/core/validateWorld.js` must return `[]`. `test/world.test.js` checks it, and also checks that following the wisp alone finishes the journey.
+
+## Area scene (what a view looks like)
+For the current view: the sky (tinted per area), the ground, the layers in depth order, the items (coloured by role, hidden ones faint, a small name label under each visible one), the exits (translucent grey boxes at `LAYOUT.exits[dir]`), any locked exit as a dark barrier, the clearing target on clearing views, the wisp, and the view's wonder.
+- **Tap an item:** `gather`, then the item flies to the satchel icon (or simply disappears), then `changed()`.
+- **Tap an exit:** the wisp drifts toward that exit, fade out, `move`, redraw, fade in. Navigation is locked while a fade or a `wispPause` is running.
+- **Tap the wisp:** `guide()`. A `{ dir }` result points toward that exit, `{ item }` toward the item, and `{ clearing }` toward the clearing target. `null` means a gentle pulse in place.
+- **On entering a view:** if `flintHint()` returns an item, the wisp hovers near it. Otherwise the wisp returns to its resting spot.
+- **Tap the clearing target:** in area 1 before the fire, if `missingFireRoles` isn't empty, draw outlines of the missing roles above the target and have the wisp point the way (`guide()`). Otherwise fade and start the area's mini-game. Once the skill is learned, the clearing shows it's done (area 1: the fire, sized by `fireExtraFuel`) and tapping does nothing.
+- **Opening title:** with `{ showTitle: true }`, the game's title glows faintly at the bottom, then fades on the first move or after `FADE.openingTitleHoldMs`.
+
+## Wisp API (`src/shared/Wisp.js`)
+```js
+const wisp = new Wisp(scene, x, y, { radius })   // radius optional (Opening uses WISP.openingRadius)
+wisp.x, wisp.y                                   // current position (getters)
+wisp.setPosition(x, y)                           // jump (also clears the trail)
+wisp.driftTo(x, y, { speed })                    // returns a Promise resolved on arrival
+wisp.pointToward(x, y)                           // "this way": drifts WISP.guideOffset toward (x, y), brightens, pulses for WISP.guidePulseMs, then drifts back
+wisp.hoverNear(x, y)                             // flint hint: hovers above (x, y) until clearHover()
+wisp.clearHover()
+wisp.onTap(fn)                                   // fn called on pointerdown on the wisp (a generous hit area)
+wisp.setVisible(bool)
+wisp.update(time, delta)                         // call every frame from the scene's update
+wisp.destroy()
+```
+Look (SPEC.md): a flickering teardrop flame with a bright core and a soft glow, and a 12-copy comet streak about 0.1s apart that shrinks and fades toward the tail. Greybox: build it from circles and ellipses in `WISP_COLOR`. Keep it cheap: a position history plus reused shapes, with no per-frame allocation.
+
+## Wonders API (`src/shared/Wonders.js`)
+```js
+const w = createWonder(scene, wonderData, ctx)  // called by the area scene on entering a view with a wonder
+w.update(time, delta)                           // every frame
+w.destroy()                                     // on leaving the view
+// ctx = {
+//   wisp,                                       // the scene's Wisp
+//   seen: bool, traced: bool,                   // from state.wonders, for this wonder id
+//   markSeen(), markTraced(),                   // record it in the state (and call changed())
+//   lockNavigation(bool),                       // stop exits working (true) or let them work again (false)
+// }
+```
+- **stag:** only if not `seen`. A far, faint grey silhouette (an ellipse body, legs and antler lines) shows at (x, y), then fades out after `WONDERS.stag.showMs`, or straight away if the player taps an exit. Call `markSeen()` when it appears, so it's gone next time.
+- **starMark:** always drawn as faint dots on the trunk. Tapping the dots traces the lines in order, one line every `traceMsPerLine`, then calls `markTraced()`. If already `traced`, draw the lines straight away.
+- **fireflies:** after `WONDERS.fireflies.stillnessMs` on the view (time since entering; tapping items doesn't reset it), small dots drift in from the edges and gather into the constellation shape, then wander slightly. `destroy()` ends them; leaving the view is the "scatter".
+- **wispPause:** only if not `seen`. On entry, `lockNavigation(true)`, then the wisp drifts along `points` and stops. A tap anywhere (a full-screen invisible zone above the view, below the HUD) releases it: the wisp drifts back, then `lockNavigation(false)` and `markSeen()`.
+
+## HUD (`HudScene`)
+Three skill marks (flame, shelter, footprint) as grey squares with small labels, lit (`GREY.hudOn`) once learned. A satchel icon that opens the "nature table": a dimmed full-screen panel with a grid of everything in `satchelContents()`, coloured by role and named. It's view-only, and a tap anywhere closes it. A mute button toggles `scene.sound.mute` and `state.muted` (there's no sound yet). All three redraw on the `STATE_CHANGED` game event.
+
+## Mini-games
+- **Fire** (`FireScene`): the 5 steps from SPEC.md using `src/core/fireRules.js`, with step prompts drawn as shapes rather than words wherever possible (a small text hint is fine in the greybox). On `done`: set `fireLit`, set `fireExtraFuel = f.extraFuel`, `learnSkill('flame')`, `changed()`, hold the lit fire briefly, then fade back to 'Area1'.
+- **Stubs** (`ShelterStub`, `TrackingStub`, `StarSongStub`): a grey stand-in for the mini-game and one labelled target. One tap completes it.
+- **Ending** (`EndingScene`): beneath the stag (a grey silhouette), the curiosities you found are laid out in a row. Then a glow fills the screen, with `navigator.vibrate` where available and a gentle camera shake, and the view drifts upward into a sky of stars (in `STAR_COLOR`, including the three constellations). It's wordless. After it settles, a tap starts 'Boot' again.

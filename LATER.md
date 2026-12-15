@@ -8,6 +8,7 @@ These ideas were deliberately left out to fit the 5-day jam. Revisit them after 
 ## Movement and view
 - Free-roaming movement or 3D first person
 - Procedurally generated paths and mazes (the jam build uses hand-placed nodes)
+- A "lost in the woods" maze: paths that loop back to a marked tree you've seen before, found by reading clues like moss, light and the wisp (the jam build uses a small loop per area)
 
 ## Gameplay
 - More survival skills: foraging, finding water, knots, navigating by the stars and so on

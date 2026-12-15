@@ -1,0 +1,245 @@
+// Every tunable number in the game lives here (pixels are in the 1280x720 design space).
+
+export const SCREEN = { width: 1280, height: 720 };
+
+// Draw order, low to high.
+export const DEPTH = {
+  sky: 0,
+  far: 10,
+  mid: 20,
+  near: 30,
+  items: 40,
+  exits: 45,
+  wonders: 50,
+  wisp: 60,
+  hud: 80,
+  overlay: 90,
+  top: 100,
+};
+
+export const FADE = {
+  viewOutMs: 250, // fade between views
+  viewInMs: 250,
+  sceneMs: 600, // fade into/out of mini-games and areas
+  openingTitleHoldMs: 2500, // title glows at the bottom of the opening view...
+  openingTitleFadeMs: 1500, // ...then fades as you move forward
+  openingInMs: 1500, // the black opening screen's wisp fades up
+};
+
+export const LAYOUT = {
+  horizonY: 430, // where the ground starts
+  // Baselines for grey silhouette layers (bushes and rocks sit on these; trunks rise from them).
+  groundLine: { far: 440, mid: 520, near: 720 },
+  layerAlpha: { far: 1, mid: 1, near: 1 },
+  itemSize: { w: 64, h: 44 },
+  hiddenItemAlpha: 0.3, // half-buried things (the flint)
+  itemLabelGap: 10,
+  labelFontSize: 14,
+  exits: {
+    forward: { x: 580, y: 280, w: 120, h: 220 },
+    left: { x: 0, y: 200, w: 120, h: 320 },
+    right: { x: 1160, y: 200, w: 120, h: 320 },
+    back: { x: 440, y: 655, w: 400, h: 55 },
+  },
+  exitAlpha: 0.35,
+  clearingTarget: { x: 640, y: 500, w: 260, h: 110 }, // the tappable centre of a clearing
+  hud: { x: 20, y: 20, size: 40, gap: 12, hitPad: 8, labelGap: 3 }, // hitPad makes 56px finger targets
+  satchel: { cols: 6, cell: 110, gap: 16, top: 160 },
+  outlineGap: 20,
+  outlineStroke: 2,
+  barrierBar: { h: 6, angle: 8, overhang: 1.15 }, // the slanted bars across a locked exit
+  fireLogs: { h: 14, angle: 10, lengthScale: 1.3 }, // under the finished fire in the area 1 clearing
+  missingOutlineY: 200, // centre line of the missing-item outlines at the area 1 clearing
+  outlineLabelGap: 4,
+  // Navigation layer (views, opening title, HUD details).
+  viewLabel: { x: 12, y: 708, fontSize: 12 }, // bottom-left internal view name (y is the baseline area)
+  title: { y: 640, fontSize: 40, alpha: 0.55, inMs: 1200 }, // opening title, default font (placeholder)
+  barrierBars: 4, // the locked exit: a dark block with this many branch bars across it
+  itemFlyMs: 450, // a gathered item flies to the satchel icon
+  itemFlyScale: 0.3,
+  hudLabelFontSize: 11,
+  hudSlotPitch: 72, // centre-to-centre spacing of HUD squares, wide enough for their labels
+  satchelLabelFontSize: 13,
+  satchelSwatch: { w: 70, h: 48, dy: 10, labelGap: 6 }, // one item on the nature table
+  doneMarkAlpha: 0.8, // areas 2-3 clearing "done" outline
+};
+
+export const RULES = {
+  requiredFireRoles: ['tinder', 'kindling', 'fuel', 'flint'],
+  minPerRole: 1,
+  extrasCap: 2, // each bonus counts at most 2 extras (SPEC.md)
+  flintHintPasses: 2, // pass the flint this many times and the wisp hovers near it
+};
+
+export const FIRE = {
+  kindlingTaps: 3,
+  spark: {
+    sweepSpeed: 0.9, // bar widths per second
+    target: 0.5,
+    windowBase: 0.12,
+    windowPerExtraTinder: 0.05,
+  },
+  breath: {
+    fillPerSec: 0.45,
+    fillPerExtraKindling: 0.12,
+    drainPerSec: 0.35,
+    catchAt: 0.7, // let go at or above this, and below 1.0, to catch
+    dimTo: 0.2, // the meter drops here when you hold too long (the ember never goes out)
+  },
+  finalFire: { baseH: 140, perExtraFuel: 40, w: 120 }, // visual only
+  layout: {
+    ring: { x: 640, y: 500, w: 280, h: 120 },
+    sparkBar: { x: 340, y: 200, w: 600, h: 30, markerW: 10 },
+    meter: { x: 1020, y: 230, w: 50, h: 300 },
+  },
+  // Fire scene visuals (mini-games engineer). Positions are relative to layout.ring's centre unless named x/y.
+  view: {
+    ringStroke: 4,
+    tinderBed: { w: 190, h: 36, dy: 18 },
+    teepee: { h: 120, spread: 80, stickW: 7, baseDy: 14 }, // each stick leans from the bed to the apex
+    ghostAlpha: 0.35, // the faint "next thing goes here" outline
+    ghostPulseMs: 900,
+    flint: { x: 420, y: 520, w: 70, h: 44 },
+    sparkGlow: { radius: 24, alpha: 0.35 },
+    fizzle: { count: 7, radius: 4, spreadPx: 60, riseMs: 550 },
+    ember: { dy: -6, radius: 12, minAlpha: 0.25, glowRadius: 48, glowAlpha: 0.35, glowGrow: 0.6, dimAlpha: 0.15, dimMs: 700 },
+    caughtFlashMs: 350,
+    caughtFlashScale: 1.6, // the ember glow pops to this size when the spark catches
+    feedSticks: { x: 880, y: 610, w: 100, h: 14, gap: 24 }, // the waiting sticks, stacked upward
+    fire: { startH: 40, w: 70, dy: -10, growMs: 450, flickerMs: 160, flickerScale: 0.06 },
+    litGlow: { radius: 240, perExtraFuel: 70, alpha: 0.16 },
+    holdLitMs: 2600, // how long the lit fire holds before fading back to the clearing
+    hint: { y: 685, fontSize: 18 },
+  },
+};
+
+export const WISP = {
+  radius: 12,
+  glowRadius: 34,
+  glowAlpha: 0.25,
+  flickerPeriodSec: 0.75, // fast, lively flicker (SPEC.md)
+  flickerScale: 0.15,
+  trailCopies: 12, // the comet streak (SPEC.md)
+  trailSpacingSec: 0.1,
+  trailMinScale: 0.2,
+  trailMaxAlpha: 0.5,
+  idleBobPixels: 8,
+  idleBobPerSec: 0.6,
+  driftPixelsPerSec: 260, // speed when it moves somewhere
+  restX: 640, // where it waits in a view, above the forward path
+  restY: 220, // its tap area stays clear of the forward exit
+  guidePulseMs: 1800, // how long its "this way" glow lasts after a tap
+  guideOffset: 70, // how far it drifts toward the exit when guiding
+  hoverNearPixels: 90, // flint hint: hover this far above the item (clear of its tap area)
+  openingRadius: 6, // the single glowing dot on the black screen
+  // Added by the wisp engineer.
+  flameScalePerRadius: 0.042, // flame texture scale per pixel of radius (texture body is ~60px wide)
+  flameAlpha: 0.9,
+  coreScale: 0.42, // white core size relative to the flame
+  coreAlpha: 1,
+  flickerFastRatio: 2.7, // second, faster flicker wave (times the base rate) for a lively, uneven flame
+  flickerFastScale: 0.06,
+  glowFlickerAlpha: 0.06,
+  trailFadeInPixels: 18, // a trail copy fades in as it separates from the head, so a still wisp has no streak
+  trailSampleSec: 0.008, // position history sample interval (ring buffer)
+  trailHistorySize: 256, // samples kept (must cover trailCopies * trailSpacingSec)
+  leanPerSpeed: 0.0016, // radians of flame lean per pixel/sec of sideways speed
+  leanMax: 0.45,
+  velocitySmoothing: 8, // per second
+  hitRadius: 44, // generous tap target for fingers
+  boostRisePerSec: 5, // how fast the "this way" brightening comes on and goes off
+  boostGlowScale: 0.6, // extra glow size at full brightness
+  boostGlowAlpha: 0.25,
+  boostPulsePerSec: 1.6,
+  boostPulseScale: 0.18,
+  pulseMs: 900, // the gentle pulse in place when there's nowhere to point
+  hoverBobPixels: 4, // smaller, tighter bob while hovering over the flint
+  textureSize: { flameW: 64, flameH: 96, glow: 128 },
+};
+
+export const WONDERS = {
+  stag: { w: 70, h: 110, alpha: 0.35, showMs: 3500, fadeMs: 1200 },
+  starMark: { dotRadius: 4, dotAlpha: 0.45, scale: 1, lineWidth: 2, traceMsPerLine: 250, tracedAlpha: 0.9, defaultSize: 60 },
+  fireflies: {
+    stillnessMs: 4000, // stay on the view this long and they arrive
+    count: 14,
+    radius: 3,
+    gatherMs: 2500,
+    scatterMs: 500,
+    wanderPixels: 6,
+  },
+  wispPause: { driftMs: 2200, holdHintDelayMs: 2500 },
+  // Added by the wonders engineer.
+  stagExtra: { fadeInMs: 900, tapFadeMs: 300, legW: 3, antlerW: 2 },
+  starMarkExtra: { hitPad: 28 },
+  firefliesExtra: {
+    size: 220, // box the constellation shape is fitted into, centred on (x, y)
+    staggerMs: 900, // arrivals spread over this long
+    startMargin: 30, // they start just off-screen
+    curvePixels: 60, // their paths bow sideways a little
+    wanderPerSec: 0.35,
+    twinklePerSec: 0.9,
+    alphaMin: 0.45,
+    alphaMax: 0.95,
+  },
+  wispPauseExtra: { returnSpeed: 200 },
+};
+
+export const ENDING = {
+  curiosityRowY: 600,
+  curiositySpacing: 90,
+  glowMs: 2500,
+  shakeMs: 600,
+  shakeIntensity: 0.006,
+  vibrateMs: 200,
+  riseMs: 4000, // the view drifts upward into the stars
+  riseDistance: 720,
+  starCount: 80,
+  // Ending visuals (mini-games engineer).
+  stag: { x: 640, y: 470, scale: 1.6, alpha: 0.85 }, // (x, y) is the stag's feet
+  // The grey stag silhouette at scale 1, feet at (0, 0). Shared by the ending and the star-song stub.
+  stagShape: {
+    body: { x: 0, y: -80, w: 110, h: 46 },
+    legW: 8, legH: 62, legXs: [-40, -26, 28, 42],
+    neck: { x: 44, y: -112, w: 18, h: 50, angle: 25 },
+    head: { x: 58, y: -140, w: 34, h: 18 }, // pivot for the head tilt; the head points right
+    antlerWidth: 3,
+    antlers: [[[0, -6], [-6, -40]], [[-4, -22], [-20, -32]], [[-6, -40], [-18, -56]], [[0, -6], [10, -38]], [[6, -24], [22, -30]], [[10, -38], [4, -56]]],
+  },
+  appearMs: 1500, // the clearing and stag fade in
+  lookMs: 4500, // time to look at what you found before the glow
+  curiositySize: { w: 54, h: 38 },
+  curiosityStaggerMs: 250,
+  curiosityLabelGap: 8,
+  curiosityLabelFontSize: 13,
+  curiosityLabelWrap: 82, // labels wrap to stay inside curiositySpacing
+  maxPerRow: 12, // more than this wraps to a second row
+  rowGap: 70,
+  glowAlpha: 0.95,
+  glowHoldMs: 600,
+  glowFadeMs: 3000,
+  starRadius: { min: 1, max: 2.6 },
+  starAlpha: { min: 0.35, max: 1 },
+  twinkleMs: 1800,
+  starSeed: 'deeping',
+  constellation: { size: 150, dotRadius: 3.5, lineWidth: 1.5, lineAlpha: 0.6 },
+  // Where the three constellations sit in the sky (y is above the forest, so negative).
+  constellationSpots: [
+    { id: 'antler', x: 260, y: -560 },
+    { id: 'ember', x: 570, y: -650 },
+    { id: 'path', x: 860, y: -520 },
+  ],
+  settleMs: 1200, // after the rise, a tap restarts
+};
+
+export const STUB = {
+  // Areas 2-3 and the star song are one-tap stubs in the greybox.
+  targetSize: { w: 300, h: 120 },
+  // Stub visuals (mini-games engineer).
+  target: { x: 640, y: 560, stroke: 2, alpha: 0.6, pulseMs: 1100, pulseScale: 1.04 },
+  labelFontSize: 20,
+  shelter: { x: 640, y: 400, w: 260, h: 150 }, // a lean-to triangle
+  tracks: { count: 7, startX: 190, startY: 462, stepX: 150, stepY: 0, w: 18, h: 26, sway: 10 }, // a walk across the ground, above the target
+  starSong: { stagX: 640, stagY: 470, stagScale: 1.3, headTiltDeg: -35, starCount: 24, starTop: 40, starBottom: 260, starRadius: 2.2 },
+  doneHoldMs: 500, // a short pause after the tap before fading out
+};

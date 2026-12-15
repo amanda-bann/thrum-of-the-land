@@ -5,16 +5,27 @@
 ## Pitch
 A LoFi, no-stress first-person journey through a dark, mysterious forest: a will-o'-the-wisp waits at the forest's edge, and you follow it in, gather what you notice, learn fire-building, shelter-building and tracking, and reach the forest stag at the heart of the woods, where the stars sing and you rise to meet them.
 
-## Core loop (every few seconds)
-1. **Look**: you see a first-person view of the forest.
-2. **Notice and gather**: tap glowing or out-of-place things (tinder, branches) to pick them up.
-3. **Step**: tap the path ahead, left or right to move to the next view, following the wisp. Some light wayfinding: a few views branch, and the wisp's glow shows the way.
+## Core loop: walk, observe, wonder (decided 2026-12-14)
+1. **Walk**: tap the path ahead, left or right to step to the next view. Each area is a small maze (see "The maze").
+2. **Observe**: look at the first-person view and tap glowing or out-of-place things (tinder, branches) to pick them up.
+3. **Wonder**: some views hold a quiet moment with nothing to collect (see "Wonder moments"). They sit mostly at dead ends, so getting lost always pays off.
 4. **Arrive** at a clearing and play that area's skill mini-game, which unlocks the next area.
+
+## The maze (decided 2026-12-14)
+- **A loop per area:** each area is 5–7 hand-placed views with one loop and 1–2 dead ends, about 22–28 views in all. You can get turned around but never truly stuck.
+- **The wisp guides only if you ask:** it drifts ahead of you without pointing. Tap it and it glows toward the exit that leads on (to the next missing item in area 1 before the fire, otherwise to the clearing).
+
+## Wonder moments (decided 2026-12-14)
+All four are wordless, and none can be collected or failed.
+- **Glimpse of the stag:** on a few views a far-off stag silhouette stands between the trees and is gone when you step closer. It foreshadows the ending.
+- **Star marks on trees:** faint glowing dot patterns on bark that match constellations from the star song. Tapping one traces it, and you recognise them at the ending.
+- **Fireflies in stillness:** stay on a view without moving for a few seconds and fireflies drift in and gather into a shape, then scatter when you move. (This is a calm reward, not a timer: nothing is lost by moving on.)
+- **The wisp pauses at a view:** at a few viewpoints (a huge old tree, a misty hollow) the wisp stops and drifts out over the scene, and the view holds until you tap.
 
 ## Structure and goal (~10 minutes total)
 **Start:** there's no title screen. The game opens on a black screen with one glowing dot, the wisp. Tapping it starts the sound (browsers need a first tap before audio can play) and fades in the forest edge. At the same moment, the game's title glows faintly at the bottom of the screen, then fades away as you move forward.
 
-**Opening:** you stand at the front edge of the forest. A will-o'-the-wisp appears among the trees, hovers and drifts inward. Tapping to follow it is the first move, and it teaches the whole control scheme without any words. From then on, the wisp is your guide through every area.
+**Opening:** you stand at the front edge of the forest. A will-o'-the-wisp appears among the trees, hovers and drifts inward. Tapping to follow it is the first move, and it teaches the whole control scheme without any words. From then on, the wisp is your guide through every area: tap it whenever you want it to show the way.
 
 | # | Area | Gather | Mini-game (tap-based) | Unlocks |
 |---|------|--------|-----------------------|---------|
@@ -57,7 +68,8 @@ A LoFi, no-stress first-person journey through a dark, mysterious forest: a will
 
 ## Greybox scope
 The greybox is built with grey shapes and no final art, and covers the whole journey from start to finish:
-- The opening wisp screen, stepping between views, and all four areas, with the wisp leading throughout.
+- The opening wisp screen, stepping between views, and all four areas as loop mazes (about 22–28 views), with the wisp guiding on tap.
+- All four wonder moments, placed across the areas.
 - **Area 1 fully playable:** gathering (including the hidden flint and curiosities), the satchel, the missing-item outlines, the extras bonuses and all 5 fire-building steps.
 - Areas 2 and 3, and the star song: stub mini-games (one tap to complete).
 - The ending sequence, roughly in place.
@@ -76,7 +88,7 @@ Browser, built in Phaser 3 and uploaded to itch.io as an HTML5 zip. It must work
 **Screen shape: landscape, 16:9** (chosen 2026-12-14). Scenes are drawn once at a single 16:9 size, and Phaser scales them to fit the screen, adding letterbox bars where needed. On a phone held upright, show a gentle "Turn your phone sideways to play" hint instead of the game. Reference: round 4 on the design board.
 
 ## On screen
-- **The view:** node-based 2D first person in an "animated movie" style. Each view is built from 3–5 layered silhouettes (far trees, mid trees, foreground ferns and rocks) with slight parallax drift. Layers are reused and rearranged across about 15–20 views.
+- **The view:** node-based 2D first person in an "animated movie" style. Each view is built from 3–5 layered silhouettes (far trees, mid trees, foreground ferns and rocks) with slight parallax drift. Layers are reused and rearranged across about 22–28 views.
 - **Art:** the designer draws silhouette layers (trees, ferns, rocks, hands, the stag). Code adds the fog, glow, wisp, fireflies, sparks, colour and light shifts per area, and fades between views.
 - **HUD:** three **skill marks** (flame, shelter, footprint) that light up as each skill is learned, a **satchel** icon (see above) and a **mute button**. Nothing else.
 - **Sound:** forest ambience (wind, crickets, crackle) throughout, then the star music at the end.
@@ -110,7 +122,8 @@ Scope is estimated in Claude tokens (input and output across every build session
 | 4 | Area 1 gathering: items, hidden flint, curiosities, satchel, missing-item outlines | 250k–400k |
 | 5 | Fire-building: all 5 steps plus the extras bonuses | 250k–400k |
 | 6 | Areas 2–3 and the star song as one-tap stubs, the ending roughly in place | 150k–250k |
-| | **Greybox total** | **~1.0M–1.65M** |
+| 6b | Wonder moments (stag glimpse, star marks, fireflies, wisp pauses), plus the larger loop mazes and wisp-on-tap guidance *(added 2026-12-14)* | 200k–350k |
+| | **Greybox total** | **~1.2M–2.0M** |
 | **Full game** (each becomes an OpenSpec change) | | |
 | 7 | Shelter-building mini-game | 250k–400k |
 | 8 | Tracking mini-game | 250k–400k |
@@ -120,7 +133,7 @@ Scope is estimated in Claude tokens (input and output across every build session
 | 12 | Mobile testing fixes, itch.io build | 150k–300k |
 | | **Full game total** | **~2.5M–4.1M** |
 
-**If the budget gets tight, simplify in this order:** the extras bonuses → the wisp hovering near the flint → the star song (use the fallback) → the curiosities shown at the ending.
+**If the budget gets tight, simplify in this order:** the extras bonuses → fireflies in stillness → the wisp hovering near the flint → the star song (use the fallback) → the curiosities shown at the ending.
 
 ## Out of scope
 See **LATER.md**. In short: no 3D or free movement, no fail states, no extra skills, no full inventory (only the view-only satchel), no saving, no dialogue or story text, no settings beyond mute.
