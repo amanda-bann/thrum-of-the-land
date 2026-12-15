@@ -76,12 +76,12 @@ export const FIRE = {
   spark: {
     sweepSpeed: 0.9, // bar widths per second
     target: 0.5,
-    windowBase: 0.12,
+    windowBase: 0.18, // matched to a first-time player (Curves lab, 2026-12-15)
     windowPerExtraTinder: 0.05,
   },
   breath: {
     fillPerSec: 0.45,
-    fillPerExtraKindling: 0.12,
+    catchWidenPerExtraKindling: 0.1, // extra kindling lowers catchAt, so the release window grows (Breakpoints lab, option A)
     drainPerSec: 0.35,
     catchAt: 0.7, // let go at or above this, and below 1.0, to catch
     dimTo: 0.2, // the meter drops here when you hold too long (the ember never goes out)

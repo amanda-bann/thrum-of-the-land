@@ -54,7 +54,7 @@ All four are wordless, and none can be collected or failed.
 
 **More is better:** extras make the fire easier or bigger. Each bonus is capped at 2 extras, so there's no grinding.
 - Extra tinder widens the spark-timing window.
-- Extra kindling makes the breathing meter fill faster.
+- Extra kindling widens the breathing catch band, so you have longer to let go. *(Changed 2026-12-15: making the meter fill faster shrank the release window, so the "bonus" made newbies overblow more. See "Progression design".)*
 - Extra fuel gives a bigger final fire that lights up more of the clearing (visual only).
 
 **The fire-building mini-game:** 5 tap-only steps, none of which can fail outright.
@@ -65,6 +65,39 @@ All four are wordless, and none can be collected or failed.
 5. **Feed the flame:** tap larger sticks to add them. The fire grows and lights up the clearing, the flame skill mark lights up, and the way to area 2 opens.
 
 **Satchel:** a small satchel icon next to the skill marks. Tapping it opens a "nature table" view of everything you've gathered, both useful items and curiosities. It's view-only: no sorting and no dragging.
+
+## Full game direction (decided 2026-12-15, not built yet)
+**What the game is for:** a no-stress teaching game for outdoor skills. The arc is **curious → explore → build skills**, through a chill experience. Nothing fails and nothing is timed against you.
+
+- **The fire ring is built from rocks** around the clearing.
+- **Three fires:** the **teepee** (kindling leaned into a cone, which is what the greybox builds), the **log cabin**, and the **Swedish torch**.
+- **Two shelters:** a **lean-to den** of sticks and branches, and a **thermal A-frame** insulated with leaf and debris litter. More kinds can come later (see LATER.md).
+- **Tracking: 9 Rocky Mountain animals,** and the player masters all 9: elk, mule deer, mountain cottontail, white-tailed jackrabbit, red fox, gray wolf, red squirrel, mountain lion, grizzly bear. The player only ever finds tracks and signs, and never meets the animals.
+- **Unlocking:** each mini-game teaches two skills (two fire types, both shelters) before the next part of the forest opens. Tracking is the exception: all 9 animals.
+- **Materials are used up:** building a fire spends what you gathered, so you re-gather to make a different kind. Re-gathering sends you into parts of the forest you haven't seen, so it reads as exploring, not grinding.
+- **The tea reward:** complete all three fires and you make tea over the Swedish torch.
+
+**Open questions:**
+- Which two of the three fires unlock area 2, given that tea needs all three?
+- How long the game should be: the ~10 minutes above no longer fits.
+- How the "extras capped at 2, no grinding" rule works alongside re-gathering.
+- Where re-gatherable materials are placed in the maze.
+
+## Progression design (Progression Atlas, 2026-12-15)
+- **Main feeling:** Curiosity. **Supporting:** Comprehension, Mastery, Wonder, Relaxation, Empathy, Sensation.
+- **What grows:** Knowledge codex, Mastery progression, Crafting recipes, World expansion.
+- **Tensions:**
+  - Knowledge codex + Explore vs exploit
+  - Mastery progression + Explore vs exploit
+  - Mastery progression + Timing windows ("the game doesn't get easier, you do")
+  - Crafting recipes + Scarcity
+  - Crafting recipes + Opportunity cost
+  - World expansion + State-dependent strategy
+  - World expansion + Explore vs exploit
+- **Strategy:** Combo. **Who plays together:** Never matched (solo).
+- **Labs run on the real fire settings** (players modelled with ±150 / ±100 / ±50 ms timing error):
+  - **Breakpoints:** extra tinder matters most to newbies (about 2 → 1.4 spark tries) and barely to experts. Extra kindling now lengthens the release window (0.67 → 1.1 s) instead of shrinking it.
+  - **Curves:** to stay "matched" (about a 50% hit rate), the spark window narrows as players improve: about 18% of the bar for fire 1 (now set), 12% for fire 2 and 6% for fire 3. Rerun this once the shelter and tracking mini-games exist.
 
 ## Greybox scope
 The greybox is built with grey shapes and no final art, and covers the whole journey from start to finish:

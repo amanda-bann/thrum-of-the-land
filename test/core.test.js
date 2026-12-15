@@ -97,7 +97,7 @@ test('fire: full run lights the fire; misses and overblows never fail', () => {
   for (let i = 0; i < 5; i++) { F.holdStart(f); F.tick(f, FIRE, 10); assert.equal(f.lastEvent, 'dimmed'); F.holdEnd(f, FIRE); }
   assert.equal(f.step, 'breath');
   F.holdStart(f);
-  F.tick(f, FIRE, (FIRE.breath.catchAt + 0.01 - f.meter) / f.breathRate);
+  F.tick(f, FIRE, (f.catchAt + 0.01 - f.meter) / f.breathRate);
   assert.equal(F.holdEnd(f, FIRE), true);
   F.tap(f, FIRE);
   assert.equal(f.done, false);
@@ -109,7 +109,11 @@ test('fire: extras widen the spark window and speed the meter, capped', () => {
   const base = fireWith({ tinder: 1, kindling: 1, fuel: 1, flint: 1 });
   const rich = fireWith({ tinder: 9, kindling: 9, fuel: 9, flint: 1 });
   assert.ok(Math.abs(rich.sparkWindow - (base.sparkWindow + RULES.extrasCap * FIRE.spark.windowPerExtraTinder)) < 1e-9);
-  assert.ok(rich.breathRate > base.breathRate);
+  // Option A: extra kindling widens the catch band rather than speeding the fill,
+  // so the time window to let go grows instead of shrinking.
+  assert.equal(rich.breathRate, base.breathRate);
+  assert.ok(Math.abs(rich.catchAt - (base.catchAt - RULES.extrasCap * FIRE.breath.catchWidenPerExtraKindling)) < 1e-9);
+  assert.ok((1 - rich.catchAt) / rich.breathRate > (1 - base.catchAt) / base.breathRate);
   assert.equal(rich.extraFuel, RULES.extrasCap);
 });
 

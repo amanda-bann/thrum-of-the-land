@@ -17,7 +17,9 @@ export function createFire(game, rules, fire) {
     fuelAdded: 0,
     fuelTotal: game.satchel.fuel,
     sparkWindow: fire.spark.windowBase + extras(game, rules, 'tinder') * fire.spark.windowPerExtraTinder,
-    breathRate: fire.breath.fillPerSec + extras(game, rules, 'kindling') * fire.breath.fillPerExtraKindling,
+    breathRate: fire.breath.fillPerSec,
+    // Extra kindling catches sooner: a lower threshold means a longer window to let go.
+    catchAt: fire.breath.catchAt - extras(game, rules, 'kindling') * fire.breath.catchWidenPerExtraKindling,
     extraFuel: extras(game, rules, 'fuel'),
     lastEvent: null, // 'placed' | 'fizzle' | 'caught' | 'dimmed' | 'short' | 'lit'
     done: false,
@@ -69,7 +71,7 @@ export function holdEnd(f, fire) {
   f.holding = false;
   f.mustRelease = false;
   if (!was) return false;
-  if (f.meter >= fire.breath.catchAt) {
+  if (f.meter >= f.catchAt) {
     f.step = 'feed';
     f.meter = 0;
     f.lastEvent = 'caught';

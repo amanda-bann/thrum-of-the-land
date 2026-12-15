@@ -109,7 +109,7 @@ export class FireScene extends Phaser.Scene {
     const m = FIRE.layout.meter;
     this.meterUi = this.add.container(0, 0).setDepth(DEPTH.overlay);
     this.meterUi.add(this.add.rectangle(m.x, m.y, m.w, m.h, FIRE_UI.meterBack).setOrigin(0));
-    this.meterUi.add(this.add.rectangle(m.x, m.y, m.w, (1 - FIRE.breath.catchAt) * m.h, FIRE_UI.meterCatch).setOrigin(0));
+    this.meterUi.add(this.add.rectangle(m.x, m.y, m.w, (1 - this.f.catchAt) * m.h, FIRE_UI.meterCatch).setOrigin(0));
     this.meterFill = this.add.rectangle(m.x, m.y + m.h, m.w, 0, FIRE_UI.meterFill).setOrigin(0);
     this.meterUi.add(this.meterFill);
 
@@ -278,7 +278,7 @@ export class FireScene extends Phaser.Scene {
       const h = Math.min(1, f.meter) * m.h;
       this.meterFill.setSize(m.w, h).setPosition(m.x, m.y + m.h - h);
       if (f.mustRelease && !this.wasMustRelease) this.dimmed();
-      else if (!f.mustRelease) this.ember.setAlpha(V.ember.minAlpha + (1 - V.ember.minAlpha) * Math.min(1, f.meter / FIRE.breath.catchAt));
+      else if (!f.mustRelease) this.ember.setAlpha(V.ember.minAlpha + (1 - V.ember.minAlpha) * Math.min(1, f.meter / f.catchAt));
       this.emberGlow.setScale(1 + (f.mustRelease ? 0 : f.meter * V.ember.glowGrow));
       this.wasMustRelease = f.mustRelease;
     }
@@ -303,7 +303,7 @@ export class FireScene extends Phaser.Scene {
     const at = () => (f.done ? FIRE_STEPS.length : FIRE_STEPS.indexOf(f.step));
     while (at() < stopAt) {
       if (f.step === 'spark') f.sweepPos = FIRE.spark.target;
-      if (f.step === 'breath') { holdStart(f); f.meter = FIRE.breath.catchAt; holdEnd(f, FIRE); continue; }
+      if (f.step === 'breath') { holdStart(f); f.meter = f.catchAt; holdEnd(f, FIRE); continue; }
       tap(f, FIRE);
     }
     if (want === 'breath' && p.get('hold')) holdStart(f);
