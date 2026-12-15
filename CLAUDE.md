@@ -6,11 +6,15 @@ A LoFi, no-stress, first-person forest game for a 5-day jam (Phaser 3 in the bro
 - **SPEC.md**: every design and scope decision. Read it before building, and update it when a decision changes.
 - **LATER.md**: features deliberately cut. Don't build them without asking.
 
-## Where we are (2026-12-14)
-- **The greybox is built** (phases 1–6 plus 6b, wonders and loop mazes): the whole journey from the opening wisp to the star ending, in grey shapes. Area 1's gathering and 5-step fire are fully playable, and the other mini-games are one-tap stubs. It's awaiting the user's hands-on testing.
-- How the code fits together, and the dev URL shortcuts for jumping to any scene: **docs/greybox-architecture.md**. Run it with `npm run dev`; test with `npm test`.
+## Where we are (2026-12-15)
+- **The greybox is built and the user has played it** on desktop and iPhone: the whole journey from the opening wisp to the star ending, in grey shapes. Area 1's gathering and 5-step fire are fully playable, and the other mini-games are one-tap stubs.
+- **Known from playtesting:** at the first clearing the fire ring doesn't read as tappable and the wisp's lean toward it is easy to miss. The user expects art to help (the fire ring will be built from rocks); recheck it once art is in.
+- **The fire was tuned from the Progression Atlas labs** (the first spark window is now 18%, and extra kindling widens the catch band). The labs and the user's atlas picks are in SPEC.md, "Progression design".
+- **The full-game direction is decided but not built:** see SPEC.md, "Full game direction" (a teaching game; three fires, two shelters, nine tracked animals; materials used up and re-gathered; a hatchet; tea over the Swedish torch). The only open question is game length.
+- **The game's name is undecided:** the user is weighing "The Deeping Way" against "Kindlewisp: Follow the light. Learn the forest." Don't rename anything until they choose.
+- How the code fits together, and the dev URL shortcuts for jumping to any scene: **docs/greybox-architecture.md**. Run it with `npm run dev` (add `-- --host` for phone testing); test with `npm test`.
 - `prototypes/core-loop/` is a throwaway single-scene test with a lose state and an R key, which the spec doesn't have. Don't build on it.
-- **Next, after the user's testing:** initialize OpenSpec and turn SPEC.md plus the working greybox into baseline specs. After that, every new feature goes through an OpenSpec change.
+- **Next:** continue the user's gameplay list, then initialize OpenSpec and turn SPEC.md plus the working greybox into baseline specs. After that, every new feature goes through an OpenSpec change.
 
 ## How to build it
 - Each area and mini-game is its own Phaser scene. Views are defined as data, not hard-coded. Navigation, the wisp, the satchel and the HUD are shared code, so final art can replace the grey shapes without rewrites.
