@@ -75,13 +75,15 @@ All four are wordless, and none can be collected or failed.
 - **Tracking: 9 Rocky Mountain animals,** and the player masters all 9: elk, mule deer, mountain cottontail, white-tailed jackrabbit, red fox, gray wolf, red squirrel, mountain lion, grizzly bear. The player only ever finds tracks and signs, and never meets the animals.
 - **Unlocking:** each mini-game teaches two skills (two fire types, both shelters) before the next part of the forest opens. Tracking is the exception: all 9 animals.
 - **Materials are used up:** building a fire spends what you gathered, so you re-gather to make a different kind. Re-gathering sends you into parts of the forest you haven't seen, so it reads as exploring, not grinding.
+- **Leftovers carry over** (decided 2026-12-15): a fire uses only what it needs, and extras stay in the satchel for the next fire, still giving their bonus (each bonus counts at most 2 extras).
+- **Each fire needs something new** (decided 2026-12-15): the materials for fires 2 and 3 are found in places you haven't explored yet, such as the dead ends.
+  - **Log cabin:** longer, straight sticks to stack in layers.
+  - **Swedish torch:** one thick log, plus a **hatchet** found in the forest to split it. The hatchet is a tool: it stays in the satchel and is never used up.
 - **The tea reward:** complete all three fires and you make tea over the Swedish torch.
+- **Unlocking area 2:** the teepee and the log cabin. The Swedish torch is optional, and it's the way to the tea.
 
 **Open questions:**
-- Which two of the three fires unlock area 2, given that tea needs all three?
-- How long the game should be: the ~10 minutes above no longer fits.
-- How the "extras capped at 2, no grinding" rule works alongside re-gathering.
-- Where re-gatherable materials are placed in the maze.
+- How long the game should be: the ~10 minutes above no longer fits. Still open: measure it once more of the game is playable.
 
 ## Progression design (Progression Atlas, 2026-12-15)
 - **Main feeling:** Curiosity. **Supporting:** Comprehension, Mastery, Wonder, Relaxation, Empathy, Sensation.
