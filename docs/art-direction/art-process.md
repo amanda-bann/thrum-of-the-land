@@ -38,4 +38,10 @@ The user picks 3–5 candidate photos for the style key and puts them in `raw-ar
 
 ## Style recipe
 
-Not written yet: it comes from the style-key session.
+**Draft (2026-12-16), not yet approved as the style key.**
+
+- **Firefly's own model:** poor results in the first tries.
+- **Tool:** Adobe Firefly with the partner model Gemini 3.1 (Nano Banana 2), photo uploaded as the source image.
+- **Prompt:** "Transform this photo into a gouache painting with opaque matte layers visible flat brush strokes, soft dry-brush edges, and cold-press paper texture. Keep the layout and the palette. Do not add text."
+- **Settings:** to record (style reference, strength, aspect ratio).
+- **First result (night campfire photo, portrait):** the brushwork is right: opaque, flat, matte, with dry-brush edges. The rock fire ring reads clearly. Problems: it added a painted border on black, filled the empty dark with big grey strokes, and lit the whole ring evenly.

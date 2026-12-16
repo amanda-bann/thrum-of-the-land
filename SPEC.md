@@ -5,6 +5,9 @@
 ## Pitch
 A LoFi, no-stress first-person journey through a dark, mysterious forest: a will-o'-the-wisp waits at the forest's edge, and you follow it in, gather what you notice, learn fire-building, shelter-building and tracking, and reach the forest stag at the heart of the woods, where the stars sing and you rise to meet them.
 
+## Setting (decided 2026-12-16)
+A **Rocky Mountain montane mixed conifer forest, with aspen stands and meadows**: lodgepole and ponderosa pine, Douglas-fir, Engelmann spruce and subalpine fir, with aspens mixed in, plus open meadows and forest edges. Every plant, material and animal sign should belong here (the 9 tracked animals are Rocky Mountain species, see "Full game direction"). Photos for the art should show this kind of forest; trees from elsewhere (oaks, maples, eastern hardwoods, paper birch) break the setting.
+
 ## Core loop: walk, observe, wonder (decided 2026-12-14)
 1. **Walk**: tap the path ahead, left or right to step to the next view. Each area is a small maze (see "The maze").
 2. **Observe**: look at the first-person view and tap glowing or out-of-place things (tinder, branches) to pick them up.
@@ -44,7 +47,7 @@ All four are wordless, and none can be collected or failed.
 
 | Role | Items | Notes |
 |------|-------|-------|
-| Tinder (catches the spark) | dry grass, birch bark, lichen tufts, dry pine needles | On or near the main path |
+| Tinder (catches the spark) | dry grass, shredded juniper bark, old man's beard lichen, dry pine needles | On or near the main path. Juniper bark and old man's beard replaced birch bark and plain lichen tufts (2026-12-16): paper birch is rare in most of the Rockies. |
 | Kindling (builds the flame) | twigs, old pine cones | On or near the main path |
 | Fuel (keeps it burning) | larger sticks | On or near the main path |
 | Spark | a flint stone | **Hidden**: half-buried by roots or glinting in a stream bed. If you pass it twice without picking it up, the wisp hovers near it. |

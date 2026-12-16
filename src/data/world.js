@@ -20,21 +20,21 @@ export const WORLD = {
     4: { id: 4, name: 'Heart of the forest', startView: 'a4-start', clearingView: 'a4-heart', miniGame: 'StarSongStub', skill: null, next: null },
   },
   views: {
-    // ---------- Area 1: dark edge. Loop edge-path-glade-birch. Dead ends: stream (flint), hollow. ----------
-    'a1-edge': view('a1-edge', 1, 'forest edge', { forward: 'a1-path', left: 'a1-birch' },
+    // ---------- Area 1: dark edge. Loop edge-path-glade-fir. Dead ends: stream (flint), hollow. ----------
+    'a1-edge': view('a1-edge', 1, 'forest edge', { forward: 'a1-path', left: 'a1-fir' },
       [T('far', 160, 50), T('far', 880, 60), T('mid', 330, 90), T('mid', 900, 110), B('mid', 740, 140, 60), B('near', 150, 220, 90)],
       { items: [item('a1-grass', 'tinder', 'dry grass', 360, 590)] }),
     'a1-path': view('a1-path', 1, 'worn path', { back: 'a1-edge', forward: 'a1-clearing', right: 'a1-glade' },
       [T('far', 200, 40), T('far', 420, 40), T('far', 780, 50), T('mid', 250, 100), T('mid', 800, 90), L('near', 180, 260, 50)],
       { items: [item('a1-twigs', 'kindling', 'twigs', 330, 560), item('a1-stick1', 'fuel', 'fallen stick', 930, 600)] }),
-    'a1-birch': view('a1-birch', 1, 'birch stand', { right: 'a1-edge', forward: 'a1-glade', left: 'a1-hollow' },
+    'a1-fir': view('a1-fir', 1, 'lichen-hung fir', { right: 'a1-edge', forward: 'a1-glade', left: 'a1-hollow' },
       [T('far', 200, 30), T('far', 760, 30), T('mid', 250, 50), T('mid', 460, 45), T('mid', 800, 55), T('near', 960, 70)],
       { items: [
-        item('a1-bark', 'tinder', 'birch bark', 300, 580),
-        item('a1-lichen', 'tinder', 'lichen tuft', 880, 560),
+        item('a1-bark', 'tinder', 'juniper bark', 300, 580),
+        item('a1-lichen', 'tinder', "old man's beard", 880, 560),
         item('a1-flower', 'curiosity', 'pale flower', 1050, 610),
       ] }),
-    'a1-glade': view('a1-glade', 1, 'pine glade', { left: 'a1-path', back: 'a1-birch', forward: 'a1-stream' },
+    'a1-glade': view('a1-glade', 1, 'pine glade', { left: 'a1-path', back: 'a1-fir', forward: 'a1-stream' },
       [T('far', 180, 60), T('far', 900, 55), T('mid', 330, 130), T('mid', 760, 120), B('mid', 1000, 130, 70), R('near', 160, 200, 80)],
       { items: [
         item('a1-needles', 'tinder', 'pine needles', 300, 580),
@@ -49,7 +49,7 @@ export const WORLD = {
         item('a1-flint', 'flint', 'glinting flint', 450, 610, { hidden: true }),
         item('a1-pebble', 'curiosity', 'blue-glass pebble', 940, 570),
       ] }),
-    'a1-hollow': view('a1-hollow', 1, 'root hollow', { right: 'a1-birch' },
+    'a1-hollow': view('a1-hollow', 1, 'root hollow', { right: 'a1-fir' },
       [T('far', 760, 60), T('mid', 300, 150), T('mid', 800, 100), L('near', 400, 380, 60), B('near', 940, 190, 70)],
       { items: [item('a1-bones', 'curiosity', 'small bones', 560, 580)],
         wonder: { id: 'w-star-antler', type: 'starMark', constellation: 'antler', x: 330, y: 150, size: 90 } }),
