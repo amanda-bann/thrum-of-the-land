@@ -33,8 +33,8 @@ export const ROLE_COLOR = {
   curiosity: 0xb7a7d0,
 };
 
-export const WISP_COLOR = 0xc4f2f4; // SPEC.md
-export const STAR_COLOR = 0xddebd9; // SPEC.md
+export const WISP_COLOR = 0x6fb8f0; // SPEC.md, palette v2 ("deeper ghost blue")
+export const STAR_COLOR = 0xa5d4f1; // SPEC.md, palette v2 (Dusk blue)
 export const FIRE_COLOR = 0xff7a1a;
 export const FIRE_UI = {
   ring: 0x444444,

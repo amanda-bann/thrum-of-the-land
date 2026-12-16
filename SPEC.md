@@ -128,18 +128,25 @@ Browser, built in Phaser 3 and uploaded to itch.io as an HTML5 zip. It must work
 - **HUD:** three **skill marks** (flame, shelter, footprint) that light up as each skill is learned, a **satchel** icon (see above) and a **mute button**. Nothing else.
 - **Sound:** forest ambience (wind, crickets, crackle) throughout, then the star music at the end.
 
-## Art direction (chosen 2026-12-14, may be refined further)
-**Palette: "Hush with teal mist."** Mossy Hush darkness with Moonlit Teal fog.
+## Art direction (palette v2 chosen 2026-12-16, may be refined further)
+**Palette v2: "Mood board at night."** The mood board's colours (`docs/art-direction/thrum-design-notes.md`) stretched into a night-time ladder: darker shades of Deep forest for the near layers, Night sky glowing at the horizon, Dusk blue for mist and stars, and a blue wisp, so the only warm light at night is fire. Reference: option C and wisp W3 on the palette v2 board.
 
 | Role | Hex |
 |------|-----|
-| Sky (top → horizon) | `#0B120E` → `#22352A` |
-| Far trees | `#23392B` |
-| Mid trees / shadow | `#15241B` |
-| Foreground / near | `#08100B` |
-| Fog / mist | `#7FB3A8` (drawn at about 25% opacity) |
-| Wisp | `#C4F2F4` |
-| Stars | `#DDEBD9` |
+| Sky (top → horizon) | `#0C1718` → `#417472` (Night sky) |
+| Far trees | `#223435` (Deep forest) |
+| Mid trees / shadow | `#152324` |
+| Foreground / near | `#0A1213` |
+| Ground | `#111D1D`, with Moss `#908A46` patches at about 55% |
+| Mist | `#A5D4F1` (Dusk blue, drawn at about 16% opacity) |
+| Stars | `#A5D4F1` (Dusk blue) |
+| Wisp | glow and flame `#6FB8F0` ("deeper ghost blue"), core `#E6F4FF` |
+| Fire | `#DC893A` (Firelight), core `#E2C246` (Aspen gold): as shown in option C, to confirm next |
+| HUD skill marks | `#E2C246` (Aspen gold) |
+
+Why the blue wisp: will-o'-the-wisps are traditionally blue, and blue sits opposite the orange fire, so the two never blur together (a gold wisp next to the fire was too close). Blue against orange also stays distinct for colour-blind players. The treeline reads against the sky at about 2.5:1 (v1's was about 1:1, and only the fog separated them).
+
+*Replaced:* palette v1, "Hush with teal mist" (chosen 2026-12-14): sky `#0B120E` → `#22352A`, far trees `#23392B`, mid `#15241B`, near `#08100B`, fog `#7FB3A8`, wisp `#C4F2F4`, stars `#DDEBD9`. It stays on the v1 board as a record.
 
 **Wisp: "Flame with ghost streak."** A flickering teardrop flame with a bright white core and a soft glow. As it moves, it leaves a **long, comet-like streak**: 12 soft copies of itself, about 0.1s apart, that shrink, blur and fade toward the tail. The flicker is fast (about 0.75s) and lively, and the streak makes the direction it's heading obvious. Reference: the "Longest" option in round 3 on the design board.
 

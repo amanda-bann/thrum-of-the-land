@@ -80,9 +80,9 @@ Sampled from the reference images. Preferred for the mood board.
 
 ### Open color questions
 
-- [ ] Does the game keep the teal palette, move toward the mood board palette, or combine them?
+- [x] Does the game keep the teal palette, move toward the mood board palette, or combine them? **Decided 2026-12-16:** palette v2, "Mood board at night" (see SPEC.md, Art direction), with a blue wisp (`#6FB8F0`).
 - [ ] Add a warm color used only for fire? Suggested: Firelight `#DC893A`. The current game palette has no warm color.
-- [ ] Sky `#22352A` and Trees `#23392B` are nearly identical. Check that the treeline is readable.
+- [x] Sky `#22352A` and Trees `#23392B` are nearly identical. Check that the treeline is readable. **Solved by palette v2:** the treeline reads at about 2.5:1 against the sky.
 
 ## Art references
 
@@ -102,7 +102,7 @@ Each of these should fit in about 15 minutes, except the rename, which depends o
 
 - [ ] Search "Thrum of the Land" on Steam, itch.io and the US trademark database (USPTO) before making the name public. A quick web search on 2026-12-16 found no exact match, but that isn't a trademark check.
 - [ ] Ask two or three people what kind of game the name makes them picture.
-- [ ] Find every use of "The Deeping Way" in the project and list them.
-- [ ] Replace the old name, then run the game to check that nothing broke. Take care with folder names, file paths and save-data keys.
-- [ ] Rename the two earlier design boards: "palette & wisp shortlist" and "progression atlas".
+- [x] Find every use of "The Deeping Way" in the project and list them.
+- [x] Replace the old name, then run the game to check that nothing broke. Take care with folder names, file paths and save-data keys. Done 2026-12-16 (the ending's star seed stays `'deeping'` on purpose).
+- [x] Rename the two earlier design boards: "palette & wisp shortlist" and "progression atlas". Done 2026-12-16; the palette board is now marked v1.
 - [ ] Make a rough thrum sound and test it on a phone speaker.
