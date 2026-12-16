@@ -131,7 +131,7 @@ export const WISP = {
   guidePulseMs: 1800, // how long its "this way" glow lasts after a tap
   guideOffset: 70, // how far it drifts toward the exit when guiding
   hoverNearPixels: 90, // flint hint: hover this far above the item (clear of its tap area)
-  openingRadius: 6, // the single glowing dot on the black screen
+  openingRadius: 40, // the big glowing wisp on the black screen (was 6: too small and dim on a phone; user chose 40 in playtest 2026-12-16)
   // Added by the wisp engineer.
   flameScalePerRadius: 0.042, // flame texture scale per pixel of radius (texture body is ~60px wide)
   flameAlpha: 0.9,

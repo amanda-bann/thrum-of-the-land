@@ -118,7 +118,7 @@ export class Wisp {
       .setOrigin(0.5, 0.62).setAlpha(WISP.coreAlpha).setScale(flameScale * WISP.coreScale)
       .setDepth(DEPTH.wisp);
 
-    const hr = WISP.hitRadius;
+    const hr = WISP.hitRadius * Math.max(1, this.size); // a bigger wisp (the opening one) gets a bigger tap area
     this.hit = scene.add.zone(x, y, hr * 2, hr * 2).setDepth(DEPTH.wisp);
     this.hit.setInteractive({
       hitArea: new Phaser.Geom.Circle(hr, hr, hr),

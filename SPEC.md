@@ -23,7 +23,7 @@ All four are wordless, and none can be collected or failed.
 - **The wisp pauses at a view:** at a few viewpoints (a huge old tree, a misty hollow) the wisp stops and drifts out over the scene, and the view holds until you tap.
 
 ## Structure and goal (~10 minutes total)
-**Start:** there's no title screen. The game opens on a black screen with one glowing dot, the wisp. Tapping it starts the sound (browsers need a first tap before audio can play) and fades in the forest edge. At the same moment, the game's title glows faintly at the bottom of the screen, then fades away as you move forward.
+**Start:** there's no title screen. The game opens on a black screen with the wisp alone in the middle, drawn large (about three times its forest size) so it reads clearly on a phone (playtest 2026-12-16). Tapping it starts the sound (browsers need a first tap before audio can play) and fades in the forest edge. At the same moment, the game's title glows faintly at the bottom of the screen, then fades away as you move forward.
 
 **Opening:** you stand at the front edge of the forest. A will-o'-the-wisp appears among the trees, hovers and drifts inward. Tapping to follow it is the first move, and it teaches the whole control scheme without any words. From then on, the wisp is your guide through every area: tap it whenever you want it to show the way.
 
