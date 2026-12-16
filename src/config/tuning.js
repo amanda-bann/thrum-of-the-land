@@ -114,7 +114,7 @@ export const FIRE = {
 };
 
 export const WISP = {
-  radius: 12,
+  radius: 14, // was 12; bigger for phones (playtest 2026-12-16)
   glowRadius: 34,
   glowAlpha: 0.25,
   flickerPeriodSec: 0.75, // fast, lively flicker (SPEC.md)
@@ -132,6 +132,7 @@ export const WISP = {
   guideOffset: 70, // how far it drifts toward the exit when guiding
   hoverNearPixels: 90, // flint hint: hover this far above the item (clear of its tap area)
   openingRadius: 40, // the big glowing wisp on the black screen (was 6: too small and dim on a phone; user chose 40 in playtest 2026-12-16)
+  openingScale: 40 / 12, // its halo, bob and tap area vs the standard wisp, fixed as approved (the standard radius was 12 then)
   // Added by the wisp engineer.
   flameScalePerRadius: 0.042, // flame texture scale per pixel of radius (texture body is ~60px wide)
   flameAlpha: 0.9,

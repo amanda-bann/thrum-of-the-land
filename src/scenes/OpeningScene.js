@@ -10,7 +10,7 @@ export class OpeningScene extends Phaser.Scene {
   create() {
     this.leaving = false;
     this.cameras.main.setBackgroundColor(0x000000).fadeIn(FADE.openingInMs);
-    this.wisp = new Wisp(this, SCREEN.width / 2, SCREEN.height / 2, { radius: WISP.openingRadius });
+    this.wisp = new Wisp(this, SCREEN.width / 2, SCREEN.height / 2, { radius: WISP.openingRadius, size: WISP.openingScale });
     this.wisp.onTap(() => this.begin());
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.wisp?.destroy());
   }

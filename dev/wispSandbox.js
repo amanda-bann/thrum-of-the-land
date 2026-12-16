@@ -76,7 +76,7 @@ class SandboxScene extends Phaser.Scene {
     this.backdrop.setVisible(!opening);
     this.exitBox.setVisible(!opening);
     this.item.setVisible(!opening);
-    this.wisp = new Wisp(this, WISP.restX, WISP.restY, opening ? { radius: WISP.openingRadius } : {});
+    this.wisp = new Wisp(this, WISP.restX, WISP.restY, opening ? { radius: WISP.openingRadius, size: WISP.openingScale } : {});
     const ex = LAYOUT.exits.right;
     this.wisp.onTap(() => this.wisp.pointToward(ex.x + ex.w / 2, ex.y + ex.h / 2));
     const auto = Number(params.get('auto') ?? 800);

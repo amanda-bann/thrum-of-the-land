@@ -63,7 +63,7 @@ For the current view: the sky (tinted per area), the ground, the layers in depth
 
 ## Wisp API (`src/shared/Wisp.js`)
 ```js
-const wisp = new Wisp(scene, x, y, { radius })   // radius optional (Opening uses WISP.openingRadius)
+const wisp = new Wisp(scene, x, y, { radius, size })   // both optional; size (halo, bob, tap area) defaults to radius / WISP.radius (Opening uses WISP.openingRadius and WISP.openingScale)
 wisp.x, wisp.y                                   // current position (getters)
 wisp.setPosition(x, y)                           // jump (also clears the trail)
 wisp.driftTo(x, y, { speed })                    // returns a Promise resolved on arrival

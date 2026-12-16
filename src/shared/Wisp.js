@@ -59,7 +59,7 @@ export class Wisp {
   constructor(scene, x = WISP.restX, y = WISP.restY, opts = {}) {
     this.scene = scene;
     this.radius = opts.radius ?? WISP.radius;
-    this.size = this.radius / WISP.radius; // overall scale vs the standard wisp
+    this.size = opts.size ?? this.radius / WISP.radius; // overall scale vs the standard wisp (halo, bob, tap area)
     ensureTextures(scene);
 
     // Logical position (what x/y report); the drawn head adds the bob.
