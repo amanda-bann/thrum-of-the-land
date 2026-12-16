@@ -14,7 +14,7 @@ export const GREY = {
   overlay: 0x000000,
   overlayAlpha: 0.7,
   hudOff: 0x3a3a3a,
-  hudOn: 0xe0c070,
+  hudOn: 0xe2c246, // SPEC.md, palette v2 (Aspen gold): skill marks and the done outline
   clearing: 0x505050,
   barrier: 0x0b0b0b, // a locked exit
   barrierBar: 0x1e1e1e,
@@ -35,7 +35,7 @@ export const ROLE_COLOR = {
 
 export const WISP_COLOR = 0x6fb8f0; // SPEC.md, palette v2 ("deeper ghost blue")
 export const STAR_COLOR = 0xa5d4f1; // SPEC.md, palette v2 (Dusk blue)
-export const FIRE_COLOR = 0xff7a1a;
+export const FIRE_COLOR = 0xd25a2a; // SPEC.md, palette v2 (F3 deep red-orange)
 export const FIRE_UI = {
   ring: 0x444444,
   bar: 0x333333,

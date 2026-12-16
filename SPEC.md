@@ -141,10 +141,14 @@ Browser, built in Phaser 3 and uploaded to itch.io as an HTML5 zip. It must work
 | Mist | `#A5D4F1` (Dusk blue, drawn at about 16% opacity) |
 | Stars | `#A5D4F1` (Dusk blue) |
 | Wisp | glow and flame `#6FB8F0` ("deeper ghost blue"), core `#E6F4FF` |
-| Fire | `#DC893A` (Firelight), core `#E2C246` (Aspen gold): as shown in option C, to confirm next |
-| HUD skill marks | `#E2C246` (Aspen gold) |
+| Fire | `#D25A2A` (deep red-orange embers), heart `#F2A93B` |
+| HUD skill marks | `#E2C246` (Aspen gold), also the outline on finished items |
 
-Why the blue wisp: will-o'-the-wisps are traditionally blue, and blue sits opposite the orange fire, so the two never blur together (a gold wisp next to the fire was too close). Blue against orange also stays distinct for colour-blind players. The treeline reads against the sky at about 2.5:1 (v1's was about 1:1, and only the fog separated them).
+Why the blue wisp: will-o'-the-wisps are traditionally blue, and blue sits opposite the orange fire, so the two never blur together (a gold wisp next to the fire was too close). Blue against orange also stays distinct for colour-blind players.
+
+Warm colours are kept for fire and the skill marks only: the fire is a deep red-orange, like embers (fire option F3 on the palette v2 board, chosen 2026-12-16 over the mood board's lighter Firelight `#DC893A`), and the skill marks stay Aspen gold, tying them to the first skill, fire. F3 is the least bright of the fire options. Phone check (2026-12-16): a little hard to see outdoors or at low brightness, but so is the whole scene, so it's accepted. The treeline reads against the sky at about 2.5:1 (v1's was about 1:1, and only the fog separated them).
+
+*Art style, leaning (not decided, 2026-12-16):* the user's own photos turned into gouache-style art, possibly animated. Matte gouache can shift colours, so recheck this palette against the first painted scenes.
 
 *Replaced:* palette v1, "Hush with teal mist" (chosen 2026-12-14): sky `#0B120E` → `#22352A`, far trees `#23392B`, mid `#15241B`, near `#08100B`, fog `#7FB3A8`, wisp `#C4F2F4`, stars `#DDEBD9`. It stays on the v1 board as a record.
 

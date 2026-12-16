@@ -81,7 +81,7 @@ Sampled from the reference images. Preferred for the mood board.
 ### Open color questions
 
 - [x] Does the game keep the teal palette, move toward the mood board palette, or combine them? **Decided 2026-12-16:** palette v2, "Mood board at night" (see SPEC.md, Art direction), with a blue wisp (`#6FB8F0`).
-- [ ] Add a warm color used only for fire? Suggested: Firelight `#DC893A`. The current game palette has no warm color.
+- [x] Add a warm color used only for fire? Suggested: Firelight `#DC893A`. The current game palette has no warm color. **Decided 2026-12-16:** the fire is deep red-orange `#D25A2A` (heart `#F2A93B`), and the skill marks stay Aspen gold, so warm colours belong to fire and the skill marks.
 - [x] Sky `#22352A` and Trees `#23392B` are nearly identical. Check that the treeline is readable. **Solved by palette v2:** the treeline reads at about 2.5:1 against the sky.
 
 ## Art references
@@ -94,7 +94,7 @@ Mood board: the "Thrum of the Land mood board" design board on claude.ai (privat
 Don't put either image in the game.
 
 - [ ] Find the sources for the starry forest and sunburst aspen images, or confirm they're original photos.
-- [ ] Decide the art style: realistic, painted, or real places in a painted style.
+- [ ] Decide the art style: realistic, painted, or real places in a painted style. Leaning (2026-12-16): my photos turned into gouache-style art, possibly animated.
 
 ## To do
 
