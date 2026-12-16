@@ -1,4 +1,4 @@
-# Game Spec — The Deeping Way: a mysterious forest
+# Game Spec — Thrum of the Land
 
 **Jam:** 5 days, no theme · **Engine:** Phaser 3 (HTML5) · **Publish:** itch.io (browser, desktop + mobile)
 

@@ -1,4 +1,4 @@
-# The Deeping Way: a mysterious forest
+# Thrum of the Land
 
 A LoFi, no-stress, first-person forest game for a 5-day jam (Phaser 3 in the browser, published on itch.io). The goal is to ship it and keep building after the jam, so the foundation matters.
 
@@ -11,7 +11,7 @@ A LoFi, no-stress, first-person forest game for a 5-day jam (Phaser 3 in the bro
 - **Known from playtesting:** at the first clearing the fire ring doesn't read as tappable and the wisp's lean toward it is easy to miss. The user expects art to help (the fire ring will be built from rocks); recheck it once art is in.
 - **The fire was tuned from the Progression Atlas labs** (the first spark window is now 18%, and extra kindling widens the catch band). The labs and the user's atlas picks are in SPEC.md, "Progression design".
 - **The full-game direction is decided but not built:** see SPEC.md, "Full game direction" (a teaching game; three fires, two shelters, nine tracked animals; materials used up and re-gathered; a hatchet; tea over the Swedish torch). The only open question is game length.
-- **The game's name is undecided:** the user is weighing "The Deeping Way" against "Kindlewisp: Follow the light. Learn the forest." Don't rename anything until they choose.
+- **The game is named "Thrum of the Land"** (decided 2026-12-16, replacing "The Deeping Way"). The ending's star seed in `src/config/tuning.js` is still `'deeping'` on purpose: changing it would rearrange the stars.
 - How the code fits together, and the dev URL shortcuts for jumping to any scene: **docs/greybox-architecture.md**. Run it with `npm run dev` (add `-- --host` for phone testing); test with `npm test`.
 - `prototypes/core-loop/` is a throwaway single-scene test with a lose state and an R key, which the spec doesn't have. Don't build on it.
 - **Next:** continue the user's gameplay list, then initialize OpenSpec and turn SPEC.md plus the working greybox into baseline specs. After that, every new feature goes through an OpenSpec change.

@@ -103,7 +103,7 @@ class AreaScene extends Phaser.Scene {
 
   showTitle() {
     const t = LAYOUT.title;
-    this.title = this.add.text(SCREEN.width / 2, t.y, 'The Deeping Way', {
+    this.title = this.add.text(SCREEN.width / 2, t.y, 'Thrum of the Land', {
       fontSize: `${t.fontSize}px`, color: GREY.text,
     }).setOrigin(0.5).setAlpha(0).setDepth(DEPTH.wonders);
     this.tweens.add({ targets: this.title, alpha: t.alpha, duration: t.inMs });
