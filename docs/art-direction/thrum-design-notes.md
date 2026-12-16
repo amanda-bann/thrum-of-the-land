@@ -93,8 +93,8 @@ Mood board: the "Thrum of the Land mood board" design board on claude.ai (privat
 
 Don't put either image in the game.
 
-- [ ] Find the sources for the starry forest and sunburst aspen images, or confirm they're original photos.
-- [ ] Decide the art style: realistic, painted, or real places in a painted style. Leaning (2026-12-16): my photos turned into gouache-style art, possibly animated.
+- [x] Find the sources for the starry forest and sunburst aspen images, or confirm they're original photos. They aren't mine, so they stay out of the game (the other aspen photo is mine).
+- [x] Decide the art style: realistic, painted, or real places in a painted style. **Decided 2026-12-16:** my own photos restyled by AI as gouache, cut into layers, with motion in code. See `art-process.md`.
 
 ## To do
 

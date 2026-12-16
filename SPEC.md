@@ -124,7 +124,7 @@ Browser, built in Phaser 3 and uploaded to itch.io as an HTML5 zip. It must work
 
 ## On screen
 - **The view:** node-based 2D first person in an "animated movie" style. Each view is built from 3–5 layered silhouettes (far trees, mid trees, foreground ferns and rocks) with slight parallax drift. Layers are reused and rearranged across about 22–28 views.
-- **Art:** the designer draws silhouette layers (trees, ferns, rocks, hands, the stag). Code adds the fog, glow, wisp, fireflies, sparks, colour and light shifts per area, and fades between views.
+- **Art:** the user's own outdoor photos, restyled by AI as gouache and cut into layers (trees, ferns, rocks, the stag); see `docs/art-direction/art-process.md` (decided 2026-12-16). Code adds the fog, glow, wisp, fireflies, sparks, colour and light shifts per area, and fades between views.
 - **HUD:** three **skill marks** (flame, shelter, footprint) that light up as each skill is learned, a **satchel** icon (see above) and a **mute button**. Nothing else.
 - **Sound:** forest ambience (wind, crickets, crackle) throughout, then the star music at the end.
 
@@ -148,7 +148,7 @@ Why the blue wisp: will-o'-the-wisps are traditionally blue, and blue sits oppos
 
 Warm colours are kept for fire and the skill marks only: the fire is a deep red-orange, like embers (fire option F3 on the palette v2 board, chosen 2026-12-16 over the mood board's lighter Firelight `#DC893A`), and the skill marks stay Aspen gold, tying them to the first skill, fire. F3 is the least bright of the fire options. Phone check (2026-12-16): a little hard to see outdoors or at low brightness, but so is the whole scene, so it's accepted. The treeline reads against the sky at about 2.5:1 (v1's was about 1:1, and only the fog separated them).
 
-*Art style, leaning (not decided, 2026-12-16):* the user's own photos turned into gouache-style art, possibly animated. Matte gouache can shift colours, so recheck this palette against the first painted scenes.
+*Art style (decided 2026-12-16):* the user's own photos restyled by AI as gouache, with motion added in code (`docs/art-direction/art-process.md`). Restyle in daylight; the code grades every layer into this palette. Matte gouache can shift colours, so recheck the palette against the first painted scenes.
 
 *Replaced:* palette v1, "Hush with teal mist" (chosen 2026-12-14): sky `#0B120E` → `#22352A`, far trees `#23392B`, mid `#15241B`, near `#08100B`, fog `#7FB3A8`, wisp `#C4F2F4`, stars `#DDEBD9`. It stays on the v1 board as a record.
 
