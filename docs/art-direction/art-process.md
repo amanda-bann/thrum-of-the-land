@@ -1,6 +1,6 @@
 # Art process: photos to gouache
 
-Decided 2026-12-16. Status: **waiting on the user's style-key photo picks.**
+Decided 2026-12-16. Status: **style key chosen (the forest edge); next is the fire-ring test.**
 
 ## The decision
 
@@ -34,14 +34,16 @@ The art comes from **the user's own outdoor photos**, restyled by AI to look lik
 
 ## Next step
 
-The user picks 3–5 candidate photos for the style key and puts them in `raw-art/` (git ignores it). Claude looks at them, helps pick one, and writes the first Firefly recipe: prompt wording, which settings to use and where to start them.
+The style key is chosen (see "Style recipe"). Next, the user restyles a **daytime photo of a campfire with a clearly defined rock ring**, using the style key as Firefly's style reference. No photo of an empty ring exists, so the fire will be removed afterwards (the game draws the fire in code): try asking Gemini to "remove the fire and logs, leave an empty ring of stones with ash" on the painted result.
 
 ## Style recipe
 
-**Draft (2026-12-16), not yet approved as the style key.**
+**Style key chosen 2026-12-16:** the forest edge painting from `Sunlit-Trees.jpg` (the file starting `Firefly_Transform this photo` in `raw-art/`). Use it as the style reference for every later image, with the same model and prompt.
 
 - **Firefly's own model:** poor results in the first tries.
-- **Tool:** Adobe Firefly with the partner model Gemini 3.1 (Nano Banana 2), photo uploaded as the source image.
+- **Tool:** Adobe Firefly with the partner model Gemini 3.1 (Nano Banana 2), photo uploaded as the source image. Used for every test so far (campfire and forest edge).
 - **Prompt:** "Transform this photo into a gouache painting with opaque matte layers visible flat brush strokes, soft dry-brush edges, and cold-press paper texture. Keep the layout and the palette. Do not add text."
 - **Settings:** to record (style reference, strength, aspect ratio).
 - **First result (night campfire photo, portrait):** the brushwork is right: opaque, flat, matte, with dry-brush edges. The rock fire ring reads clearly. Problems: it added a painted border on black, filled the empty dark with big grey strokes, and lit the whole ring evenly.
+- **Forest edge test (`Sunlit-Trees.jpg`, 16:9, autumn aspens and conifers):** it kept the photo's layout almost exactly and lit the backlit shadows evenly, which suits cutting. It's cleaner and less papery than the campfire test, though both used Gemini, so the photo itself (bright daylight, fine detail) changes how much brush texture comes through.
+- **Night grade mock-up (2026-12-16):** the user picked **40% of the original colour kept** (aspens become a muted olive gold) with **no extra darkening of the aspens**. The wisp must look soft and glow into the scene: a hard-edged drop looked pasted on, and a soft, smaller one blended in. The user's pick is the soft drop at **radius 9** (`night-gold40-softdrop-r9`), smaller than the in-game forest wisp (radius 14, chosen for phones on grey shapes). Don't change the game yet: recheck the size against real art on the phone.
