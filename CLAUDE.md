@@ -26,3 +26,4 @@ A LoFi, no-stress, first-person forest game for a 5-day jam (Phaser 3 in the bro
 - **Estimate scope in tokens, never in days or hours.** Use the token ranges in SPEC.md's build budget, compare them with actual usage after each phase, and re-estimate if a phase runs more than 25% over.
 - Any new look-and-feel choice (fonts, skill-mark icons, sounds and so on) goes to the user as a shortlist with reasons. The user picks.
 - Commits are local only. The user does every push.
+- **Credits as you go:** whenever an asset, library, font, sound or AI tool goes into the game, add it to `CREDITS.md` in the same commit (source, licence, AI use).

@@ -28,6 +28,7 @@ The art comes from **the user's own outdoor photos**, restyled by AI to look lik
 
 ## Publishing rules
 
+- **Credits:** record every photo source, AI tool and outside asset in `CREDITS.md` as it's added.
 - **itch.io AI disclosure:** fill in the AI disclosure section on the project's edit page (Graphics). Untagged pages are left out of search.
 - **Check the jam's own rules** (and the class's) on AI art before submitting. Some jams ban it, others only require saying so in the description.
 

@@ -1,0 +1,61 @@
+# Credits
+
+Everything in *Thrum of the Land* is listed here: who made it, where it came from, its licence, and whether AI was involved. Add a line **whenever** an asset, library or tool goes into the game, not at the end.
+
+Status: started 2026-12-16. No art, sound or font files are in the game yet.
+
+## Made by
+
+- **Design, photography and direction:** [your name or handle]
+- **Code:** written with [Claude Code](https://claude.com/claude-code) (Anthropic's AI coding assistant), directed and playtested by [your name or handle]
+
+## Art
+
+| Asset | Made by | How | Licence | Used in |
+|---|---|---|---|---|
+| Scene art (backgrounds and cut-out layers) | [your name] (original photos) | Restyled as gouache with AI: Adobe Firefly (or the tool finally used; record it here) | My own work | All areas |
+| Sky, stars, mist, wisp, fire, fireflies | Made in code | No images | Part of the game's code | Everywhere |
+
+## Music and sound
+
+| Asset | Made by | How | Licence | Used in |
+|---|---|---|---|---|
+| *(none yet)* | | Written by me / made with a tool (name it) / public domain / licensed | | |
+
+## Fonts
+
+| Font | Made by | Licence | Used for |
+|---|---|---|---|
+| *(none yet: the greybox uses the browser's default font)* | | | |
+
+## Third-party assets (public domain or licensed)
+
+For anything not made by me: art, photos, music, sounds or fonts. Record the source link and licence on the day it's added. CC-BY and similar licences **require** the attribution written exactly as the licence asks; public domain (CC0) doesn't, but list it anyway.
+
+| Asset | Creator | Source (link) | Licence | Used in | Added |
+|---|---|---|---|---|---|
+| *(none yet)* | | | | | |
+
+## Code libraries
+
+| Library | Licence | Notes |
+|---|---|---|
+| [Phaser](https://phaser.io) 3.90 | MIT | The game engine; ships with the game |
+| [Vite](https://vite.dev) 6 | MIT | Build tool only; not shipped |
+
+## AI use (for itch.io's AI disclosure)
+
+itch.io asks each project to disclose generative AI by type on its edit page. Keep these answers in step with the tables above:
+
+- **Graphics:** yes. My own photos restyled with Adobe Firefly (or the tool finally used).
+- **Code:** yes. Written with Claude Code.
+- **Sound:** *(decide once the music and sounds are chosen)*
+- **Text and dialogue:** *(decide; the game has very little text)*
+
+## Inspiration only (nothing used in the game)
+
+These were on the mood board for feel only. No part of them is in the game, and none was used as an AI style reference.
+
+- Alice Dieudonné's wolf-in-the-forest illustration
+- *My Neighbor Totoro*, Studio Ghibli
+- A starry forest photo and a close-up sunburst aspen photo (not mine)
