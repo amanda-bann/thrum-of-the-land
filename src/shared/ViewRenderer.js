@@ -1,9 +1,12 @@
 // Draws one view from data into a single container, so a view is rebuilt by
 // destroying that container. A view with painted art (src/shared/viewArt.js) draws its image in
 // place of the grey sky, ground and layers; every other view is grey shapes.
-import { SCREEN, LAYOUT, DEPTH, FIRE } from '../config/tuning.js';
-import { GREY, AREA_TINT, ROLE_COLOR } from '../config/palette.js';
-import { resolveViewArt, exitRect, clearingRect, markerStyleFrom } from './viewArt.js';
+import Phaser from 'phaser';
+import { SCREEN, LAYOUT, DEPTH, FIRE, GLOW_TEXTURE } from '../config/tuning.js';
+import { GREY, AREA_TINT, ROLE_COLOR, WAY_ON_COLOR } from '../config/palette.js';
+import { resolveViewArt, exitRect, clearingRect, markerStyleFrom, onwardDir } from './viewArt.js';
+import { flickerUntilDestroyed } from './flicker.js';
+import { TEX_GLOW, ensureGlowTexture } from './glowTexture.js';
 import { addRingMarker } from './ringMarker.js';
 import { FireView } from './FireView.js';
 import { fireLook } from '../core/fireLook.js';
@@ -63,14 +66,20 @@ export function renderView(scene, spec) {
   const exitLayer = add(scene.add.container(0, 0));
   chrome.push(exitLayer);
   const addExit = (obj) => { exitLayer.add(obj); return obj; };
+  // On painted views the way on glows green instead of showing a grey box (the tap area stays the same).
+  const onward = art ? onwardDir(spec.view, spec.exits) : null;
   for (const [dir, to] of Object.entries(spec.exits)) {
     const e = exitRect(spec.view, dir);
     if (!to || !e) continue;
-    addExit(scene.add.rectangle(e.x, e.y, e.w, e.h, GREY.exit, LAYOUT.exitAlpha).setOrigin(0))
-      .setInteractive({ useHandCursor: true }).on('pointerdown', () => spec.onExit(dir));
+    const box = dir === onward
+      ? addExit(scene.add.zone(e.x, e.y, e.w, e.h).setOrigin(0))
+      : addExit(scene.add.rectangle(e.x, e.y, e.w, e.h, GREY.exit, LAYOUT.exitAlpha).setOrigin(0));
+    box.setInteractive({ useHandCursor: true }).on('pointerdown', () => spec.onExit(dir));
+    if (dir === onward) addWayOnGlow(scene, addExit, e);
   }
 
-  const lockedBox = spec.locked && exitRect(spec.view, spec.locked.dir);
+  // A locked exit: the black barrier on greybox views; nothing on painted ones (it doesn't belong on the painting).
+  const lockedBox = !art && spec.locked && exitRect(spec.view, spec.locked.dir);
   if (lockedBox) {
     const e = lockedBox;
     addExit(scene.add.rectangle(e.x, e.y, e.w, e.h, GREY.barrier).setOrigin(0));
@@ -138,6 +147,20 @@ function drawClearing(scene, root, add, spec, art, chrome) {
 
 // Area 1's fire: spec.fire ('none' | 'burning' | 'out', from state.js fireStateOf), or from clearingDone if not given.
 const fireStateOfSpec = (spec) => spec.fire ?? (spec.clearingDone ? 'burning' : 'none');
+
+// The way on: a slow-breathing Aspen leaf glow at the exit's centre.
+function addWayOnGlow(scene, add, e) {
+  const w = LAYOUT.wayOn;
+  ensureGlowTexture(scene);
+  const s = w.radius / GLOW_TEXTURE.r;
+  const img = add(scene.add.image(e.x + e.w / 2, e.y + e.h / 2, TEX_GLOW).setTint(WAY_ON_COLOR).setAlpha(w.alpha)
+    .setScale(s).setBlendMode(Phaser.BlendModes.ADD));
+  flickerUntilDestroyed(scene, img, {
+    scale: s * (1 + w.pulseScale), alpha: w.alpha * (1 - w.pulseScale),
+    duration: (w.pulsePeriodSec * 1000) / 2, ease: 'Sine.easeInOut',
+  });
+  return img;
+}
 
 // Outlines of the fire roles still missing, in a row above the clearing target.
 export function drawMissingOutlines(scene, roles) {

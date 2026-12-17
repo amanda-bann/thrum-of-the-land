@@ -58,3 +58,10 @@ export const fireArtImages = () =>
 // The ring marker's look: 'glow' unless the dev URL asks for '&marker=outline' (both are offered to the user,
 // who picks one). params is a URLSearchParams, or null in production.
 export const markerStyleFrom = (params) => (params?.get('marker') === 'outline' ? 'outline' : 'glow');
+
+// The exit that leads on (the view's unlock direction), once it's open; null otherwise. On painted views it glows
+// Aspen leaf green so it can't be mistaken for the way back (the user's pick, 2026-12-17).
+export function onwardDir(view, exits) {
+  const dir = view.unlock?.dir;
+  return dir && exits[dir] ? dir : null;
+}

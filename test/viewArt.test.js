@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { resolveViewArt, exitRect, clearingRect, artImages, FIRE_PIECE, FIRE_PIECE_KEYS, fireArtImages, markerStyleFrom } from '../src/shared/viewArt.js';
+import { resolveViewArt, exitRect, clearingRect, artImages, FIRE_PIECE, FIRE_PIECE_KEYS, fireArtImages, markerStyleFrom, onwardDir } from '../src/shared/viewArt.js';
 import { LAYOUT } from '../src/config/tuning.js';
 import { WORLD } from '../src/data/world.js';
 
@@ -49,4 +49,16 @@ test('the ring marker is the glow unless the dev URL asks for the outline', () =
   assert.equal(markerStyleFrom(new URLSearchParams('view=a1-clearing')), 'glow');
   assert.equal(markerStyleFrom(new URLSearchParams('marker=sparkles')), 'glow');
   assert.equal(markerStyleFrom(null), 'glow'); // production: no dev params
+});
+
+test('the onward exit is the unlock direction, only once it is open', () => {
+  const v = { unlock: { dir: 'forward', to: 'x', requires: 'flame' } };
+  assert.equal(onwardDir(v, { back: 'p', forward: 'x' }), 'forward');
+  assert.equal(onwardDir(v, { back: 'p' }), null); // still locked
+  assert.equal(onwardDir(v, {}), null); // the fire is burning: no exits
+  assert.equal(onwardDir({}, { back: 'p' }), null); // no unlock on this view
+});
+
+test("the first clearing's onward exit is forward, not the way back", () => {
+  assert.equal(onwardDir(WORLD.views['a1-clearing'], { back: 'a1-path', forward: 'a2-start' }), 'forward');
 });
