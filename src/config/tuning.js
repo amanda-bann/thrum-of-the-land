@@ -138,7 +138,7 @@ export const FIRE = {
       stir: { len: 150, periodSec: 1.1, rx: 34, ry: 10, lean: 0.35, w: 8, restAlpha: 0.7 }, // the stick's tip circles (rx, ry) in the ash; lean: its top's sideways share of len
       nudge: { scale: 1.12, ms: 160 }, // a tap away from the dirt or pail nudges the one to tap
       holdOutMs: 2200, // how long the cold ring holds before going back to the clearing
-      settleMs: 1600, // once it's cold, the wet ash fades away to the painting's own grey ash (shorter than holdOutMs)
+      settleMs: 1600, // once it's cold, the steam fades away, leaving the painting's own grey ash (shorter than holdOutMs)
     },
     hint: { y: 685, fontSize: 18 },
     // The shared fire drawing (src/shared/FireView.js), in today's 280-wide ring units (scaled by ring.w / layout.ring.w)
@@ -162,9 +162,7 @@ export const FIRE = {
       glow: { radius: 110, alpha: 0.22, flickerSec: 0.9, flickerScale: 0.05 }, // radius at flame 1 (220 px at 520 wide)
       sparks: { count: 6, riseSec: 1.6, risePx: 150, driftPx: 14, size: 0.035, alpha: 0.9, spread: 0.6, startH: 0.5 }, // rise in ring units; size = glow-texture scale; start across spread of the flame's width, at startH of its height
       steam: { count: 7, riseSec: 2.4, risePx: 120, spreadPx: 60, size: 0.5, grow: 1.8, alpha: 0.4, drift: 0.3 }, // drift: sideways wander as a share of spreadPx
-      ash: { w: 215, h: 60, dy: 16, alpha: 0.92, piecesGoneBelow: 0.5 }, // the wet ash bed that covers the ring as the heat falls; the pieces fade out below this heat
-      // Embers in the ash while you stir and feel (the user's heat check, option B): glowing in round 1, grey in the
-      // last. count dots spread over spreadX x spreadY around the ash bed (ring units); the warm ones pulse.
+      piecesGoneBelow: 0.5, // the pieces burn away as the heat falls, gone below this heat (no wet-ash shape: the user's call, 2026-12-17)
       heatMs: 300, // a jump in heat (a tap of dirt or water) eases over this
     },
   },
