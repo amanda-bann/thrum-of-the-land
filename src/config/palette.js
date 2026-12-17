@@ -45,3 +45,14 @@ export const FIRE_UI = {
   meterFill: 0xff9a3c,
   meterCatch: 0x3f7f5f,
 };
+
+// Night grade for painted art (art-process.md, "Night grade mock-up", approved 2026-12-16):
+// a gradient map through the palette v2 tree colours, keeping 40% of the original colour.
+export const NIGHT_GRADE = {
+  stops: [[0, 0x070d0e], [0.35, 0x152324], [0.6, 0x223435], [1, 0x5a8582]], // Mid and Far trees at 0.35 and 0.6
+  gamma: 1.1, // luminance is raised to this before mapping
+  keep: 0.4, // share of the original colour kept (the user's pick)
+  keepDarken: 0.32, // the kept original colour is darkened to this
+  mist: { color: 0xa5d4f1, peakAlpha: 0.16, y0: 330, y1: 560 }, // a band, strongest in the middle
+  vignette: { inner: 0.35, outer: 0.95, alpha: 0.55 }, // radii as fractions of the screen height, centred at (640, 396)
+};
