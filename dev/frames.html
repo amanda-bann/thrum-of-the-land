@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Flame frames (dev only)</title>
+    <style>
+      body { margin: 0; padding: 16px; background: #111; color: #ccc; font: 14px sans-serif; }
+      figure { display: inline-block; margin: 4px; }
+      canvas { display: block; width: 320px; background: #333; }
+      button { font: inherit; padding: 4px 10px; }
+    </style>
+  </head>
+  <body>
+    <p>Exports frames from the first 10 seconds of the fire video (<code>tools/art/manifest.js</code>, <code>FRAME_SOURCE</code>) as
+      <code>raw-art/flame-frames/flame-src-&lt;tenths&gt;.png</code>. Options: <code>?from=0&amp;to=10&amp;step=0.5</code>, plus <code>&amp;autosave=1</code> to save every frame straight away.
+      Nothing past 10 seconds is ever shown or saved.</p>
+    <div id="out"></div>
+    <script type="module" src="/dev/framesExport.js"></script>
+  </body>
+</html>
