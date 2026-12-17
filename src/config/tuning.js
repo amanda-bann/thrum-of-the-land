@@ -116,6 +116,30 @@ export const FIRE = {
     litGlow: { radius: 240, perExtraFuel: 70, alpha: 0.16 },
     holdLitMs: 2600, // how long the lit fire holds before fading back to the clearing
     hint: { y: 685, fontSize: 18 },
+    // The shared fire drawing (src/shared/FireView.js), in today's 280-wide ring units (scaled by ring.w / layout.ring.w)
+    // unless named px. Cut-outs are sized by the prep page for a 520-wide ring, so they scale by ring.w / artRingW.
+    ring: {
+      artRingW: 520,
+      fuel: { slots: [-105, 100, -55, 125, 25], apexDy: -6, stickW: 10, apexSpread: 6 }, // base x of each added stick, in order
+      flame: { fullH: 130, w: 90, dy: -4, widthPow: 0.6 }, // fullH at flame 1; width grows as flame^widthPow
+      // Two flame layers, each with two slow waves in height and a sway; slow, smooth waves flicker without jitter.
+      layers: [
+        { waves: [[0.53, 0.06], [0.23, 0.035]], swayDeg: 2.5, swaySec: 1.7, frameMs: 260, alpha: 0.95, scale: 1 },
+        { waves: [[0.41, 0.07], [0.17, 0.03]], swayDeg: 3.5, swaySec: 1.3, frameMs: 340, alpha: 0.8, scale: 0.72 },
+      ],
+      standIn: { texW: 64, texH: 128, edgeAlpha: 0.85, heartAlpha: 0.95, heartW: 0.55, heartH: 0.66 }, // heart layer size vs the edge layer
+      glow: { radius: 110, alpha: 0.22, flickerSec: 0.9, flickerScale: 0.05, texR: 64 }, // radius at flame 1 (finalFire.glow at 520 wide)
+      sparks: { count: 6, riseSec: 1.6, risePx: 150, driftPx: 14, size: 0.035, alpha: 0.9 }, // rise in ring units; size = glow-texture scale
+      steam: { count: 7, riseSec: 2.4, risePx: 120, spreadPx: 60, size: 0.5, grow: 1.8, alpha: 0.4 },
+      ash: { w: 215, h: 60, dy: 16, alpha: 0.92, piecesGoneBelow: 0.5 }, // the wet ash bed that covers the ring as the heat falls; the pieces fade out below this heat
+      heatMs: 300, // a jump in heat (a tap of dirt or water) eases over this
+    },
+  },
+  // What the fire looks like for its state (src/core/fireLook.js): the flame's size from the catch to the finished fire.
+  look: {
+    catchFlame: 0.25, // the flame's size when the ember catches
+    perExtraFuel: 0.15, // a finished fire is this much bigger per extra fuel (visual only)
+    doneBaseFuel: 1, // a finished fire remembered only by its extra fuel shows this many sticks plus one per extra
   },
 };
 

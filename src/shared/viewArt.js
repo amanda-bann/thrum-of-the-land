@@ -40,3 +40,13 @@ export function artImages(world) {
   }
   return list;
 }
+
+// The fire's cut-outs and painted flame frames (public/assets/art/<key>.png, made by the prep page from
+// tools/art/manifest.js PIECES; a test keeps the two lists in step). Any that are missing fall back to
+// grey shapes and the stand-in flame (src/shared/FireView.js).
+export const FIRE_PIECE_KEYS = ['tinder-bed', 'twig', 'cone', 'stick', 'flint', 'dirt-pile', 'pail'];
+export const FLAME_KEYS = ['flame-1', 'flame-2', 'flame-3', 'flame-4', 'flame-5', 'flame-6'];
+
+// Every fire image, for Boot to preload (a file that fails to load is simply skipped).
+export const fireArtImages = () =>
+  [...FIRE_PIECE_KEYS, ...FLAME_KEYS].map((key) => ({ key, url: `assets/art/${key}.png` }));

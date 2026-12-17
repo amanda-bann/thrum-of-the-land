@@ -1,0 +1,371 @@
+// The shared fire drawing: everything in the ring (tinder, kindling, added sticks, ember, flames, glow,
+// sparks, and the steam and wet ash of putting it out), for both the fire scene and the walking scene,
+// so the two always match. Driven by fireLook() (src/core/fireLook.js) and, when putting out, a heat.
+//
+//   const view = new FireView(scene, clearingRect(view), { depth, ghost })
+//   view.setLook(fireLook(f, FIRE))  pieces and ember follow at once; the flame and light ease over growMs
+//   view.setHeat(h)                  1 = burning as built .. 0 = cold: flames shrink to nothing, steam rises,
+//                                    the wet ash darkens over the ring
+//   view.update(time, delta)         the flicker, sparks and steam (call from the scene's update)
+//   view.caught() / view.dimmed()    the ember's catch flash and its dimming when overblown
+//   view.light                       the firelight share now (eased light x heat), for the firelit painting
+//   view.at(dx, dy)                  a point in today's 280-wide ring units, scaled to this ring (to place the flint,
+//                                    dirt and pail beside it); view.s and view.artS are the grey and cut-out scales
+//   view.destroy()
+// Options: depth (default DEPTH.items); ghost: true shows the tinder bed faintly before it's laid and a
+// pulsing outline where the next twig goes (today's fire-scene prompt, kept until the prompts' look is decided).
+//
+// Pieces use the cut-outs when their textures exist (viewArt.js FIRE_PIECE_KEYS), otherwise today's grey
+// shapes scaled to the ring. Flames use the painted frames when any loaded (pickFlames), otherwise a stand-in
+// teardrop drawn in code. Flames are never night-graded. Motion is driven from update() (smooth sums of slow
+// sines, crossfaded frames), so the flame flickers without jitter and nothing per frame allocates.
+import Phaser from 'phaser';
+import { FIRE, DEPTH } from '../config/tuning.js';
+import { GREY, ROLE_COLOR, FIRE_COLOR, FIRE_LIGHT } from '../config/palette.js';
+import { pickFlames } from '../core/fireLook.js';
+import { FLAME_KEYS } from './viewArt.js';
+import { flickerUntilDestroyed } from './flicker.js';
+
+const V = FIRE.view;
+const R = V.ring;
+const TAU = Math.PI * 2;
+const TEX_GLOW = 'fire-glow'; // the same soft disc (and recipe) as ViewRenderer's fire glow
+const TEX_FLAME = 'fire-flame-standin';
+
+// Which cut-out each piece uses (keys from viewArt.js FIRE_PIECE_KEYS).
+const ART = { tinder: 'tinder-bed', kindling: ['twig', 'cone', 'twig'], fuel: 'stick' };
+
+export function ensureGlowTexture(scene) {
+  if (scene.textures.exists(TEX_GLOW)) return;
+  const g = scene.make.graphics({ x: 0, y: 0 }, false);
+  const r = R.glow.texR, steps = 16;
+  for (let i = 0; i < steps; i++) {
+    g.fillStyle(0xffffff, 0.07);
+    g.fillCircle(r, r, r * (1 - i / steps));
+  }
+  g.generateTexture(TEX_GLOW, r * 2, r * 2);
+  g.destroy();
+}
+
+// A soft white teardrop, tip up, like the wisp's but taller: stacked layers so the edge is soft.
+function ensureFlameTexture(scene) {
+  if (scene.textures.exists(TEX_FLAME)) return;
+  const { texW: w, texH: h } = R.standIn;
+  const g = scene.make.graphics({ x: 0, y: 0 }, false);
+  const cx = w / 2, cy = h * 0.5, rx = w * 0.5, ry = h * 0.46;
+  const n = 48, layers = 6;
+  for (let l = 0; l < layers; l++) {
+    const s = 1 - l * 0.1;
+    const pts = [];
+    for (let i = 0; i < n; i++) {
+      const t = (i / n) * TAU;
+      pts.push(new Phaser.Math.Vector2(cx + rx * s * Math.sin(t) * Math.sin(t / 2), cy - ry * s * Math.cos(t) + ry * (1 - s) * 0.6));
+    }
+    g.fillStyle(0xffffff, 0.22);
+    g.fillPoints(pts, true);
+  }
+  g.generateTexture(TEX_FLAME, w, h);
+  g.destroy();
+}
+
+const FLAME_BASE_Y = 0.96; // the stand-in teardrop's round bottom, as a share of its texture height
+
+export class FireView {
+  constructor(scene, ring, opts = {}) {
+    this.scene = scene;
+    this.ring = ring;
+    this.s = ring.w / FIRE.layout.ring.w; // grey shapes and offsets: today's 280-wide ring to this one
+    this.artS = ring.w / R.artRingW; // cut-outs are sized for a 520-wide ring
+    this.ghost = !!opts.ghost;
+    this.look = { tinder: false, kindling: 0, ember: 0, flame: 0, light: 0, fuel: 0 };
+    this.shown = { flame: 0, light: 0 }; // eased toward the look
+    this.heat = { now: 1, target: 1 };
+    this.destroyed = false;
+    this.root = scene.add.container(0, 0).setDepth(opts.depth ?? DEPTH.items);
+    ensureGlowTexture(scene);
+
+    // Geometry, as in today's fire scene, around the ring's centre.
+    const tb = V.tinderBed, tp = V.teepee;
+    this.bedY = ring.y + tb.dy * this.s;
+    this.stickBaseY = this.bedY - tp.baseDy * this.s;
+    this.apex = { x: ring.x, y: this.stickBaseY - tp.h * this.s };
+    this.emberY = this.bedY + V.ember.dy * this.s;
+    this.flameY = this.bedY + R.flame.dy * this.s;
+
+    this.buildPieces();
+    this.buildFlames();
+    this.buildGlowSparksSteam();
+    this.refresh();
+  }
+
+  // --- building ----------------------------------------------------------
+
+  has(key) { return this.scene.textures.exists(key); }
+  add(obj) { this.root.add(obj); return obj; }
+  at(dx, dy) { return { x: this.ring.x + dx * this.s, y: this.ring.y + dy * this.s }; }
+
+  // A leaning stick from (bx, by) to (ax, ay): the cut-out if it exists, else a grey line.
+  stickPiece(key, bx, by, ax, ay, width, color) {
+    if (key && this.has(key)) {
+      const img = this.scene.add.image(bx, by, key).setOrigin(0.5, 1).setScale(this.artS);
+      if (key !== 'cone') img.setRotation(Math.atan2(ay - by, ax - bx) + Math.PI / 2); // cut-outs stand upright
+      return this.add(img);
+    }
+    return this.add(this.scene.add.graphics().lineStyle(width, color, 1).lineBetween(bx, by, ax, ay));
+  }
+
+  kindlingBase(i) {
+    const n = FIRE.kindlingTaps;
+    const t = n === 1 ? 0.5 : i / (n - 1);
+    return this.ring.x + (-V.teepee.spread + t * V.teepee.spread * 2) * this.s;
+  }
+
+  buildPieces() {
+    const { scene, ring, s } = this;
+    const tb = V.tinderBed, tp = V.teepee;
+    this.tinder = this.has(ART.tinder)
+      ? this.add(scene.add.image(ring.x, this.bedY, ART.tinder).setScale(this.artS))
+      : this.add(scene.add.ellipse(ring.x, this.bedY, tb.w * s, tb.h * s, ROLE_COLOR.tinder));
+
+    // The ember glows in the tinder, under the flames.
+    const em = V.ember;
+    this.emberGlow = this.add(scene.add.circle(ring.x, this.emberY, em.glowRadius * s, FIRE_COLOR, em.glowAlpha));
+    this.ember = this.add(scene.add.circle(ring.x, this.emberY, em.radius * s, FIRE_COLOR));
+    this.emberGlowScale = 1; // the catch flash multiplies this
+    this.emberDim = 1; // the overblown dim multiplies the ember's alpha
+
+    // The back flame layer sits among the pieces: drawn after the tinder, before the sticks.
+    this.flameBack = this.add(scene.add.container(0, 0));
+
+    this.sticks = [];
+    for (let i = 0; i < FIRE.kindlingTaps; i++) {
+      const key = ART.kindling[i % ART.kindling.length];
+      this.sticks.push(this.stickPiece(key, this.kindlingBase(i), this.stickBaseY, this.apex.x, this.apex.y, tp.stickW * s, ROLE_COLOR.kindling));
+    }
+    const fu = R.fuel;
+    this.fuelSticks = fu.slots.map((dx, j) => {
+      const ax = this.apex.x + (j % 2 ? 1 : -1) * fu.apexSpread * s;
+      return this.stickPiece(ART.fuel, this.ring.x + dx * s, this.stickBaseY, ax, this.apex.y + fu.apexDy * s, fu.stickW * s, ROLE_COLOR.fuel);
+    });
+
+    this.ghostStick = this.add(scene.add.graphics().setAlpha(V.ghostAlpha));
+    if (this.ghost) {
+      flickerUntilDestroyed(scene, this.ghostStick, {
+        alpha: { from: V.ghostAlpha, to: V.ghostAlpha / 2 }, duration: V.ghostPulseMs, ease: 'Sine.easeInOut',
+      });
+    }
+
+    // The wet ash bed, over the pieces: it darkens in as the heat falls.
+    const a = R.ash;
+    this.ash = this.add(scene.add.ellipse(ring.x, ring.y + a.dy * s, a.w * s, a.h * s, GREY.wetAsh).setAlpha(0));
+  }
+
+  buildFlames() {
+    const { scene } = this;
+    this.frames = pickFlames(FLAME_KEYS, (k) => this.has(k));
+    this.flameFront = this.add(scene.add.container(0, 0));
+    // Each layer is a pair of images so painted frames can crossfade; the stand-in uses one of each pair.
+    this.layers = R.layers.map((cfg, li) => {
+      const parent = li === 0 ? this.flameBack : this.flameFront;
+      const mk = () => {
+        const img = this.frames
+          ? scene.add.image(this.ring.x, this.flameY, this.frames[0]).setOrigin(0.5, 1)
+          : scene.add.image(this.ring.x, this.flameY, TEX_FLAME).setOrigin(0.5, FLAME_BASE_Y);
+        parent.add(img);
+        return img.setVisible(false);
+      };
+      if (!this.frames) ensureFlameTexture(scene);
+      const a = mk(), b = mk();
+      if (this.frames) {
+        a.setFlipX(li === 1); b.setFlipX(li === 1); // the second painted layer mirrored, so repeats don't line up
+      } else {
+        // Stand-in: the back layer in the fire's edge colour, the front one its heart, smaller, both additive.
+        a.setTint(li === 0 ? FIRE_COLOR : FIRE_LIGHT.heart).setBlendMode(Phaser.BlendModes.ADD);
+      }
+      return { cfg, a, b, phase: li * 0.37 };
+    });
+  }
+
+  buildGlowSparksSteam() {
+    const { scene, ring, s } = this;
+    const tr = R.glow.texR;
+    this.glow = this.add(scene.add.image(ring.x, this.flameY, TEX_GLOW)
+      .setTint(FIRE_COLOR).setBlendMode(Phaser.BlendModes.ADD).setVisible(false));
+    const sp = R.sparks;
+    this.sparks = [];
+    for (let i = 0; i < sp.count; i++) {
+      const img = this.add(scene.add.image(ring.x, this.flameY, TEX_GLOW)
+        .setTint(FIRE_LIGHT.heart).setBlendMode(Phaser.BlendModes.ADD).setScale(sp.size * s).setVisible(false));
+      this.sparks.push({ img, t: i / sp.count, x0: 0, seed: Math.random() * TAU });
+    }
+    const st = R.steam;
+    this.steam = [];
+    for (let i = 0; i < st.count; i++) {
+      const img = this.add(scene.add.image(ring.x, this.flameY, TEX_GLOW).setTint(GREY.steam).setVisible(false));
+      this.steam.push({ img, t: i / st.count, x0: 0, seed: Math.random() * TAU });
+    }
+    this.glowR = (R.glow.radius * s) / tr;
+  }
+
+  // --- state ---------------------------------------------------------------
+
+  setLook(look) {
+    if (this.destroyed) return;
+    const prev = this.look;
+    this.look = { ...look };
+    this.refresh();
+    if (look.flame !== prev.flame || look.light !== prev.light) {
+      this.scene.tweens.killTweensOf(this.shown);
+      this.scene.tweens.add({ targets: this.shown, flame: look.flame, light: look.light, duration: V.fire.growMs, ease: 'Sine.easeOut' });
+    }
+  }
+
+  setHeat(h) {
+    if (this.destroyed) return;
+    const target = Math.max(0, Math.min(1, h));
+    if (target === this.heat.target) return;
+    this.heat.target = target;
+    this.scene.tweens.killTweensOf(this.heat);
+    this.scene.tweens.add({ targets: this.heat, now: target, duration: R.heatMs, ease: 'Sine.easeOut' });
+  }
+
+  get light() { return this.shown.light * this.heat.now; }
+
+  // The ember's glow pops when the spark catches, and the ember dims when overblown (as in today's fire scene).
+  caught() {
+    if (this.destroyed) return;
+    this.scene.tweens.add({ targets: this, emberGlowScale: { from: V.caughtFlashScale, to: 1 }, duration: V.caughtFlashMs, ease: 'Quad.easeOut' });
+  }
+
+  dimmed() {
+    if (this.destroyed) return;
+    const em = V.ember;
+    this.scene.tweens.add({ targets: this, emberDim: { from: em.dimAlpha, to: 1 }, duration: em.dimMs });
+  }
+
+  // Show or hide the pieces for the current look.
+  refresh() {
+    const L = this.look;
+    this.tinder.setVisible(L.tinder || this.ghost).setAlpha(L.tinder ? 1 : V.ghostAlpha);
+    this.piecesLeft = null; // update() re-applies the burn-down
+    this.sticks.forEach((p, i) => p.setVisible(i < L.kindling));
+    this.fuelSticks.forEach((p, i) => p.setVisible(i < L.fuel));
+
+    this.ghostStick.clear();
+    if (this.ghost && L.tinder && L.kindling < FIRE.kindlingTaps) {
+      this.ghostStick.lineStyle(V.teepee.stickW * this.s, GREY.outline, 1)
+        .lineBetween(this.kindlingBase(L.kindling), this.stickBaseY, this.apex.x, this.apex.y);
+    }
+  }
+
+  // --- every frame ------------------------------------------------------------
+
+  update(time, delta) {
+    if (this.destroyed) return;
+    const s = this.s;
+    const sec = time / 1000;
+    const heat = this.heat.now;
+    const flame = this.shown.flame * heat;
+    const em = V.ember;
+
+    // The ember: brighter as you breathe, glowing under the flames once caught; it cools with the heat.
+    const ember = this.look.ember * heat;
+    // The ember and its hard-edged glow hand over to the flame and its soft glow as the flame grows from the catch.
+    const handover = 1 - Math.min(1, this.shown.flame / FIRE.look.catchFlame);
+    this.ember.setVisible(ember > 0 && handover > 0).setAlpha((em.minAlpha + (1 - em.minAlpha) * ember) * this.emberDim * handover);
+    this.emberGlow.setVisible(ember > 0 && handover > 0).setAlpha(em.glowAlpha * handover)
+      .setScale((1 + ember * em.glowGrow) * this.emberGlowScale);
+
+    // The ash darkens over the ring as the heat falls (only once putting out has begun).
+    // The pieces burn down under it, gone by the time it's cold.
+    this.ash.setAlpha((1 - heat) * R.ash.alpha);
+    const left = Math.min(1, heat / R.ash.piecesGoneBelow);
+    if (left !== this.piecesLeft) {
+      this.piecesLeft = left;
+      this.tinder.setAlpha((this.look.tinder ? 1 : V.ghostAlpha) * left);
+      for (const p of this.sticks) p.setAlpha(left);
+      for (const p of this.fuelSticks) p.setAlpha(left);
+    }
+
+    // Flames: two layers, each with its own slow waves and sway.
+    const on = flame > 0.001;
+    const fl = R.flame;
+    const hPx = fl.fullH * s * flame;
+    const wPx = fl.w * s * Math.pow(Math.max(flame, 0), fl.widthPow);
+    for (const L of this.layers) {
+      const c = L.cfg;
+      let wave = 0;
+      for (const [period, amp] of c.waves) wave += Math.sin(TAU * (sec / period + L.phase)) * amp;
+      const sway = Phaser.Math.DegToRad(c.swayDeg) * Math.sin(TAU * (sec / c.swaySec + L.phase));
+      const h = hPx * c.scale * (1 + wave);
+      const w = wPx * c.scale * (1 - wave * 0.5); // a little narrower as it stretches, so it breathes
+      if (!on) { L.a.setVisible(false); L.b.setVisible(false); continue; }
+      if (this.frames) {
+        const n = this.frames.length;
+        const p = time / c.frameMs + L.phase * n;
+        const i = Math.floor(p);
+        const t = p - i;
+        this.drawFrame(L.a, this.frames[i % n], w, h, sway, c.alpha * (1 - t));
+        this.drawFrame(L.b, this.frames[(i + 1) % n], w, h, sway, c.alpha * t);
+      } else {
+        const st = R.standIn;
+        const front = L === this.layers[1];
+        L.a.setVisible(true).setRotation(sway) // the teardrop's body is about 0.92 of its texture's height
+          .setScale((w * (front ? st.heartW : 1)) / st.texW, (h * (front ? st.heartH : 1)) / (st.texH * 0.92))
+          .setAlpha(front ? st.heartAlpha : st.edgeAlpha);
+      }
+    }
+
+    // The warm glow follows the flame, with its own soft flicker.
+    const g = R.glow;
+    const gw = Math.sin(TAU * sec / g.flickerSec) * g.flickerScale;
+    this.glow.setVisible(on).setScale(this.glowR * Math.max(flame, 0) * (1 + gw)).setAlpha(g.alpha * (1 - gw));
+
+    // A few sparks rise from the flame, fading as they go; fewer and lower as it dies down.
+    const sp = R.sparks;
+    const dt = delta / 1000;
+    for (const k of this.sparks) {
+      k.t += dt / sp.riseSec;
+      if (k.t >= 1) { k.t -= 1; k.x0 = (Math.random() - 0.5) * wPx * 0.6; k.seed = Math.random() * TAU; }
+      const live = on && k.t < Math.min(1, flame);
+      k.img.setVisible(live);
+      if (!live) continue;
+      k.img.setPosition(this.ring.x + k.x0 + Math.sin(k.seed + k.t * TAU) * sp.driftPx * s,
+        this.flameY - hPx * 0.5 - k.t * sp.risePx * s * Math.min(1, flame))
+        .setAlpha(sp.alpha * (1 - k.t));
+    }
+
+    // Steam while it's being put out: strongest halfway, gone when cold.
+    const st = R.steam;
+    const steam = 4 * heat * (1 - heat);
+    for (const k of this.steam) {
+      k.t += dt / st.riseSec;
+      if (k.t >= 1) { k.t -= 1; k.x0 = (Math.random() - 0.5) * st.spreadPx * 2; k.seed = Math.random() * TAU; }
+      const live = steam > 0.01;
+      k.img.setVisible(live);
+      if (!live) continue;
+      k.img.setPosition(this.ring.x + (k.x0 + Math.sin(k.seed + k.t * Math.PI) * st.spreadPx * 0.3) * s, this.bedY - k.t * st.risePx * s)
+        .setScale(st.size * s * (1 + k.t * st.grow))
+        .setAlpha(st.alpha * steam * Math.sin(Math.PI * k.t));
+    }
+  }
+
+  drawFrame(img, key, w, h, rot, alpha) {
+    if (img.texture.key !== key) img.setTexture(key);
+    // Painted frames are sized by the prep page for a full flame in a 520-wide ring: at flame 1 they show
+    // at that size, and their width and height follow the stand-in's (w, h) from there.
+    const sx = (w / (R.flame.w * this.s)) * this.artS;
+    const sy = (h / (R.flame.fullH * this.s)) * this.artS;
+    img.setVisible(alpha > 0.001).setAlpha(alpha).setRotation(rot).setScale(sx, sy);
+  }
+
+  destroy() {
+    if (this.destroyed) return;
+    this.destroyed = true;
+    const tw = this.scene.tweens;
+    tw.killTweensOf(this.shown);
+    tw.killTweensOf(this.heat);
+    tw.killTweensOf(this);
+    this.root.destroy(); // the ghost pulse goes with its graphics (flickerUntilDestroyed)
+  }
+}

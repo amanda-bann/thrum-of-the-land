@@ -19,6 +19,8 @@ export const GREY = {
   barrier: 0x0b0b0b, // a locked exit
   barrierBar: 0x1e1e1e,
   fireLog: 0x3a2a1c, // logs under the finished fire
+  wetAsh: 0x151413, // the put-out fire's ash bed (stand-in until art)
+  steam: 0xc8ccd0, // steam rising as the fire is put out (stand-in until art)
 };
 
 // Per-area tint added to the sky so you can tell areas apart in grey.
