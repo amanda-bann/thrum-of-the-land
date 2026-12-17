@@ -83,6 +83,8 @@ The first fire plan is built (docs/superpowers/plans/2026-12-16-first-fire.md), 
   | `flame-5` | `flame-src-060.png` (6.0 s) |
   | `flame-6` | `flame-src-065.png` (6.5 s) |
 
+  Copies of these six, already renamed, are in `raw-art/flame-picks/` (`flame-1.png` … `flame-6.png`): restyle and cut out from there, and save the results to `raw-art/cutouts/` under the same names.
+
 ## Style recipe
 
 **Style key chosen 2026-12-16:** the forest edge painting from `Sunlit-Trees.jpg` (the file starting `Firefly_Transform this photo` in `raw-art/`). Use it as the style reference for every later image, with the same model and prompt.
