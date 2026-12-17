@@ -5,6 +5,9 @@
 ## Pitch
 A LoFi, no-stress first-person journey through a dark, mysterious forest: a will-o'-the-wisp waits at the forest's edge, and you follow it in, gather what you notice, learn fire-building, shelter-building and tracking, and reach the forest stag at the heart of the woods, where the stars sing and you rise to meet them.
 
+## Jam priority (decided 2026-12-16)
+For the jam, polish comes before breadth: **the walk through the woods and the fire must be really good**, with **all three fires** (teepee, log cabin, Swedish torch) built in the painted fire ring, with painted flames. The materials come from the user's own photos (lichen, needles, sticks, pine cones and so on), cut out and reused. **Shelter, tracking and the rest are stretch goals:** built only if the fire is finished first. What is finished should be really good, not a lot of half-done parts.
+
 ## Setting (decided 2026-12-16)
 A **Rocky Mountain montane mixed conifer forest, with aspen stands and meadows**: lodgepole and ponderosa pine, Douglas-fir, Engelmann spruce and subalpine fir, with aspens mixed in, plus open meadows and forest edges. Every plant, material and animal sign should belong here (the 9 tracked animals are Rocky Mountain species, see "Full game direction"). Photos for the art should show this kind of forest; trees from elsewhere (oaks, maples, eastern hardwoods, paper birch) break the setting.
 
