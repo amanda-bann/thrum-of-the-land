@@ -91,6 +91,8 @@ export const FIRE = {
     // On painted art: a soft additive glow over the fire (the firelit image carries the warm tones).
     glow: { radius: 220, perExtraFuel: 40, alpha: 0.2, flickerScale: 0.06, flickerPeriodSec: 0.9 },
   },
+  // On painted art, before the fire: a soft wisp-blue glow in the ring that says "tap here" (user's idea, 2026-12-16).
+  ringHint: { radius: 110, alpha: 0.35, coreRadius: 45, coreAlpha: 0.3, pulseScale: 0.12, pulsePeriodSec: 2.4 },
   layout: {
     ring: { x: 640, y: 500, w: 280, h: 120 },
     sparkBar: { x: 340, y: 200, w: 600, h: 30, markerW: 10 },

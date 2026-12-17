@@ -3,7 +3,7 @@
 // place of the grey sky, ground and layers; every other view is grey shapes.
 import Phaser from 'phaser';
 import { SCREEN, LAYOUT, DEPTH, FIRE } from '../config/tuning.js';
-import { GREY, AREA_TINT, ROLE_COLOR, FIRE_COLOR } from '../config/palette.js';
+import { GREY, AREA_TINT, ROLE_COLOR, FIRE_COLOR, WISP_COLOR, STAR_COLOR } from '../config/palette.js';
 import { resolveViewArt, exitRect, clearingRect } from './viewArt.js';
 import { flickerUntilDestroyed } from './flicker.js';
 
@@ -98,6 +98,7 @@ function drawClearing(scene, add, spec, art) {
     : add(scene.add.ellipse(t.x, t.y, t.w, t.h, GREY.clearing));
   if (!spec.clearingDone) {
     target.setInteractive({ useHandCursor: true }).on('pointerdown', () => spec.onClearing());
+    if (art && spec.areaId === 1) addRingHint(scene, add, t);
     return;
   }
   if (spec.areaId === 1) {
@@ -116,9 +117,23 @@ function drawClearing(scene, add, spec, art) {
   }
 }
 
-// A soft additive glow over the lit fire on painted art, flickering slightly; bigger with extra fuel.
-function addFireGlow(scene, add, t, extraFuel) {
-  const g = FIRE.finalFire.glow;
+// A slow-pulsing wisp-blue glow in the unlit ring on painted art, with a paler teal heart: "tap here".
+function addRingHint(scene, add, t) {
+  const h = FIRE.ringHint;
+  ensureGlowTexture(scene);
+  const glows = [[h.radius, WISP_COLOR, h.alpha], [h.coreRadius, STAR_COLOR, h.coreAlpha]].map(([r, tint, alpha]) => {
+    const img = add(scene.add.image(t.x, t.y, TEX_FIRE_GLOW)
+      .setTint(tint).setAlpha(alpha).setScale(r / 64).setBlendMode(Phaser.BlendModes.ADD));
+    flickerUntilDestroyed(scene, img, {
+      scale: (r / 64) * (1 + h.pulseScale), alpha: alpha * (1 - h.pulseScale),
+      duration: (h.pulsePeriodSec * 1000) / 2, ease: 'Sine.easeInOut',
+    });
+    return img;
+  });
+  return glows;
+}
+
+function ensureGlowTexture(scene) {
   if (!scene.textures.exists(TEX_FIRE_GLOW)) {
     const gr = scene.make.graphics({ x: 0, y: 0 }, false);
     const r = 64, steps = 16;
@@ -129,6 +144,12 @@ function addFireGlow(scene, add, t, extraFuel) {
     gr.generateTexture(TEX_FIRE_GLOW, r * 2, r * 2);
     gr.destroy();
   }
+}
+
+// A soft additive glow over the lit fire on painted art, flickering slightly; bigger with extra fuel.
+function addFireGlow(scene, add, t, extraFuel) {
+  const g = FIRE.finalFire.glow;
+  ensureGlowTexture(scene);
   const scale = (g.radius + g.perExtraFuel * extraFuel) / 64;
   const glow = add(scene.add.image(t.x, t.y, TEX_FIRE_GLOW)
     .setTint(FIRE_COLOR).setAlpha(g.alpha).setScale(scale).setBlendMode(Phaser.BlendModes.ADD));
