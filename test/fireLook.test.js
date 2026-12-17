@@ -22,7 +22,7 @@ function fireAt(step, fuel = 1) {
 
 test('no fire before the spark, an ember while breathing', () => {
   const fresh = fireLook(createFire(game(), RULES, FIRE), FIRE);
-  assert.deepEqual(fresh, { tinder: false, kindling: 0, ember: 0, flame: 0, light: 0, fuel: 0 });
+  assert.deepEqual(fresh, { tinder: false, kindling: 0, ember: 0, emberOn: false, flame: 0, light: 0, fuel: 0 });
 
   const f = fireAt('breath');
   f.meter = f.catchAt / 2;
@@ -64,7 +64,7 @@ test('a finished fire is bigger with extra fuel, but light stays at 1', () => {
   assert.ok(Math.abs(fireLook({ done: true, extraFuel: 2 }, FIRE).flame - 1.3) < 1e-9);
   assert.equal(fireLook({ done: true, extraFuel: 2 }, FIRE).light, 1);
   const done = fireLook({ done: true, extraFuel: 0 }, FIRE);
-  assert.deepEqual(done, { tinder: true, kindling: FIRE.kindlingTaps, ember: 1, flame: 1, light: 1, fuel: FIRE.look.doneBaseFuel });
+  assert.deepEqual(done, { tinder: true, kindling: FIRE.kindlingTaps, ember: 1, emberOn: true, flame: 1, light: 1, fuel: FIRE.look.doneBaseFuel });
   assert.equal(fireLook({ done: true, extraFuel: 2 }, FIRE).fuel, FIRE.look.doneBaseFuel + 2);
 });
 
@@ -80,4 +80,15 @@ test("the game's fire art keys match the prep page's pieces", () => {
   const imgs = fireArtImages();
   assert.equal(imgs.length, FIRE_PIECE_KEYS.length + FLAME_KEYS.length);
   assert.deepEqual(imgs[0], { key: FIRE_PIECE_KEYS[0], url: `assets/art/${FIRE_PIECE_KEYS[0]}.png` });
+});
+
+test('the ember shows once the spark has caught, even with the breath meter at 0', () => {
+  assert.equal(fireLook(fireAt('spark'), FIRE).emberOn, false);
+  const f = fireAt('breath');
+  f.meter = 0;
+  const look = fireLook(f, FIRE);
+  assert.equal(look.emberOn, true);
+  assert.equal(look.ember, 0);
+  assert.equal(fireLook(fireAt('feed'), FIRE).emberOn, true);
+  assert.equal(fireLook({ done: true, extraFuel: 0 }, FIRE).emberOn, true);
 });

@@ -65,7 +65,7 @@ export class FireView {
     this.s = ring.w / FIRE.layout.ring.w; // grey shapes and offsets: today's 280-wide ring to this one
     this.artS = ring.w / R.artRingW; // cut-outs are sized for a 520-wide ring
     this.ghost = !!opts.ghost;
-    this.look = { tinder: false, kindling: 0, ember: 0, flame: 0, light: 0, fuel: 0 };
+    this.look = { tinder: false, kindling: 0, ember: 0, emberOn: false, flame: 0, light: 0, fuel: 0 };
     this.shown = { flame: 0, light: 0 }; // eased toward the look
     this.heat = { now: 1, target: 1 };
     this.destroyed = false;
@@ -260,12 +260,14 @@ export class FireView {
     const flame = this.shown.flame * heat;
     const em = V.ember;
 
-    // The ember: brighter as you breathe, glowing under the flames once caught; it cools with the heat.
+    // The ember: shown from the catch on (at its faintest with no breath), brighter as you breathe, glowing
+    // under the flames once caught; it cools with the heat.
     const ember = this.look.ember * heat;
+    const emberOn = (this.look.emberOn || this.look.ember > 0) && heat > 0;
     // The ember and its hard-edged glow hand over to the flame and its soft glow as the flame grows from the catch.
     const handover = 1 - Math.min(1, this.shown.flame / FIRE.look.catchFlame);
-    this.ember.setVisible(ember > 0 && handover > 0).setAlpha((em.minAlpha + (1 - em.minAlpha) * ember) * this.emberDim * handover);
-    this.emberGlow.setVisible(ember > 0 && handover > 0).setAlpha(em.glowAlpha * handover)
+    this.ember.setVisible(emberOn && handover > 0).setAlpha((em.minAlpha + (1 - em.minAlpha) * ember) * this.emberDim * handover);
+    this.emberGlow.setVisible(emberOn && handover > 0).setAlpha(em.glowAlpha * handover)
       .setScale((1 + ember * em.glowGrow) * this.emberGlowScale);
 
     // The ash darkens over the ring as the heat falls (only once putting out has begun).
