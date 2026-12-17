@@ -176,6 +176,8 @@ Warm colours are kept for fire and the skill marks only: the fire is a deep red-
 ## Build budget (in tokens, not time)
 Scope is estimated in Claude tokens (input and output across every build session, subagents included), not days. The figures are rough ranges: compare them against actual usage after each phase, and re-estimate if a phase runs more than 25% over. Phases run in this order.
 
+**Re-estimated 2026-12-16:** the first fire plan estimated 400k–600k and used about 1.5M (2.5–3 times over), mostly from screenshot checks and a review after every task. Every full-game phase below is now 2.5 times its first estimate, and new plans should budget 2.5 times their first build estimate. The greybox rows are kept as first estimated, for the record.
+
 | # | Phase | Estimate |
 |---|-------|----------|
 | **Greybox** | | |
@@ -188,13 +190,13 @@ Scope is estimated in Claude tokens (input and output across every build session
 | 6b | Wonder moments (stag glimpse, star marks, fireflies, wisp pauses), plus the larger loop mazes and wisp-on-tap guidance *(added 2026-12-14)* | 200k–350k |
 | | **Greybox total** | **~1.2M–2.0M** |
 | **Full game** (each becomes an OpenSpec change) | | |
-| 7 | Shelter-building mini-game | 250k–400k |
-| 8 | Tracking mini-game | 250k–400k |
-| 9 | Star song game and ending polish *(the fallback applies if this runs out)* | 200k–350k |
-| 10 | Art integration: silhouette layers, parallax, fog and lighting per area | 300k–500k |
-| 11 | Audio: ambience, star notes, mute | 100k–200k |
-| 12 | Mobile testing fixes, itch.io build | 150k–300k |
-| | **Full game total** | **~2.5M–4.1M** |
+| 7 | Shelter-building mini-game | 625k–1.0M |
+| 8 | Tracking mini-game | 625k–1.0M |
+| 9 | Star song game and ending polish *(the fallback applies if this runs out)* | 500k–875k |
+| 10 | Art integration: silhouette layers, parallax, fog and lighting per area | 750k–1.25M |
+| 11 | Audio: ambience, star notes, mute | 250k–500k |
+| 12 | Mobile testing fixes, itch.io build | 375k–750k |
+| | **Full game total** (greybox included) | **~4.3M–7.4M** *(was ~2.5M–4.1M)* |
 
 **If the budget gets tight, simplify in this order:** the extras bonuses → fireflies in stillness → the wisp hovering near the flint → the star song (use the fallback) → the curiosities shown at the ending.
 
