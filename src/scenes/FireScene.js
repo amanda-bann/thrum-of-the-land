@@ -9,9 +9,8 @@
 //
 // Putting out (mode 'putOut', src/core/putOutRules.js): the built fire burns in the ring, with a shovel standing in
 // the painted dirt up and to the left and the pail to the right. Tap the shovel (a scoop arcs onto the fire), tap the pail (water pours
-// and steam rises), press and hold to stir, press and hold to feel for heat. In the first round, embers glow under
-// the ash as you stir and feel: still warm, so round again. In the last they're grey: it's cold, the fire is out,
-// and it's back to the clearing. The fire dies
+// and steam rises), press and hold to stir, press and hold to feel for heat. The first feel finds it still warm, so
+// round again (the hint says so); the last finds it cold, the fire is out, and it's back to the clearing. The fire dies
 // down through the steps (FireView.setHeat(heatOf(...))) and the firelit painting fades with it. Holds end like the
 // breath does: a finger lifted anywhere, the window blurred or the page hidden, and their progress is kept.
 //
@@ -23,7 +22,7 @@ import Phaser from 'phaser';
 import { FIRE, RULES, FADE, SCREEN, LAYOUT, DEPTH, PUT_OUT } from '../config/tuning.js';
 import { GREY, AREA_TINT, ROLE_COLOR, FIRE_UI } from '../config/palette.js';
 import { createFire, tap, holdStart, holdEnd, tick, FIRE_STEPS } from '../core/fireRules.js';
-import { createPutOut, putOutTap, putOutHoldStart, putOutHoldEnd, putOutTick, heatOf, emberShow } from '../core/putOutRules.js';
+import { createPutOut, putOutTap, putOutHoldStart, putOutHoldEnd, putOutTick, heatOf } from '../core/putOutRules.js';
 import { fireLook } from '../core/fireLook.js';
 import { markFireLit, markFireOut } from '../core/state.js';
 import { WORLD } from '../data/world.js';
@@ -31,7 +30,6 @@ import { getGame, changed } from '../shared/gameState.js';
 import { FireView } from '../shared/FireView.js';
 import { resolveViewArt, clearingRect, FIRE_PIECE } from '../shared/viewArt.js';
 import { addRingMarker } from '../shared/ringMarker.js';
-import { markerStyle } from '../shared/ViewRenderer.js';
 
 const V = FIRE.view;
 const PV = V.putOut;
@@ -141,10 +139,10 @@ export class FireScene extends Phaser.Scene {
     const d = DEPTH.items;
     // The pieces, ember and flames: the shared fire drawing, with today's ghost prompts for the next piece.
     // On the painted clearing, the blue ring marker stands in for the faint tinder bed until the tinder is laid.
-    const fv = this.fireView = new FireView(this, this.ring, { depth: d + 1, ghost: true, ghostTinder: !this.art });
+    const fv = this.fireView = new FireView(this, this.ring, { depth: d + 1, ghost: true, ghostTinder: !this.art, tinderStandIn: !this.art });
     if (this.art) {
       const markerLayer = this.add.container(0, 0).setDepth(d);
-      this.marker = addRingMarker(this, (obj) => { markerLayer.add(obj); return obj; }, this.ring, markerStyle());
+      this.marker = addRingMarker(this, (obj) => { markerLayer.add(obj); return obj; }, this.ring);
     }
 
     // Step 3: the flint beside the ring, the spark bar, the catch zone and the sweeping glow.
@@ -185,7 +183,7 @@ export class FireScene extends Phaser.Scene {
   // stirring stick. The shovel and pail use their cut-outs when they exist, grey shapes otherwise.
   drawPutOut() {
     const d = DEPTH.items;
-    const fv = this.fireView = new FireView(this, this.ring, { depth: d + 1 });
+    const fv = this.fireView = new FireView(this, this.ring, { depth: d + 1, tinderStandIn: !this.art });
     fv.setLook(fireLook({ done: true, extraFuel: this.game_.fireExtraFuel ?? 0 }, FIRE), { snap: true });
     const s = fv.s;
     const L = FIRE.putOutLayout;
@@ -254,7 +252,7 @@ export class FireScene extends Phaser.Scene {
     this.hint.setText(HINTS[f.done ? 'done' : f.step]);
   }
 
-  // Putting out: the hint, the stick and the embers for the current step.
+  // Putting out: the hint and the stick for the current step.
   refreshPutOut() {
     const P = this.p;
     let hint = PUT_OUT_HINTS[P.step];
@@ -262,7 +260,6 @@ export class FireScene extends Phaser.Scene {
     else if (P.step === 'dirt' && P.warmFelt && P.round > 1) hint = PUT_OUT_HINTS.warm;
     this.hint.setText(hint);
     this.stirStick.setVisible(!P.done && P.step === 'stir');
-    this.fireView.setEmbers(emberShow(P, PUT_OUT)); // option B: they show the heat
   }
 
   // --- input ---------------------------------------------------------------

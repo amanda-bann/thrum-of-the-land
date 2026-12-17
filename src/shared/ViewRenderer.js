@@ -4,7 +4,7 @@
 import Phaser from 'phaser';
 import { SCREEN, LAYOUT, DEPTH, FIRE, GLOW_TEXTURE } from '../config/tuning.js';
 import { GREY, AREA_TINT, ROLE_COLOR, WAY_ON_COLOR } from '../config/palette.js';
-import { resolveViewArt, exitRect, clearingRect, markerStyleFrom, onwardDir } from './viewArt.js';
+import { resolveViewArt, exitRect, clearingRect, onwardDir } from './viewArt.js';
 import { flickerUntilDestroyed } from './flicker.js';
 import { TEX_GLOW, ensureGlowTexture } from './glowTexture.js';
 import { addRingMarker } from './ringMarker.js';
@@ -12,9 +12,6 @@ import { FireView } from './FireView.js';
 import { fireLook } from '../core/fireLook.js';
 
 const DEPTH_ORDER = ['far', 'mid', 'near'];
-
-// The ring marker's look ('glow' | 'outline'): dev builds read &marker=outline from the URL so the user can compare.
-export const markerStyle = () => markerStyleFrom(import.meta.env.DEV ? new URLSearchParams(location.search) : null);
 
 // Centre of an exit box or of the clearing target (a view's art may move them; see viewArt.js).
 export function exitCentre(view, dir) {
@@ -124,7 +121,7 @@ function drawClearing(scene, root, add, spec, art, chrome) {
   const fire = spec.areaId === 1 ? fireStateOfSpec(spec) : 'none';
   if (fire === 'out') return null;
   if (fire !== 'none') {
-    const fv = new FireView(scene, t, { parent: root });
+    const fv = new FireView(scene, t, { parent: root, tinderStandIn: !art });
     fv.setLook(fireLook({ done: true, extraFuel: spec.fireExtraFuel ?? 0 }, FIRE), { snap: true });
     if (art?.front) add(scene.add.image(0, 0, art.front).setOrigin(0));
     tappable();
@@ -136,7 +133,7 @@ function drawClearing(scene, root, add, spec, art, chrome) {
     if (art && spec.areaId === 1) {
       const hint = add(scene.add.container(0, 0));
       chrome.push(hint);
-      addRingMarker(scene, (obj) => { hint.add(obj); return obj; }, t, markerStyle());
+      addRingMarker(scene, (obj) => { hint.add(obj); return obj; }, t);
     }
   } else if (!art) {
     // Areas 2-3 (placeholder): the target outlined in the lit HUD colour. (No art there yet.)

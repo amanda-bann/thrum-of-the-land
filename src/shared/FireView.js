@@ -5,7 +5,6 @@
 //   const view = new FireView(scene, clearingRect(view), { depth, ghost })
 //   view.setLook(fireLook(f, FIRE))  pieces and ember follow at once; the flame and light ease over growMs
 //   view.setLook(look, { snap: true }) the flame and light jump straight there (a fire shown already built)
-//   view.setEmbers(kind)             'warm' | 'cold' | 'none': the embers under the ash while it's put out
 //   view.settle(ms)                  once cold, the wet ash and steam fade away, leaving the painting
 //   view.setHeat(h, { snap })        1 = burning as built .. 0 = cold: flames shrink to nothing, steam rises,
 //                                    the wet ash darkens over the ring. Eases over heatMs; snap: at once (no tween)
@@ -18,6 +17,8 @@
 // Options: depth (default DEPTH.items); parent: a container to draw inside instead of at depth; ghost: true
 // shows the tinder bed faintly before it's laid and a pulsing outline where the next twig goes (today's fire-scene prompt, kept until the prompts' look is decided).
 // ghostTinder: false leaves out the faint tinder bed (the painted clearing shows the ring marker there instead).
+// tinderStandIn: false draws no grey tinder shape when there's no cut-out (painted views: the user's call,
+// 2026-12-17, nothing until the photo).
 //
 // Pieces use the cut-outs when their textures exist (viewArt.js FIRE_PIECE_KEYS), otherwise today's grey
 // shapes scaled to the ring. Flames use the painted frames when any loaded (pickFlames), otherwise a stand-in
@@ -68,6 +69,7 @@ export class FireView {
     this.s = ring.w / FIRE.layout.ring.w; // grey shapes and offsets: today's 280-wide ring to this one
     this.artS = ring.w / R.artRingW; // cut-outs are sized for a 520-wide ring
     this.ghost = !!opts.ghost;
+    this.tinderStandIn = opts.tinderStandIn !== false;
     this.ghostTinder = this.ghost && opts.ghostTinder !== false; // the faint tinder bed before it's laid (off where a ring marker shows instead)
     this.look = { tinder: false, kindling: 0, ember: 0, emberOn: false, flame: 0, light: 0, fuel: 0 };
     this.shown = { flame: 0, light: 0 }; // eased toward the look
@@ -119,7 +121,7 @@ export class FireView {
     const tb = V.tinderBed, tp = V.teepee;
     this.tinder = this.has(ART.tinder)
       ? this.add(scene.add.image(ring.x, this.bedY, ART.tinder).setScale(this.artS))
-      : this.add(scene.add.ellipse(ring.x, this.bedY, tb.w * s, tb.h * s, ROLE_COLOR.tinder));
+      : this.tinderStandIn ? this.add(scene.add.ellipse(ring.x, this.bedY, tb.w * s, tb.h * s, ROLE_COLOR.tinder)) : null;
 
     // The ember glows in the tinder, under the flames.
     const em = V.ember;
@@ -152,21 +154,6 @@ export class FireView {
     // The wet ash bed, over the pieces: it darkens in as the heat falls.
     const a = R.ash;
     this.ash = this.add(scene.add.ellipse(ring.x, ring.y + a.dy * s, a.w * s, a.h * s, GREY.wetAsh).setAlpha(0));
-
-    // Embers in the ash (putting out): each a warm dot with its glow, and a cold grey dot, at fixed spots.
-    const eb = R.embers;
-    this.embersShown = { warm: 0, cold: 0 };
-    this.embers = [];
-    for (let i = 0; i < eb.count; i++) {
-      const t = (i + 0.5) / eb.count; // spread evenly across, with a fixed up-down scatter (golden angle)
-      const x = ring.x + (t * 2 - 1) * eb.spreadX * s;
-      const y = ring.y + (eb.dy + Math.sin(i * 2.39996) * eb.spreadY) * s;
-      const glow = this.add(scene.add.image(x, y, TEX_GLOW).setTint(FIRE_COLOR).setBlendMode(Phaser.BlendModes.ADD)
-        .setScale((eb.glowRadius * s) / GLOW_TEXTURE.r).setVisible(false));
-      const warm = this.add(scene.add.circle(x, y, eb.radius * s, FIRE_COLOR).setVisible(false));
-      const cold = this.add(scene.add.circle(x, y, eb.radius * s, GREY.coldEmber).setVisible(false));
-      this.embers.push({ glow, warm, cold, phase: i * 0.37 });
-    }
   }
 
   buildFlames() {
@@ -254,16 +241,6 @@ export class FireView {
     this.scene.tweens.add({ targets: this, settled: 0, duration: ms, ease: 'Sine.easeInOut' });
   }
 
-  // The embers under the ash: 'warm' (glowing), 'cold' (grey) or 'none', easing over embers.fadeMs.
-  setEmbers(kind) {
-    if (this.destroyed) return;
-    this.scene.tweens.killTweensOf(this.embersShown);
-    this.scene.tweens.add({
-      targets: this.embersShown, warm: kind === 'warm' ? 1 : 0, cold: kind === 'cold' ? 1 : 0,
-      duration: R.embers.fadeMs, ease: 'Sine.easeInOut',
-    });
-  }
-
   get light() { return this.shown.light * this.heat.now; }
 
   // The ember's glow pops when the spark catches, and the ember dims when overblown (as in today's fire scene).
@@ -281,7 +258,7 @@ export class FireView {
   // Show or hide the pieces for the current look.
   refresh() {
     const L = this.look;
-    this.tinder.setVisible(L.tinder || this.ghostTinder).setAlpha(L.tinder ? 1 : V.ghostAlpha);
+    this.tinder?.setVisible(L.tinder || this.ghostTinder).setAlpha(L.tinder ? 1 : V.ghostAlpha);
     this.piecesLeft = null; // update() re-applies the burn-down
     this.sticks.forEach((p, i) => p.setVisible(i < L.kindling));
     this.fuelSticks.forEach((p, i) => p.setVisible(i < L.fuel));
@@ -319,18 +296,9 @@ export class FireView {
     const left = Math.min(1, heat / R.ash.piecesGoneBelow);
     if (left !== this.piecesLeft) {
       this.piecesLeft = left;
-      this.tinder.setAlpha((this.look.tinder ? 1 : V.ghostAlpha) * left);
+      this.tinder?.setAlpha((this.look.tinder ? 1 : V.ghostAlpha) * left);
       for (const p of this.sticks) p.setAlpha(left);
       for (const p of this.fuelSticks) p.setAlpha(left);
-    }
-
-    // The embers under the ash: the warm ones pulse softly.
-    const eb = R.embers, es = this.embersShown;
-    for (const e of this.embers) {
-      const pulse = 1 - eb.pulse * (0.5 + 0.5 * Math.sin(TAU * (sec / eb.pulseSec + e.phase)));
-      e.warm.setVisible(es.warm > 0.01).setAlpha(es.warm * pulse);
-      e.glow.setVisible(es.warm > 0.01).setAlpha(es.warm * eb.glowAlpha * pulse);
-      e.cold.setVisible(es.cold > 0.01).setAlpha(es.cold);
     }
 
     // Flames: two layers, each with its own slow waves and sway.
@@ -413,7 +381,6 @@ export class FireView {
     this.heatTween?.stop();
     this.heatTween = null;
     tw.killTweensOf(this.heat);
-    tw.killTweensOf(this.embersShown);
     tw.killTweensOf(this);
     this.root.destroy(); // the ghost pulse goes with its graphics (flickerUntilDestroyed)
   }

@@ -106,7 +106,8 @@ How to shoot each one: the object alone, soft daylight, a plain background (grou
   1. **Dirt and water:** shovel dirt from the pile beside the ring and pour water from the pail, making a slurry over the fire. The flames die down to steaming, dark ash.
   2. **Stir:** stir the slurry with a stick you already have.
   3. **Feel:** hold the back of your hand over the ashes. If there's still warmth, you add more dirt and water and stir again. When it's cold, it's out.
-     - **How the heat shows (user's pick, 2026-12-17: B, embers under the ash):** stirring turns up orange embers under the ash the first time; the second time they've gone grey. No thermometer and no hand art.
+     - **How the heat shows:** the hint text only (still warm / cold). Embers under the ash (option B) were built and then removed at the user's call after a browser check (2026-12-17). No thermometer and no hand art.
+     - **Ring marker (user's pick, 2026-12-17):** the blue glow and the thin outline together.
   The wisp won't lead you away until the fire is cold. You come back to a cold, empty ring and build the next fire there. **The Swedish torch is not put out:** you're sitting by it with your tea, and the game ends on the crackling fire.
 - **The dirt pile with its shovel and the pail of water sit beside the ring in the clearing** (Claude's call, so nothing has to be fetched). They are cut-outs from the user's photos too.
 

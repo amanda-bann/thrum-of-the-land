@@ -165,7 +165,6 @@ export const FIRE = {
       ash: { w: 215, h: 60, dy: 16, alpha: 0.92, piecesGoneBelow: 0.5 }, // the wet ash bed that covers the ring as the heat falls; the pieces fade out below this heat
       // Embers in the ash while you stir and feel (the user's heat check, option B): glowing in round 1, grey in the
       // last. count dots spread over spreadX x spreadY around the ash bed (ring units); the warm ones pulse.
-      embers: { count: 7, spreadX: 70, spreadY: 14, dy: 16, radius: 5, glowRadius: 16, glowAlpha: 0.6, pulseSec: 1.3, pulse: 0.3, fadeMs: 500 },
       heatMs: 300, // a jump in heat (a tap of dirt or water) eases over this
     },
   },

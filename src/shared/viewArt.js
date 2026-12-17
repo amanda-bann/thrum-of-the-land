@@ -55,9 +55,6 @@ export const FLAME_KEYS = ['flame-1', 'flame-2', 'flame-3', 'flame-4', 'flame-5'
 export const fireArtImages = () =>
   [...FIRE_PIECE_KEYS, ...FLAME_KEYS].map((key) => ({ key, url: `assets/art/${key}.png` }));
 
-// The ring marker's look: 'glow' unless the dev URL asks for '&marker=outline' (both are offered to the user,
-// who picks one). params is a URLSearchParams, or null in production.
-export const markerStyleFrom = (params) => (params?.get('marker') === 'outline' ? 'outline' : 'glow');
 
 // The exit that leads on (the view's unlock direction), once it's open; null otherwise. On painted views it glows
 // Aspen leaf green so it can't be mistaken for the way back (the user's pick, 2026-12-17).

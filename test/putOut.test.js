@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { PUT_OUT } from '../src/config/tuning.js';
-import { createPutOut, putOutTap, putOutHoldStart, putOutHoldEnd, putOutTick, heatOf, emberShow } from '../src/core/putOutRules.js';
+import { createPutOut, putOutTap, putOutHoldStart, putOutHoldEnd, putOutTick, heatOf } from '../src/core/putOutRules.js';
 
 // Hold for `sec` in small ticks, then let go.
 function hold(p, sec, dt = 0.05) {
@@ -112,30 +112,4 @@ test('held frame by frame, the heat only falls and never jumps when a hold finis
   }
   assert.equal(p.round, 2);
   assert.equal(p.step, 'dirt');
-});
-
-test('embers: none while shovelling and pouring, warm in round 1, cold in the last round', () => {
-  const cfg = { ...PUT_OUT, rounds: 2 };
-  const p = createPutOut();
-  assert.equal(emberShow(p, cfg), 'none'); // dirt
-  putOutTap(p); assert.equal(emberShow(p, cfg), 'none'); // water
-  putOutTap(p); assert.equal(emberShow(p, cfg), 'warm'); // stir, round 1
-  p.step = 'feel'; assert.equal(emberShow(p, cfg), 'warm');
-  p.round = 2; p.step = 'dirt'; assert.equal(emberShow(p, cfg), 'none');
-  p.step = 'stir'; assert.equal(emberShow(p, cfg), 'cold');
-  p.step = 'feel'; assert.equal(emberShow(p, cfg), 'cold');
-  p.done = true; assert.equal(emberShow(p, cfg), 'none');
-});
-
-test('embers follow a real playthrough: warm through round 1, cold through the last', () => {
-  const p = createPutOut();
-  const seen = [];
-  const note = () => { const e = emberShow(p, PUT_OUT); if (seen.at(-1) !== e) seen.push(e); };
-  for (let r = 0; r < PUT_OUT.rounds; r++) {
-    note(); putOutTap(p); note(); putOutTap(p); note();
-    hold(p, PUT_OUT.stirHoldSec + 0.1); note();
-    hold(p, PUT_OUT.feelHoldSec + 0.1); note();
-  }
-  assert.equal(p.done, true);
-  assert.deepEqual(seen, ['none', 'warm', 'none', 'cold', 'none']);
 });
