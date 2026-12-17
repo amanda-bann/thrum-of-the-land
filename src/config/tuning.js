@@ -119,6 +119,16 @@ export const FIRE = {
   },
 };
 
+// Putting the fire out before leaving (first fire design, "Decided by the user after the builder check").
+// Dirt and water are taps; stir and feel are press-and-holds that keep their progress when let go.
+// Two rounds, so the first feel always finds warmth and teaches "repeat until cold".
+export const PUT_OUT = {
+  steps: ['dirt', 'water', 'stir', 'feel'],
+  rounds: 2,
+  stirHoldSec: 1.2,
+  feelHoldSec: 1.0,
+};
+
 export const WISP = {
   radius: 14, // was 12; bigger for phones (playtest 2026-12-16)
   glowRadius: 34,

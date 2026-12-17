@@ -128,3 +128,30 @@ test('state helpers: fire lit, star song, mute', () => {
   assert.equal(S.toggleMuted(s), true);
   assert.equal(S.toggleMuted(s), false);
 });
+
+test('a burning fire closes the clearing and the wisp asks you to put it out', () => {
+  const s = S.createGameState(W);
+  assert.equal(s.fireOut, false);
+  assert.equal(S.fireStateOf(s), 'none');
+  s.viewId = 'e';
+  S.markFireLit(s, 0);
+  assert.equal(S.fireStateOf(s), 'burning');
+  assert.deepEqual(S.exitsOf(s, W), {});
+  assert.equal(S.move(s, W, 'back'), null);
+  assert.equal(S.move(s, W, 'forward'), null);
+  assert.equal(S.firstStepToward(s, W, ['c']), null);
+  assert.deepEqual(S.guide(s, W, RULES), { putOut: true });
+  S.markFireOut(s);
+  assert.equal(S.fireStateOf(s), 'out');
+  assert.equal(S.exitsOf(s, W).back, 'c');
+  assert.equal(S.exitsOf(s, W).forward, 'x');
+  assert.deepEqual(S.guide(s, W, RULES), { dir: 'forward' });
+});
+
+test('the fire only closes its own clearing', () => {
+  const s = S.createGameState(W);
+  S.markFireLit(s, 0);
+  s.viewId = 'c';
+  assert.equal(S.exitsOf(s, W).forward, 'e');
+  assert.equal(S.exitsOf(s, W, 'e').back, undefined);
+});

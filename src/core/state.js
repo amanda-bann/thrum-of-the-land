@@ -29,6 +29,7 @@ export function createGameState(world) {
     visits: { [world.startView]: 1 },
     wonders: { seen: [], traced: [] },
     fireLit: false,
+    fireOut: false, // the lit fire has been put out (dirt and water, stir, feel)
     fireExtraFuel: 0, // 0..extrasCap: a bigger final fire (visual only)
     starSongDone: false,
     muted: false,
@@ -38,8 +39,19 @@ export function createGameState(world) {
 export const viewOf = (state, world, id = state.viewId) => world.views[id];
 export const areaOf = (state, world, id = state.viewId) => world.areas[world.views[id].area];
 
+// The fire in area 1's clearing: 'none' before it's lit, 'burning' until it's put out, then 'out'.
+export function fireStateOf(state) {
+  if (!state.fireLit) return 'none';
+  return state.fireOut ? 'out' : 'burning';
+}
+
+// Never leave a fire untended: while it burns, its clearing has no way out.
+const fireHoldsView = (state, world, id) =>
+  id === world.areas[1].clearingView && fireStateOf(state) === 'burning';
+
 // Exits currently open from a view, including skill-locked ones once unlocked.
 export function exitsOf(state, world, id = state.viewId) {
+  if (fireHoldsView(state, world, id)) return {};
   const v = world.views[id];
   const out = { ...v.exits };
   if (v.unlock && state.skills[v.unlock.requires]) out[v.unlock.dir] = v.unlock.to;
@@ -98,6 +110,10 @@ export function markFireLit(state, extraFuel) {
   learnSkill(state, 'flame');
 }
 
+export function markFireOut(state) {
+  state.fireOut = true;
+}
+
 export function finishStarSong(state) {
   state.starSongDone = true;
 }
@@ -138,10 +154,14 @@ export function firstStepToward(state, world, goalIds, from = state.viewId) {
 //   { dir }                      go through this exit
 //   { item }                     the thing you want is right here
 //   { clearing: true }           tap the clearing to begin its mini-game
+//   { putOut: true }             the fire here is burning: put it out before leaving
 //   null                         nothing to show
 export function guide(state, world, rules) {
   const area = areaOf(state, world);
   const here = state.viewId;
+
+  // A burning fire comes first: the only way on is to put it out.
+  if (fireHoldsView(state, world, here)) return { putOut: true };
 
   // Area 1 before the fire: lead to the nearest missing ingredient first.
   if (area.id === 1 && !state.skills.flame) {

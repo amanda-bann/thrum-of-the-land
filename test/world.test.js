@@ -14,18 +14,22 @@ test('the maze matches SPEC.md (loops, dead ends, items, wonders)', () => {
 test('following the wisp alone finishes the whole journey', () => {
   const s = S.createGameState(WORLD);
   const skillOf = (a) => WORLD.areas[a].skill;
+  let putOut = false;
   for (let steps = 0; steps < 500; steps++) {
     const g = S.guide(s, WORLD, RULES);
     const area = S.areaOf(s, WORLD);
     if (g === null) {
       assert.equal(area.next, null, `wisp gave up in ${s.viewId}`);
+      assert.ok(putOut, 'the wisp never asked to put the fire out');
       return;
     }
     if (g.item) S.gather(s, WORLD, g.item.id);
     else if (g.dir) assert.ok(S.move(s, WORLD, g.dir));
+    else if (g.putOut) { S.markFireOut(s); putOut = true; }
     else if (g.clearing) {
-      if (area.skill) S.learnSkill(s, skillOf(area.id));
-      else { s.starSongDone = true; return; }
+      if (area.miniGame === 'Fire') S.markFireLit(s, 0);
+      else if (area.skill) S.learnSkill(s, skillOf(area.id));
+      else { s.starSongDone = true; assert.ok(putOut, 'the wisp never asked to put the fire out'); return; }
     }
   }
   assert.fail('did not finish in 500 steps');
