@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { safeArtName, artTarget, isLoopback, isTrustedArtRequest } from '../tools/art/safety.js';
+import { safeArtName, artTarget, isLoopback, isTrustedArtRequest, isRawArtPath } from '../tools/art/safety.js';
 import { ART } from '../tools/art/manifest.js';
 import { firelight } from '../src/art/nightGrade.js';
 
@@ -52,5 +52,15 @@ test('artTarget maps only the two folders, with plain names', () => {
   assert.ok(artTarget('frames', 'f-1.png').endsWith('raw-art/flame-frames/f-1.png'));
   for (const [d, n] of [['../x', 'a.png'], ['src', 'a.png'], ['art', '../a.png'], ['frames', 'a/b.png'], [undefined, 'a.png'], ['art', undefined]]) {
     assert.equal(artTarget(d, n), null, `${d} ${n}`);
+  }
+});
+
+test('isRawArtPath catches every way to name raw-art', () => {
+  for (const bad of ['/raw-art/a.jpg', '/raw-art/', '/raw-art', '/raw-art/x.MOV?t=1', '/raw-art/../raw-art/a.jpg', '/%2Fraw-art%2Fa.jpg',
+    '/%72aw-art/a.jpg', '/public/../raw-art/a.jpg', '//raw-art/a.jpg', '/RAW-ART/a.jpg', '/@fs/Users/x/thrum/raw-art/a.jpg', '/%252Fraw-art/a.jpg', '/%E0%A4%A']) {
+    assert.equal(isRawArtPath(bad), true, bad);
+  }
+  for (const ok of ['/', '/assets/art/a1-clearing.jpg', '/dev/art.html', '/src/main.js', '/@fs/Users/x/node_modules/phaser/a.js']) {
+    assert.equal(isRawArtPath(ok), false, ok);
   }
 });

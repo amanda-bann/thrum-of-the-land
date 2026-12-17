@@ -19,3 +19,17 @@ export const isLoopback = (address) => LOOPBACK.has(address);
 // the browser marks its requests same-origin, and the custom header forces a CORS check for anyone else.
 export const isTrustedArtRequest = (headers) =>
   headers['sec-fetch-site'] === 'same-origin' && headers['x-art-save'] === '1';
+
+// The user's photos and video live in raw-art/. On the dev server only this computer may read them: other devices on
+// the network (phone tests) get 403. Catches encoded slashes, dot segments, backslashes, and /@fs/ paths into raw-art.
+export const isRawArtPath = (url) => {
+  if (typeof url !== 'string') return false;
+  let p = url.split(/[?#]/)[0];
+  for (let i = 0; i < 3; i++) { // decode repeatedly so double-encoding can't hide it
+    try { p = decodeURIComponent(p); } catch { return true; } // undecodable: refuse
+  }
+  const parts = p.replaceAll('\\', '/').split('/').filter((s) => s !== '' && s !== '.');
+  const stack = [];
+  for (const s of parts) { if (s === '..') stack.pop(); else stack.push(s); }
+  return stack[0]?.toLowerCase() === 'raw-art' || (stack[0] === '@fs' && stack.slice(1).some((s) => s.toLowerCase() === 'raw-art'));
+};

@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
-import { artTarget, isLoopback, isTrustedArtRequest } from './tools/art/safety.js';
+import { artTarget, isLoopback, isRawArtPath, isTrustedArtRequest } from './tools/art/safety.js';
 
 const MAX_BYTES = 20 * 1024 * 1024;
 
@@ -39,9 +39,22 @@ const artSave = {
   },
 };
 
+// Dev only: raw-art/ (the user's photos and video) is never served to other devices when the dev server is on the network.
+const rawArtPrivate = {
+  name: 'raw-art-private',
+  apply: 'serve',
+  enforce: 'pre',
+  configureServer(server) {
+    server.middlewares.use((req, res, next) => {
+      if (isRawArtPath(req.url) && !isLoopback(req.socket.remoteAddress)) { res.statusCode = 403; res.end('only from this computer'); return; }
+      next();
+    });
+  },
+};
+
 // base './' so the built zip works from any itch.io sub-path.
 export default defineConfig({
   base: './',
   build: { chunkSizeWarningLimit: 2000 },
-  plugins: [artSave],
+  plugins: [rawArtPrivate, artSave],
 });
