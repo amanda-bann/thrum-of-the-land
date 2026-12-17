@@ -71,6 +71,10 @@ export const RULES = {
   flintHintPasses: 2, // pass the flint this many times and the wisp hovers near it
 };
 
+// The soft glow disc every glow image is drawn from (src/shared/glowTexture.js): its radius in px, and the
+// stacked circles that build its alpha toward the middle. Glow images scale by (wanted radius / r).
+export const GLOW_TEXTURE = { r: 64, steps: 16, stepAlpha: 0.07 };
+
 export const FIRE = {
   kindlingTaps: 3,
   spark: {
@@ -123,14 +127,20 @@ export const FIRE = {
       fuel: { slots: [-105, 100, -55, 125, 25], apexDy: -6, stickW: 10, apexSpread: 6 }, // base x of each added stick, in order
       flame: { fullH: 130, w: 90, dy: -4, widthPow: 0.6 }, // fullH at flame 1; width grows as flame^widthPow
       // Two flame layers, each with two slow waves in height and a sway; slow, smooth waves flicker without jitter.
+      flameNarrow: 0.5, // a flame gets this share of its height wave narrower, so it breathes
+      layerPhase: 0.37, // each flame layer's waves start this far (in cycles) after the one before
       layers: [
         { waves: [[0.53, 0.06], [0.23, 0.035]], swayDeg: 2.5, swaySec: 1.7, frameMs: 260, alpha: 0.95, scale: 1 },
         { waves: [[0.41, 0.07], [0.17, 0.03]], swayDeg: 3.5, swaySec: 1.3, frameMs: 340, alpha: 0.8, scale: 0.72 },
       ],
       standIn: { texW: 64, texH: 128, edgeAlpha: 0.85, heartAlpha: 0.95, heartW: 0.55, heartH: 0.66 }, // heart layer size vs the edge layer
-      glow: { radius: 110, alpha: 0.22, flickerSec: 0.9, flickerScale: 0.05, texR: 64 }, // radius at flame 1 (finalFire.glow at 520 wide)
-      sparks: { count: 6, riseSec: 1.6, risePx: 150, driftPx: 14, size: 0.035, alpha: 0.9 }, // rise in ring units; size = glow-texture scale
-      steam: { count: 7, riseSec: 2.4, risePx: 120, spreadPx: 60, size: 0.5, grow: 1.8, alpha: 0.4 },
+      // The stand-in's teardrop texture, made like the wisp's: `layers` stacked outlines of `points` points, each
+      // `layerShrink` smaller and lifted by `layerLift` of the shrink, at `layerAlpha`. Half-width and half-height are
+      // shares of the texture; the round bottom sits at baseY and the body fills bodyH of the texture's height.
+      teardrop: { halfW: 0.5, halfH: 0.46, points: 48, layers: 6, layerShrink: 0.1, layerLift: 0.6, layerAlpha: 0.22, baseY: 0.96, bodyH: 0.92 },
+      glow: { radius: 110, alpha: 0.22, flickerSec: 0.9, flickerScale: 0.05 }, // radius at flame 1 (finalFire.glow at 520 wide)
+      sparks: { count: 6, riseSec: 1.6, risePx: 150, driftPx: 14, size: 0.035, alpha: 0.9, spread: 0.6, startH: 0.5 }, // rise in ring units; size = glow-texture scale; start across spread of the flame's width, at startH of its height
+      steam: { count: 7, riseSec: 2.4, risePx: 120, spreadPx: 60, size: 0.5, grow: 1.8, alpha: 0.4, drift: 0.3 }, // drift: sideways wander as a share of spreadPx
       ash: { w: 215, h: 60, dy: 16, alpha: 0.92, piecesGoneBelow: 0.5 }, // the wet ash bed that covers the ring as the heat falls; the pieces fade out below this heat
       heatMs: 300, // a jump in heat (a tap of dirt or water) eases over this
     },

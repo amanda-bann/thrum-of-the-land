@@ -20,55 +20,42 @@
 // teardrop drawn in code. Flames are never night-graded. Motion is driven from update() (smooth sums of slow
 // sines, crossfaded frames), so the flame flickers without jitter and nothing per frame allocates.
 import Phaser from 'phaser';
-import { FIRE, DEPTH } from '../config/tuning.js';
+import { FIRE, DEPTH, GLOW_TEXTURE } from '../config/tuning.js';
 import { GREY, ROLE_COLOR, FIRE_COLOR, FIRE_LIGHT } from '../config/palette.js';
 import { pickFlames } from '../core/fireLook.js';
 import { FLAME_KEYS } from './viewArt.js';
 import { flickerUntilDestroyed } from './flicker.js';
+import { TEX_GLOW, ensureGlowTexture } from './glowTexture.js';
 
 const V = FIRE.view;
 const R = V.ring;
 const TAU = Math.PI * 2;
-const TEX_GLOW = 'fire-glow'; // the same soft disc (and recipe) as ViewRenderer's fire glow
 const TEX_FLAME = 'fire-flame-standin';
 
 // Which cut-out each piece uses (keys from viewArt.js FIRE_PIECE_KEYS).
 const ART = { tinder: 'tinder-bed', kindling: ['twig', 'cone', 'twig'], fuel: 'stick' };
 
-export function ensureGlowTexture(scene) {
-  if (scene.textures.exists(TEX_GLOW)) return;
-  const g = scene.make.graphics({ x: 0, y: 0 }, false);
-  const r = R.glow.texR, steps = 16;
-  for (let i = 0; i < steps; i++) {
-    g.fillStyle(0xffffff, 0.07);
-    g.fillCircle(r, r, r * (1 - i / steps));
-  }
-  g.generateTexture(TEX_GLOW, r * 2, r * 2);
-  g.destroy();
-}
-
 // A soft white teardrop, tip up, like the wisp's but taller: stacked layers so the edge is soft.
 function ensureFlameTexture(scene) {
   if (scene.textures.exists(TEX_FLAME)) return;
   const { texW: w, texH: h } = R.standIn;
+  const td = R.teardrop;
   const g = scene.make.graphics({ x: 0, y: 0 }, false);
-  const cx = w / 2, cy = h * 0.5, rx = w * 0.5, ry = h * 0.46;
-  const n = 48, layers = 6;
-  for (let l = 0; l < layers; l++) {
-    const s = 1 - l * 0.1;
+  const cx = w / 2, cy = h / 2, rx = w * td.halfW, ry = h * td.halfH;
+  const n = td.points;
+  for (let l = 0; l < td.layers; l++) {
+    const s = 1 - l * td.layerShrink;
     const pts = [];
     for (let i = 0; i < n; i++) {
       const t = (i / n) * TAU;
-      pts.push(new Phaser.Math.Vector2(cx + rx * s * Math.sin(t) * Math.sin(t / 2), cy - ry * s * Math.cos(t) + ry * (1 - s) * 0.6));
+      pts.push(new Phaser.Math.Vector2(cx + rx * s * Math.sin(t) * Math.sin(t / 2), cy - ry * s * Math.cos(t) + ry * (1 - s) * td.layerLift));
     }
-    g.fillStyle(0xffffff, 0.22);
+    g.fillStyle(0xffffff, td.layerAlpha);
     g.fillPoints(pts, true);
   }
   g.generateTexture(TEX_FLAME, w, h);
   g.destroy();
 }
-
-const FLAME_BASE_Y = 0.96; // the stand-in teardrop's round bottom, as a share of its texture height
 
 export class FireView {
   constructor(scene, ring, opts = {}) {
@@ -170,7 +157,7 @@ export class FireView {
       const mk = () => {
         const img = this.frames
           ? scene.add.image(this.ring.x, this.flameY, this.frames[0]).setOrigin(0.5, 1)
-          : scene.add.image(this.ring.x, this.flameY, TEX_FLAME).setOrigin(0.5, FLAME_BASE_Y);
+          : scene.add.image(this.ring.x, this.flameY, TEX_FLAME).setOrigin(0.5, R.teardrop.baseY);
         parent.add(img);
         return img.setVisible(false);
       };
@@ -182,13 +169,13 @@ export class FireView {
         // Stand-in: the back layer in the fire's edge colour, the front one its heart, smaller, both additive.
         a.setTint(li === 0 ? FIRE_COLOR : FIRE_LIGHT.heart).setBlendMode(Phaser.BlendModes.ADD);
       }
-      return { cfg, a, b, phase: li * 0.37 };
+      return { cfg, a, b, phase: li * R.layerPhase };
     });
   }
 
   buildGlowSparksSteam() {
     const { scene, ring, s } = this;
-    const tr = R.glow.texR;
+    const tr = GLOW_TEXTURE.r;
     this.glow = this.add(scene.add.image(ring.x, this.flameY, TEX_GLOW)
       .setTint(FIRE_COLOR).setBlendMode(Phaser.BlendModes.ADD).setVisible(false));
     const sp = R.sparks;
@@ -298,7 +285,7 @@ export class FireView {
       for (const [period, amp] of c.waves) wave += Math.sin(TAU * (sec / period + L.phase)) * amp;
       const sway = Phaser.Math.DegToRad(c.swayDeg) * Math.sin(TAU * (sec / c.swaySec + L.phase));
       const h = hPx * c.scale * (1 + wave);
-      const w = wPx * c.scale * (1 - wave * 0.5); // a little narrower as it stretches, so it breathes
+      const w = wPx * c.scale * (1 - wave * R.flameNarrow); // a little narrower as it stretches, so it breathes
       if (!on) { L.a.setVisible(false); L.b.setVisible(false); continue; }
       if (this.frames) {
         const n = this.frames.length;
@@ -310,8 +297,8 @@ export class FireView {
       } else {
         const st = R.standIn;
         const front = L === this.layers[1];
-        L.a.setVisible(true).setRotation(sway) // the teardrop's body is about 0.92 of its texture's height
-          .setScale((w * (front ? st.heartW : 1)) / st.texW, (h * (front ? st.heartH : 1)) / (st.texH * 0.92))
+        L.a.setVisible(true).setRotation(sway)
+          .setScale((w * (front ? st.heartW : 1)) / st.texW, (h * (front ? st.heartH : 1)) / (st.texH * R.teardrop.bodyH))
           .setAlpha(front ? st.heartAlpha : st.edgeAlpha);
       }
     }
@@ -326,12 +313,12 @@ export class FireView {
     const dt = delta / 1000;
     for (const k of this.sparks) {
       k.t += dt / sp.riseSec;
-      if (k.t >= 1) { k.t -= 1; k.x0 = (Math.random() - 0.5) * wPx * 0.6; k.seed = Math.random() * TAU; }
+      if (k.t >= 1) { k.t -= 1; k.x0 = (Math.random() - 0.5) * wPx * sp.spread; k.seed = Math.random() * TAU; }
       const live = on && k.t < Math.min(1, flame);
       k.img.setVisible(live);
       if (!live) continue;
       k.img.setPosition(this.ring.x + k.x0 + Math.sin(k.seed + k.t * TAU) * sp.driftPx * s,
-        this.flameY - hPx * 0.5 - k.t * sp.risePx * s * Math.min(1, flame))
+        this.flameY - hPx * sp.startH - k.t * sp.risePx * s * Math.min(1, flame))
         .setAlpha(sp.alpha * (1 - k.t));
     }
 
@@ -344,7 +331,7 @@ export class FireView {
       const live = steam > 0.01;
       k.img.setVisible(live);
       if (!live) continue;
-      k.img.setPosition(this.ring.x + (k.x0 + Math.sin(k.seed + k.t * Math.PI) * st.spreadPx * 0.3) * s, this.bedY - k.t * st.risePx * s)
+      k.img.setPosition(this.ring.x + (k.x0 + Math.sin(k.seed + k.t * Math.PI) * st.spreadPx * st.drift) * s, this.bedY - k.t * st.risePx * s)
         .setScale(st.size * s * (1 + k.t * st.grow))
         .setAlpha(st.alpha * steam * Math.sin(Math.PI * k.t));
     }

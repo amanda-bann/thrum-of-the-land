@@ -2,12 +2,11 @@
 // destroying that container. A view with painted art (src/shared/viewArt.js) draws its image in
 // place of the grey sky, ground and layers; every other view is grey shapes.
 import Phaser from 'phaser';
-import { SCREEN, LAYOUT, DEPTH, FIRE } from '../config/tuning.js';
+import { SCREEN, LAYOUT, DEPTH, FIRE, GLOW_TEXTURE } from '../config/tuning.js';
 import { GREY, AREA_TINT, ROLE_COLOR, FIRE_COLOR, WISP_COLOR, STAR_COLOR } from '../config/palette.js';
 import { resolveViewArt, exitRect, clearingRect } from './viewArt.js';
 import { flickerUntilDestroyed } from './flicker.js';
-
-const TEX_FIRE_GLOW = 'fire-glow';
+import { TEX_GLOW as TEX_FIRE_GLOW, ensureGlowTexture } from './glowTexture.js';
 
 const DEPTH_ORDER = ['far', 'mid', 'near'];
 
@@ -123,9 +122,9 @@ function addRingHint(scene, add, t) {
   ensureGlowTexture(scene);
   const glows = [[h.radius, WISP_COLOR, h.alpha], [h.coreRadius, STAR_COLOR, h.coreAlpha]].map(([r, tint, alpha]) => {
     const img = add(scene.add.image(t.x, t.y, TEX_FIRE_GLOW)
-      .setTint(tint).setAlpha(alpha).setScale(r / 64).setBlendMode(Phaser.BlendModes.ADD));
+      .setTint(tint).setAlpha(alpha).setScale(r / GLOW_TEXTURE.r).setBlendMode(Phaser.BlendModes.ADD));
     flickerUntilDestroyed(scene, img, {
-      scale: (r / 64) * (1 + h.pulseScale), alpha: alpha * (1 - h.pulseScale),
+      scale: (r / GLOW_TEXTURE.r) * (1 + h.pulseScale), alpha: alpha * (1 - h.pulseScale),
       duration: (h.pulsePeriodSec * 1000) / 2, ease: 'Sine.easeInOut',
     });
     return img;
@@ -133,24 +132,11 @@ function addRingHint(scene, add, t) {
   return glows;
 }
 
-function ensureGlowTexture(scene) {
-  if (!scene.textures.exists(TEX_FIRE_GLOW)) {
-    const gr = scene.make.graphics({ x: 0, y: 0 }, false);
-    const r = 64, steps = 16;
-    for (let i = 0; i < steps; i++) {
-      gr.fillStyle(0xffffff, 0.07);
-      gr.fillCircle(r, r, r * (1 - i / steps));
-    }
-    gr.generateTexture(TEX_FIRE_GLOW, r * 2, r * 2);
-    gr.destroy();
-  }
-}
-
 // A soft additive glow over the lit fire on painted art, flickering slightly; bigger with extra fuel.
 function addFireGlow(scene, add, t, extraFuel) {
   const g = FIRE.finalFire.glow;
   ensureGlowTexture(scene);
-  const scale = (g.radius + g.perExtraFuel * extraFuel) / 64;
+  const scale = (g.radius + g.perExtraFuel * extraFuel) / GLOW_TEXTURE.r;
   const glow = add(scene.add.image(t.x, t.y, TEX_FIRE_GLOW)
     .setTint(FIRE_COLOR).setAlpha(g.alpha).setScale(scale).setBlendMode(Phaser.BlendModes.ADD));
   flickerUntilDestroyed(scene, glow, {
