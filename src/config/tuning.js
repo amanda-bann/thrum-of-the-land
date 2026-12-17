@@ -137,6 +137,7 @@ export const FIRE = {
       warmPulse: { radius: 120, alpha: 0.45, ms: 1400 }, // round 1's "still warm": a soft fire-coloured glow swells and fades
       nudge: { scale: 1.12, ms: 160 }, // a tap away from the dirt or pail nudges the one to tap
       holdOutMs: 2200, // how long the cold ring holds before going back to the clearing
+      settleMs: 1600, // once it's cold, the wet ash fades away to the painting's own grey ash (shorter than holdOutMs)
     },
     hint: { y: 685, fontSize: 18 },
     // The shared fire drawing (src/shared/FireView.js), in today's 280-wide ring units (scaled by ring.w / layout.ring.w)

@@ -5,6 +5,7 @@
 //   const view = new FireView(scene, clearingRect(view), { depth, ghost })
 //   view.setLook(fireLook(f, FIRE))  pieces and ember follow at once; the flame and light ease over growMs
 //   view.setLook(look, { snap: true }) the flame and light jump straight there (a fire shown already built)
+//   view.settle(ms)                  once cold, the wet ash and steam fade away, leaving the painting
 //   view.setHeat(h, { snap })        1 = burning as built .. 0 = cold: flames shrink to nothing, steam rises,
 //                                    the wet ash darkens over the ring. Eases over heatMs; snap: at once (no tween)
 //   view.update(time, delta)         the flicker, sparks and steam (call from the scene's update)
@@ -70,6 +71,7 @@ export class FireView {
     this.look = { tinder: false, kindling: 0, ember: 0, emberOn: false, flame: 0, light: 0, fuel: 0 };
     this.shown = { flame: 0, light: 0 }; // eased toward the look
     this.heat = { now: 1, target: 1 };
+    this.settled = 1; // 1, then eases to 0 once the fire is cold: the wet ash and steam fade, leaving the painting
     this.destroyed = false;
     this.root = scene.add.container(0, 0).setDepth(opts.depth ?? DEPTH.items);
     opts.parent?.add(this.root); // drawn in the parent's order instead (the walking scene's view container)
@@ -230,6 +232,12 @@ export class FireView {
     });
   }
 
+  // Once cold: the wet ash and steam fade over ms, back to the painting's own grey ash (playtest 2026-12-17).
+  settle(ms) {
+    if (this.destroyed) return;
+    this.scene.tweens.add({ targets: this, settled: 0, duration: ms, ease: 'Sine.easeInOut' });
+  }
+
   get light() { return this.shown.light * this.heat.now; }
 
   // The ember's glow pops when the spark catches, and the ember dims when overblown (as in today's fire scene).
@@ -281,7 +289,7 @@ export class FireView {
 
     // The ash darkens over the ring as the heat falls (only once putting out has begun).
     // The pieces burn down under it, gone by the time it's cold.
-    this.ash.setAlpha((1 - heat) * R.ash.alpha);
+    this.ash.setAlpha((1 - heat) * R.ash.alpha * this.settled);
     const left = Math.min(1, heat / R.ash.piecesGoneBelow);
     if (left !== this.piecesLeft) {
       this.piecesLeft = left;
@@ -349,7 +357,7 @@ export class FireView {
       if (!live) continue;
       k.img.setPosition(this.ring.x + (k.x0 + Math.sin(k.seed + k.t * Math.PI) * st.spreadPx * st.drift) * s, this.bedY - k.t * st.risePx * s)
         .setScale(st.size * s * (1 + k.t * st.grow))
-        .setAlpha(st.alpha * steam * Math.sin(Math.PI * k.t));
+        .setAlpha(st.alpha * steam * this.settled * Math.sin(Math.PI * k.t));
     }
   }
 

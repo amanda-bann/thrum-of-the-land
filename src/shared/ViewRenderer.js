@@ -110,14 +110,15 @@ function drawClearing(scene, root, add, spec, art, chrome) {
   const tappable = () => target.setInteractive({ useHandCursor: true }).on('pointerdown', () => spec.onClearing());
 
   // Area 1 once the fire is lit: the shared fire drawing, as built (no regrowing), and tappable to put it out
-  // while it burns. Once out: a cold, dark, wet ash bed, and nothing to tap.
+  // while it burns. Once out: just the painting's own grey ash, as on arrival, with no marker and nothing to tap
+  // (playtest 2026-12-17).
   const fire = spec.areaId === 1 ? fireStateOfSpec(spec) : 'none';
+  if (fire === 'out') return null;
   if (fire !== 'none') {
     const fv = new FireView(scene, t, { parent: root });
     fv.setLook(fireLook({ done: true, extraFuel: spec.fireExtraFuel ?? 0 }, FIRE), { snap: true });
-    if (fire === 'out') fv.setHeat(0, { snap: true });
     if (art?.front) add(scene.add.image(0, 0, art.front).setOrigin(0));
-    if (fire === 'burning') tappable();
+    tappable();
     return fv;
   }
 

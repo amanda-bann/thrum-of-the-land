@@ -397,6 +397,7 @@ export class FireScene extends Phaser.Scene {
     if (this.finished) return;
     this.finished = true;
     this.refreshPutOut();
+    this.fireView.settle(PV.settleMs); // back to the painting's grey ash before the clearing returns
     markFireOut(this.game_);
     changed(this);
     this.backToClearing(PV.holdOutMs);
