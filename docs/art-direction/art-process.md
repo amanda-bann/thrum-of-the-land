@@ -1,6 +1,6 @@
 # Art process: photos to gouache
 
-Decided 2026-12-16. Status: **style key chosen (the forest edge); next is the fire-ring test.**
+Decided 2026-12-16. Status: **the first clearing is painted in the game; next is the user's phone test.**
 
 ## The decision
 
@@ -32,9 +32,28 @@ The art comes from **the user's own outdoor photos**, restyled by AI to look lik
 - **itch.io AI disclosure:** fill in the AI disclosure section on the project's edit page (Graphics). Untagged pages are left out of search.
 - **Check the jam's own rules** (and the class's) on AI art before submitting. Some jams ban it, others only require saying so in the description.
 
+## From painting to game (built 2026-12-16)
+
+1. The painting goes in `raw-art/` and gets an entry in `tools/art/manifest.js`: which file, a 16:9 crop (in source pixels) and, for a fire clearing, where the firelight centres.
+2. `npm run dev`, then open `/dev/art.html` and press Save. The page crops to 1280x720, night-grades (the approved 40% colour), adds the mist band and vignette, and makes a firelit copy, saving both into `public/assets/art/`. Re-encoding drops the photo's location data.
+3. The view in `src/data/world.js` gets an `art` field (see docs/greybox-architecture.md, "Art views").
+
+**Firelight:** once the fire is lit, the clearing switches to the firelit image. The stones and ground are tinted toward the fire's heart (`#F2A93B`) near the fire and the fire colour (`#D25A2A`) further out, keeping their own light and dark, so pale stones glow amber and dark ground only warms. The strength is provisional (0.8) until the user picks from 0.6, 0.8 and 1.
+
+**Front stones:** the ring is never cut or changed. An optional overlay (a *copy* of the near stones, drawn over the fire's base) is supported. With the placeholder flame it would hide almost nothing, so the with/without test waits for painted flames; if it's wanted, the user makes the cut-out with a remove-background tool.
+
+## Fire reference (for painting the flames later)
+
+Notes from the user's two fire photos and their paintings (`Campfire.jpg`, a night close-up; `Campfire2.jpg`, a daytime ring):
+- **Flame shape.** In the photos, flames are thin, licking tongues that split and curl at the tips, translucent where they thin out. The night painting turns them into soft, feathery strokes whose edges dissolve into smoke. The daytime painting turns them into flat, cut-paper flicks with hard edges. The feathery version suits gouache and a soft night scene better.
+- **Colour, heart to tip.** Photos: near white and pale yellow at the base, with a touch of blue right at the wood, then yellow-orange, then deep orange-red at the tips. Paintings: a cream core, then saturated orange, with the hottest coals as flat patches of vivid vermilion. This matches the chosen fire colours: the heart `#F2A93B` and the deep red-orange `#D25A2A` at the edges.
+- **Light on the surroundings.** At night, the light falls off fast: the stone faces turned toward the fire are warm orange-brown, and the stones behind them, a metre out, are almost black. The night painting lit every stone evenly, which is wrong for night; the firelit image in the game does the falloff in code.
+- **Embers and ash.** Under the logs, glowing orange embers in cracks and a rust-brown, ashy bed. Charcoal reads as small, flat black shapes.
+- **Day versus night.** In daylight the fire is plain saturated orange with no glow on anything around it. All of its glow comes from darkness, so painted flames should be made for the night scene, not restyled from a daytime fire.
+
 ## Next step
 
-The style key is chosen (see "Style recipe"). Next, the user restyles a **daytime photo of a campfire with a clearly defined rock ring**, using the style key as Firefly's style reference. No photo of an empty ring exists, so the fire will be removed afterwards (the game draws the fire in code): try asking Gemini to "remove the fire and logs, leave an empty ring of stones with ash" on the painted result.
+The user's phone test of the first clearing (the checklist in docs/superpowers/plans/2026-12-16-first-clearing-art.md, Task 5), then the user picks the firelight strength.
 
 ## Style recipe
 

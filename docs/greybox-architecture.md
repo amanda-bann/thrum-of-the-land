@@ -3,7 +3,7 @@
 How the greybox is put together, and the contracts that the scenes and shared modules rely on. SPEC.md decides *what* the game does; this file decides *how the code fits together*.
 
 ## Rules for everyone
-- **Grey shapes only.** Rectangles, ellipses, circles, lines, and plain text labels where a shape needs naming. No fonts beyond Phaser's default, no images, no sound files. The only "real" colours are the wisp and the stars (SPEC.md); the rest come from `src/config/palette.js`.
+- **Grey shapes only, except views with painted art** (see "Art views" below). Rectangles, ellipses, circles, lines, and plain text labels where a shape needs naming. No fonts beyond Phaser's default, no images other than the prepared art, no sound files. The only "real" colours are the wisp and the stars (SPEC.md); the rest come from `src/config/palette.js`.
 - **No new look-and-feel decisions.** If something seems to need one (a font, an icon, a colour), use a neutral grey placeholder and note it for the user.
 - **Every number lives in `src/config/tuning.js`** (pixels in the 1280x720 design space, times in ms or seconds as named). The one exception is the proportions *inside* a placeholder drawing (the stag's outline, the teardrop's curve): they describe throwaway art, not tuning, and stay next to the drawing code. Add new numbers to your own section with the Edit tool (never overwrite the file); other people edit it too.
 - **Pointer input only** (mouse and touch are the same). No keyboard. Nothing in the game can fail, and there are no timers that cost you anything.
@@ -60,6 +60,14 @@ For the current view: the sky (tinted per area), the ground, the layers in depth
 - **On entering a view:** if `flintHint()` returns an item, the wisp hovers near it. Otherwise the wisp returns to its resting spot.
 - **Tap the clearing target:** in area 1 before the fire, if `missingFireRoles` isn't empty, draw outlines of the missing roles above the target and have the wisp point the way (`guide()`). Otherwise fade and start the area's mini-game. Once the skill is learned, the clearing shows it's done (area 1: the fire, sized by `fireExtraFuel`) and tapping does nothing.
 - **Opening title:** with `{ showTitle: true }`, the game's title glows faintly at the bottom, then fades on the first move or after `FADE.openingTitleHoldMs`.
+
+## Art views (painted art, `src/shared/viewArt.js`)
+A view may carry `art: { key, lit?, front?, target?, exits? }`. When its image has loaded, `ViewRenderer` draws it in place of the grey sky, ground and `layers` (keep the `layers`: they're the fallback if the image fails to load).
+- **Images** live in `public/assets/art/`: `<key>.jpg`, plus `<key>-lit.jpg` (`lit: true`), shown once the clearing's skill is learned. An optional overlay `<key>-front.png` / `<key>-lit-front.png` (`front: true`) is drawn over the fire; none exists yet. Boot preloads them all (`artImages(WORLD)`).
+- **`target`** (centred box, like `LAYOUT.clearingTarget`) is the clearing's invisible tap area and the fire's position. **`exits`** (top-left boxes, like `LAYOUT.exits`) move exits for this view. Use `exitRect(view, dir)` and `clearingRect(view)`, or `exitCentre(view, dir)` and `clearingCentre(view)` from `ViewRenderer`.
+- **On a lit art clearing**, a soft additive glow in `FIRE_COLOR` flickers over the fire (`FIRE.finalFire.glow`).
+- **Making the images:** list the painting in `tools/art/manifest.js` (source in `raw-art/`, a 16:9 crop, optional firelight), run `npm run dev`, open `/dev/art.html` and press Save. The page crops to 1280x720, applies the night grade (`NIGHT_GRADE` in `palette.js`, `src/art/nightGrade.js`), mist and vignette, and the firelight (`FIRE_LIGHT`), then writes the files through a dev-only endpoint that accepts plain names from this computer only. Re-encoding drops the photo's metadata (location included). `validateWorld` checks the `art` fields, and `test/world.test.js` checks that every named file exists.
+- **Headless screenshots:** headless Chrome never finishes the camera fade, so area views come out dim. For a screenshot, set `cam.fadeIn(1)` in `AreaScene.fadeIn` temporarily and put it back.
 
 ## Wisp API (`src/shared/Wisp.js`)
 ```js
