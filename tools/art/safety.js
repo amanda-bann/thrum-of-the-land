@@ -24,7 +24,13 @@ export const isTrustedArtRequest = (headers) =>
 // the network (phone tests) get 403. Catches encoded slashes, dot segments, backslashes, and /@fs/ paths into raw-art.
 export const isRawArtPath = (url) => {
   if (typeof url !== 'string') return false;
-  let p = url.split(/[?#]/)[0];
+  let u = url;
+  if (/^[a-z][a-z0-9+.-]*:/i.test(u)) { // absolute-form target (http://host/path): drop scheme and authority, keep the path
+    const m = /^[a-z][a-z0-9+.-]*:\/\/[^/?#\\]*/i.exec(u);
+    if (!m) return true; // a scheme without "//authority" can't be parsed: refuse
+    u = u.slice(m[0].length);
+  }
+  let p = u.split(/[?#]/)[0];
   for (let i = 0; i < 3; i++) { // decode repeatedly so double-encoding can't hide it
     try { p = decodeURIComponent(p); } catch { return true; } // undecodable: refuse
   }

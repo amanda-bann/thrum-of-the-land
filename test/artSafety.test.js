@@ -57,10 +57,12 @@ test('artTarget maps only the two folders, with plain names', () => {
 
 test('isRawArtPath catches every way to name raw-art', () => {
   for (const bad of ['/raw-art/a.jpg', '/raw-art/', '/raw-art', '/raw-art/x.MOV?t=1', '/raw-art/../raw-art/a.jpg', '/%2Fraw-art%2Fa.jpg',
-    '/%72aw-art/a.jpg', '/public/../raw-art/a.jpg', '//raw-art/a.jpg', '/RAW-ART/a.jpg', '/@fs/Users/x/thrum/raw-art/a.jpg', '/%252Fraw-art/a.jpg', '/%E0%A4%A']) {
+    '/%72aw-art/a.jpg', '/public/../raw-art/a.jpg', '//raw-art/a.jpg', '/RAW-ART/a.jpg', '/@fs/Users/x/thrum/raw-art/a.jpg', '/%252Fraw-art/a.jpg', '/%E0%A4%A',
+    'http://localhost/raw-art/a.jpg', 'HTTP://1.2.3.4:5173/raw-art/a.jpg', 'https://x/raw-art/a', 'http://x/%72aw-art/a',
+    'http://x/@fs/Users/u/proj/raw-art/a', 'http://192.168.50.22:5193/raw-art/Sunlit-Trees.jpg', 'http:/raw-art/a', 'http:raw-art/a']) {
     assert.equal(isRawArtPath(bad), true, bad);
   }
-  for (const ok of ['/', '/assets/art/a1-clearing.jpg', '/dev/art.html', '/src/main.js', '/@fs/Users/x/node_modules/phaser/a.js']) {
+  for (const ok of ['/', '/assets/art/a1-clearing.jpg', '/dev/art.html', '/src/main.js', '/@fs/Users/x/node_modules/phaser/a.js', 'http://x/assets/art/a.png', 'http://x', 'http://x/']) {
     assert.equal(isRawArtPath(ok), false, ok);
   }
 });
