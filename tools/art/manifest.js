@@ -6,6 +6,13 @@
 // px and saved as public/assets/art/<key>.png. `grade` night-grades them; flames are never graded.
 // The page quietly skips any piece whose file is missing. Heights are first guesses for a 520-px-wide ring at 1280x720.
 export const ART = {
+  'a1-edge': {
+    // The forest edge, where the walk starts: the style key, restyled with Firefly + Gemini 3.1 from the user's
+    // photo Sunlit-Trees.jpg (art-process.md, "Style recipe"). Its first use in the game.
+    source: 'raw-art/Firefly_Transform this photo into a gouache painting with opaque matte layers visible flat br 365781.png',
+    sourceSize: { w: 5504, h: 3072 },
+    crop: { x: 21, y: 0, w: 5461, h: 3072 }, // the whole painting, trimmed 21 px each side to 16:9
+  },
   'a1-clearing': {
     // The empty fire ring, restyled with Firefly + Gemini 3.1 from the user's photo Campfire2.jpg, fire removed.
     source: 'raw-art/Firefly_Gemini Flash_Remove the fire and the sticks, leave an empty ring of stones with grey ash and a few 659255.png',

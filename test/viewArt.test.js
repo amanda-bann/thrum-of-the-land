@@ -32,6 +32,7 @@ test('art exits and target override the layout', () => {
 
 test('artImages lists each background once', () => {
   assert.deepEqual(artImages(WORLD), [
+    { key: 'a1-edge', url: 'assets/art/a1-edge.jpg' },
     { key: 'a1-clearing', url: 'assets/art/a1-clearing.jpg' },
     { key: 'a1-clearing-lit', url: 'assets/art/a1-clearing-lit.jpg' },
   ]);

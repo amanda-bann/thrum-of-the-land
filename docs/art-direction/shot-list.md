@@ -72,7 +72,7 @@ The first clearing is done. Each of these needs a landscape photo, restyled whol
 
 | Done | View | What it shows |
 |---|---|---|
-| [ ] | Forest edge | Where the walk starts; the wisp waits here |
+| [x] | Forest edge | Where the walk starts; the wisp waits here (done: the style key painting, 2026-12-17) |
 | [ ] | Worn path | A trail leading into the trees |
 | [ ] | Lichen-hung fir | A fir with lichen hanging from it |
 | [ ] | Pine glade | An open stand of pines |

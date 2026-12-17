@@ -66,7 +66,11 @@ async function save(name, c, type, dir = 'art') {
   return `${name}: ${res.status} ${await res.text()}`;
 }
 
+// ?key=<name> prepares just that painting or piece (so saving one leaves the others' files alone).
+const only = params.get('key');
+
 for (const [key, entry] of Object.entries(ART)) {
+  if (only && only !== key) continue;
   const h = document.createElement('h3');
   h.textContent = key;
   out.append(h);
@@ -119,6 +123,7 @@ function pieceImage(img, entry) {
 }
 
 for (const [key, entry] of Object.entries(PIECES)) {
+  if (only && only !== key) continue;
   let img;
   try { img = await load(entry.source); } catch { continue; } // no photo yet: skip quietly
   const h = document.createElement('h3');

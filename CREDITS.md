@@ -15,6 +15,7 @@ Status: started 2026-12-16. No art, sound or font files are in the game yet.
 |---|---|---|---|---|
 | Scene art (backgrounds and cut-out layers) | [your name] (original photos) | Restyled as gouache with AI: Adobe Firefly using the partner model Google Gemini 3.1 (Nano Banana 2) | My own work | All areas |
 | First clearing (`public/assets/art/a1-clearing*.jpg`) | [your name] (original photo of a campfire ring) | Restyled with Firefly + Gemini 3.1 (matching the forest-edge style key), fire removed with the same model, then cropped, night-graded and firelit in code (`dev/art.html`) | My own work | Area 1, first clearing |
+| Forest edge (`public/assets/art/a1-edge.jpg`) | [your name] (original photo of an autumn forest edge) | Restyled with Firefly + Gemini 3.1 (this is the style key), then cropped and night-graded in code (`dev/art.html`) | My own work | Area 1, where the walk starts |
 | Sky, stars, mist, wisp, fire, fireflies | Made in code | No images | Part of the game's code | Everywhere |
 
 ## Music and sound
