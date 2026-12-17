@@ -10,6 +10,7 @@
 // so nothing runs against a scene that is shutting down.
 import Phaser from 'phaser';
 import { WISP, DEPTH } from '../config/tuning.js';
+import { keepOutside } from '../core/keepOut.js';
 import { WISP_COLOR } from '../config/palette.js';
 
 const TEX_FLAME = 'wisp-flame';
@@ -149,7 +150,8 @@ export class Wisp {
   }
 
   // "This way": drift toward (x, y) by guideOffset, brighten and pulse, then drift back.
-  pointToward(x, y) {
+  // avoid: a box ({ x, y, w, h }, top-left) the drift point is kept out of (the burning fire's flames).
+  pointToward(x, y, { avoid } = {}) {
     const home = this._home ?? { x: this._x, y: this._y }; // a repeat tap keeps the original spot
     this._cancel();
     this._home = home;
@@ -159,7 +161,9 @@ export class Wisp {
     const d = Math.hypot(dx, dy);
     if (d < 1) return this.pulse();
     const k = Math.min(WISP.guideOffset, d) / d;
-    return this._move(home.x + dx * k, home.y + dy * k, WISP.driftPixelsPerSec)
+    let to = { x: home.x + dx * k, y: home.y + dy * k };
+    if (avoid) to = keepOutside(to, avoid);
+    return this._move(to.x, to.y, WISP.driftPixelsPerSec)
       .then(() => {
         if (cmd !== this._cmd) return;
         this._boostTarget = 1;

@@ -13,6 +13,8 @@ import { Wisp } from '../shared/Wisp.js';
 import { createWonder } from '../shared/Wonders.js';
 import { renderView, drawMissingOutlines, exitCentre, clearingCentre } from '../shared/ViewRenderer.js';
 import { satchelIconCentre } from './HudScene.js';
+import { fireKeepOut } from '../core/keepOut.js';
+import { clearingRect } from '../shared/viewArt.js';
 
 const FADE_OUT = Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE;
 const FADE_IN = Phaser.Cameras.Scene2D.Events.FADE_IN_COMPLETE;
@@ -79,7 +81,9 @@ class AreaScene extends Phaser.Scene {
     });
 
     this.wisp.clearHover();
-    this.wisp.setPosition(WISP.restX, WISP.restY);
+    // While the fire burns, the wisp waits beside it, out of the flames (playtest 2026-12-17).
+    const rest = this.fireAvoid() ? WISP.fire : WISP;
+    this.wisp.setPosition(rest.restX, rest.restY);
     const flint = flintHint(s, WORLD, RULES);
     if (flint) this.wisp.hoverNear(flint.x, flint.y);
 
@@ -181,8 +185,15 @@ class AreaScene extends Phaser.Scene {
     if (g?.dir) p = exitCentre(WORLD.views[this.state.viewId], g.dir);
     else if (g?.item) p = { x: g.item.x, y: g.item.y };
     else if (g?.clearing || g?.putOut) p = clearingCentre(WORLD.views[this.state.viewId]); // the ring: build, or put out
-    if (p) this.wisp.pointToward(p.x, p.y);
+    if (p) this.wisp.pointToward(p.x, p.y, { avoid: this.fireAvoid() });
     else this.wisp.pulse?.(); // "gentle pulse in place" (optional on the Wisp)
+  }
+
+  // The burning fire's flames, plus a margin, for the wisp to keep out of; null when no fire burns here.
+  fireAvoid() {
+    const view = viewOf(this.state, WORLD);
+    if (this.areaId !== 1 || !view.clearing || fireStateOf(this.state) !== 'burning') return null;
+    return fireKeepOut(clearingRect(view), WISP.fire);
   }
 
   onClearingTap() {

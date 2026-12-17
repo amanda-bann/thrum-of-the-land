@@ -200,6 +200,9 @@ export const WISP = {
   guidePulseMs: 1800, // how long its "this way" glow lasts after a tap
   guideOffset: 70, // how far it drifts toward the exit when guiding
   hoverNearPixels: 90, // flint hint: hover this far above the item (clear of its tap area)
+  // While the fire burns, the wisp keeps out of the flames (playtest 2026-12-17): the flames' box above the ring's
+  // centre (flameW x flameH) plus margin (its glow 34 + bob 8, rounded up), and a resting spot left of it.
+  fire: { flameW: 260, flameH: 300, margin: 50, restX: 430, restY: 300 },
   openingRadius: 40, // the big glowing wisp on the black screen (was 6: too small and dim on a phone; user chose 40 in playtest 2026-12-16)
   openingScale: 40 / 12, // its halo, bob and tap area vs the standard wisp, fixed as approved (the standard radius was 12 then)
   // Added by the wisp engineer.
