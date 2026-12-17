@@ -95,9 +95,9 @@ How to shoot each one: the object alone, soft daylight, a plain background (grou
 
 ## Decisions still needed from the user
 
-1. **The way on, once the fire is lit** (replacing the black barrier): nothing until lit, then the wisp shows the way; or a soft green glow from that direction once lit; or a faint glow before that brightens once lit. If green, a shortlist of greens follows.
-2. **The firelight strength:** 0.6, 0.8 or 1.
-3. **Which 4–6 flame frames** to restyle (from the frames Claude pulls).
+1. **The way on, once the fire is lit** (replacing the black barrier): **decided 2026-12-17: a soft green glow from that direction once lit**, so it can't be mistaken for the way back (the user mixed the two up in the phone test). The green: **Aspen leaf `#8FCB7E`** (user's pick from three, 2026-12-17).
+2. **The firelight strength:** decided 2026-12-17: 0.8.
+3. **Which 4–6 flame frames** to restyle: decided 2026-12-17: 1.5, 2.0, 3.0, 5.0, 6.0 and 6.5 s (`art-process.md`).
 4. **The look of the step prompts** in the clearing (text, icons or both), as a shortlist, since they now sit over the painting.
 
 ## Decided by the user after the builder check
@@ -106,6 +106,7 @@ How to shoot each one: the object alone, soft daylight, a plain background (grou
   1. **Dirt and water:** shovel dirt from the pile beside the ring and pour water from the pail, making a slurry over the fire. The flames die down to steaming, dark ash.
   2. **Stir:** stir the slurry with a stick you already have.
   3. **Feel:** hold the back of your hand over the ashes. If there's still warmth, you add more dirt and water and stir again. When it's cold, it's out.
+     - **How the heat shows (user's pick, 2026-12-17: B, embers under the ash):** stirring turns up orange embers under the ash the first time; the second time they've gone grey. No thermometer and no hand art.
   The wisp won't lead you away until the fire is cold. You come back to a cold, empty ring and build the next fire there. **The Swedish torch is not put out:** you're sitting by it with your tea, and the game ends on the crackling fire.
 - **The dirt pile with its shovel and the pail of water sit beside the ring in the clearing** (Claude's call, so nothing has to be fetched). They are cut-outs from the user's photos too.
 

@@ -13,6 +13,7 @@ For the jam, polish comes before breadth: **the walk through the woods and the f
 - With the Swedish torch burning, a **tea kettle appears**; you hang it over the fire and make tea. That's the end of the jam game.
 - The ending is the fire flickering and crackling, a quiet "ready for the next adventure" moment (more adventures to come).
 - The star ending, shelter and tracking wait for after the jam.
+- **The jam walk is the first forest only** (decided 2026-12-17): the views of area 1, each painted.
 - **Never leave a fire untended** (decided 2026-12-16): before you leave the clearing, you put the fire out, the way the Forest Service teaches: dirt and water from the pile and pail beside the ring make a slurry, you stir it with a stick, and you feel for heat with the back of your hand, repeating until it's cold. Each fire is built in the same, cold ring. The Swedish torch isn't put out: the game ends with you by it, drinking tea, the fire crackling.
 
 ## Setting (decided 2026-12-16)
@@ -160,6 +161,7 @@ Browser, built in Phaser 3 and uploaded to itch.io as an HTML5 zip. It must work
 | Wisp | glow and flame `#6FB8F0` ("deeper ghost blue"), core `#E6F4FF` |
 | Fire | `#D25A2A` (deep red-orange embers), heart `#F2A93B` |
 | HUD skill marks | `#E2C246` (Aspen gold), also the outline on finished items |
+| The way on (exit glow) | `#8FCB7E` (Aspen leaf), a soft breathing glow on the exit that leads onward, once it opens (chosen 2026-12-17) |
 
 Why the blue wisp: will-o'-the-wisps are traditionally blue, and blue sits opposite the orange fire, so the two never blur together (a gold wisp next to the fire was too close). Blue against orange also stays distinct for colour-blind players.
 

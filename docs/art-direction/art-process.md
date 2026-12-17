@@ -38,7 +38,7 @@ The art comes from **the user's own outdoor photos**, restyled by AI to look lik
 2. `npm run dev`, then open `/dev/art.html` and press Save. The page crops to 1280x720, night-grades (the approved 40% colour), adds the mist band and vignette, and makes a firelit copy, saving both into `public/assets/art/`. Re-encoding drops the photo's location data.
 3. The view in `src/data/world.js` gets an `art` field (see docs/greybox-architecture.md, "Art views").
 
-**Firelight:** once the fire is lit, the clearing switches to the firelit image. The stones and ground are tinted toward the fire's heart (`#F2A93B`) near the fire and the fire colour (`#D25A2A`) further out, keeping their own light and dark, so pale stones glow amber and dark ground only warms. The strength is provisional (0.8) until the user picks from 0.6, 0.8 and 1.
+**Firelight:** once the fire is lit, the clearing switches to the firelit image. The stones and ground are tinted toward the fire's heart (`#F2A93B`) near the fire and the fire colour (`#D25A2A`) further out, keeping their own light and dark, so pale stones glow amber and dark ground only warms. The strength is 0.8, picked by the user after the phone test on 2026-12-17.
 
 **Front stones:** the ring is never cut or changed. An optional overlay (a *copy* of the near stones, drawn over the fire's base) is supported. With the placeholder flame it would hide almost nothing, so the with/without test waits for painted flames; if it's wanted, the user makes the cut-out with a remove-background tool.
 
@@ -58,7 +58,7 @@ Notes from the user's two fire photos and their paintings (`Campfire.jpg`, a nig
 - **The orange triangle flame "looks terrible":** replaced by painted flames from the user's fire video (`docs/superpowers/specs/2026-12-16-first-fire-design.md`).
 - **The fire must be built in the ring**, not on a separate grey screen (same design).
 - **The black box with sticks above the ring** (the old "locked way" marker) doesn't belong on the painting. Its replacement is still the user's pick: nothing until lit and the wisp shows the way, a soft green glow once lit, or a faint glow that brightens once lit.
-- **The firelight strength (0.6 / 0.8 / 1) is still to pick**: the user only saw the grey fire screen at first, so it gets judged in the first fire's phone test.
+- **Firelight strength: 0.8** (picked 2026-12-17, after the first fire's phone test).
 
 ## Next step
 
@@ -72,6 +72,16 @@ The first fire plan is built (docs/superpowers/plans/2026-12-16-first-fire.md), 
 **Flame frames:**
 - 21 candidate frames from the first 10 seconds of the user's fire video (every half second) are in `raw-art/flame-frames/`.
 - The user picks 4–6, restyles them (the style recipe below, made for the night scene), and cuts them out as `flame-1` to `flame-6`, saved as `raw-art/cutouts/flame-N.png` (e.g. `flame-1.png`). The same prep page handles them. Pick from 0.0 to 9.5 s: the 10.0 s frame (`flame-src-100.png`) is where the camera starts tilting toward the tent.
+- **Picked 2026-12-17:** 1.5, 2.0, 3.0, 5.0, 6.0 and 6.5 s. Restyle and cut them out in that order:
+
+  | Cut-out | Source frame |
+  |---|---|
+  | `flame-1` | `flame-src-015.png` (1.5 s) |
+  | `flame-2` | `flame-src-020.png` (2.0 s) |
+  | `flame-3` | `flame-src-030.png` (3.0 s) |
+  | `flame-4` | `flame-src-050.png` (5.0 s) |
+  | `flame-5` | `flame-src-060.png` (6.0 s) |
+  | `flame-6` | `flame-src-065.png` (6.5 s) |
 
 ## Style recipe
 

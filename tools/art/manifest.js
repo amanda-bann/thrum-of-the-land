@@ -11,7 +11,7 @@ export const ART = {
     source: 'raw-art/Firefly_Gemini Flash_Remove the fire and the sticks, leave an empty ring of stones with grey ash and a few 659255.png',
     sourceSize: { w: 3584, h: 4800 },
     crop: { x: 0, y: 2400, w: 3584, h: 2016 }, // a 16:9 band around the ring, in source pixels
-    lit: { centre: [650, 465], radius: 420, strength: 0.8 }, // firelight, in 1280x720 space; centre is the ash bed. Strength is provisional until the user picks (0.6 / 0.8 / 1)
+    lit: { centre: [650, 465], radius: 420, strength: 0.8 }, // firelight, in 1280x720 space; centre is the ash bed. Strength 0.8 picked by the user 2026-12-17
   },
 };
 
