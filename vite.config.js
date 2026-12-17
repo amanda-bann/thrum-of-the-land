@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { safeArtName, isLoopback } from './tools/art/safety.js';
+import { safeArtName, isLoopback, isTrustedArtRequest } from './tools/art/safety.js';
 
 const ART_DIR = resolve('public/assets/art');
 const MAX_BYTES = 20 * 1024 * 1024;
@@ -16,6 +16,7 @@ const artSave = {
       const reply = (code, msg) => { res.statusCode = code; res.end(msg); };
       if (req.method !== 'POST') return reply(405, 'POST only');
       if (!isLoopback(req.socket.remoteAddress)) return reply(403, 'only from this computer');
+      if (!isTrustedArtRequest(req.headers)) return reply(403, 'only from the art prep page');
       const name = new URL(req.url, 'http://x').searchParams.get('name');
       if (!safeArtName(name)) return reply(400, 'bad name');
       const chunks = [];

@@ -61,7 +61,7 @@ function litImage(night, lit) {
 
 async function save(name, c, type) {
   const blob = await new Promise((ok) => c.toBlob(ok, type, 0.88));
-  const res = await fetch(`/__art/save?name=${encodeURIComponent(name)}`, { method: 'POST', body: blob });
+  const res = await fetch(`/__art/save?name=${encodeURIComponent(name)}`, { method: 'POST', body: blob, headers: { 'X-Art-Save': '1' } });
   return `${name}: ${res.status} ${await res.text()}`;
 }
 

@@ -5,6 +5,7 @@ import Phaser from 'phaser';
 import { SCREEN, LAYOUT, DEPTH, FIRE } from '../config/tuning.js';
 import { GREY, AREA_TINT, ROLE_COLOR, FIRE_COLOR } from '../config/palette.js';
 import { resolveViewArt, exitRect, clearingRect } from './viewArt.js';
+import { flickerUntilDestroyed } from './flicker.js';
 
 const TEX_FIRE_GLOW = 'fire-glow';
 
@@ -131,9 +132,9 @@ function addFireGlow(scene, add, t, extraFuel) {
   const scale = (g.radius + g.perExtraFuel * extraFuel) / 64;
   const glow = add(scene.add.image(t.x, t.y, TEX_FIRE_GLOW)
     .setTint(FIRE_COLOR).setAlpha(g.alpha).setScale(scale).setBlendMode(Phaser.BlendModes.ADD));
-  scene.tweens.add({
-    targets: glow, scale: scale * (1 + g.flickerScale), alpha: g.alpha * (1 - g.flickerScale),
-    duration: (g.flickerPeriodSec * 1000) / 2, yoyo: true, repeat: -1, ease: 'Sine.easeInOut',
+  flickerUntilDestroyed(scene, glow, {
+    scale: scale * (1 + g.flickerScale), alpha: g.alpha * (1 - g.flickerScale),
+    duration: (g.flickerPeriodSec * 1000) / 2, ease: 'Sine.easeInOut',
   });
 }
 

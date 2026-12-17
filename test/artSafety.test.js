@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { safeArtName, isLoopback } from '../tools/art/safety.js';
+import { safeArtName, isLoopback, isTrustedArtRequest } from '../tools/art/safety.js';
 import { ART } from '../tools/art/manifest.js';
 import { firelight } from '../src/art/nightGrade.js';
 
@@ -34,4 +34,15 @@ test('every manifest crop is 16:9 and inside its source size', () => {
   assert.ok(Math.abs(crop.w / crop.h - 16 / 9) / (16 / 9) < 0.005);
   assert.ok(crop.x >= 0 && crop.y >= 0);
   assert.ok(crop.x + crop.w <= sourceSize.w && crop.y + crop.h <= sourceSize.h);
+});
+
+test('only the prep page itself may save: same origin plus the art header', () => {
+  assert.equal(isTrustedArtRequest({ 'sec-fetch-site': 'same-origin', 'x-art-save': '1' }), true);
+  for (const h of [
+    { 'sec-fetch-site': 'cross-site', 'x-art-save': '1' }, // another web page open in the browser
+    { 'sec-fetch-site': 'same-site', 'x-art-save': '1' },
+    { 'sec-fetch-site': 'same-origin' }, // a plain no-cors POST carries no custom header
+    { 'x-art-save': '1' },
+    {},
+  ]) assert.equal(isTrustedArtRequest(h), false, JSON.stringify(h));
 });

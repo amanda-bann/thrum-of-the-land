@@ -6,3 +6,8 @@ export const safeArtName = (name) => typeof name === 'string' && /^[a-z0-9-]+\.(
 // With `npm run dev -- --host` the dev server is on the local network; saving is allowed from this machine only.
 const LOOPBACK = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1']);
 export const isLoopback = (address) => LOOPBACK.has(address);
+
+// Other web pages open in this browser also come from 127.0.0.1. Only the prep page itself may save:
+// the browser marks its requests same-origin, and the custom header forces a CORS check for anyone else.
+export const isTrustedArtRequest = (headers) =>
+  headers['sec-fetch-site'] === 'same-origin' && headers['x-art-save'] === '1';
