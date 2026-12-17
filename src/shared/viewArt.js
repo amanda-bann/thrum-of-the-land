@@ -54,3 +54,7 @@ export const FLAME_KEYS = ['flame-1', 'flame-2', 'flame-3', 'flame-4', 'flame-5'
 // Every fire image, for Boot to preload (a file that fails to load is simply skipped).
 export const fireArtImages = () =>
   [...FIRE_PIECE_KEYS, ...FLAME_KEYS].map((key) => ({ key, url: `assets/art/${key}.png` }));
+
+// The ring marker's look: 'glow' unless the dev URL asks for '&marker=outline' (both are offered to the user,
+// who picks one). params is a URLSearchParams, or null in production.
+export const markerStyleFrom = (params) => (params?.get('marker') === 'outline' ? 'outline' : 'glow');

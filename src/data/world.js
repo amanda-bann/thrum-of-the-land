@@ -58,7 +58,7 @@ export const WORLD = {
       { clearing: true, unlock: { dir: 'forward', to: 'a2-start', requires: 'flame' },
         // Painted art (the layers above stay as the fallback). The target covers the ash bed and inner stones;
         // the way forward sits at the top, above the ring and above the missing-item outlines (LAYOUT.missingOutlineY).
-        art: { key: 'a1-clearing', lit: true, target: { x: 650, y: 465, w: 520, h: 230 }, exits: { forward: { x: 580, y: 20, w: 120, h: 120 } } } }),
+        art: { key: 'a1-clearing', lit: true, target: { x: 650, y: 445, w: 520, h: 230 }, exits: { forward: { x: 580, y: 20, w: 120, h: 120 } } } }),
 
     // ---------- Area 2: cold woods. Loop fork-pool-ledge. Dead end: thicket. ----------
     'a2-start': view('a2-start', 2, 'cold edge', { back: 'a1-clearing', forward: 'a2-fork' },

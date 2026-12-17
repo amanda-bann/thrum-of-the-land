@@ -89,8 +89,13 @@ export const FIRE = {
     catchAt: 0.7, // let go at or above this, and below 1.0, to catch
     dimTo: 0.2, // the meter drops here when you hold too long (the ember never goes out)
   },
-  // On painted art, before the fire: a soft wisp-blue glow in the ring that says "tap here" (user's idea, 2026-12-16).
-  ringHint: { radius: 110, alpha: 0.35, coreRadius: 45, coreAlpha: 0.3, pulseScale: 0.12, pulsePeriodSec: 2.4 },
+  // On painted art, before the fire: a soft wisp-blue marker in the ring that says "tap here" (user's idea, 2026-12-16).
+  // Two versions for the user to pick (2026-12-17): 'glow' (two pulsing glows) or 'outline' (a thin ellipse over the
+  // ash bed, with a fainter glow). dy moves it off the target's centre (0: the target was moved up 20 px onto the ash bed on 2-17, so the fire lands where the marker shows).
+  ringMarker: {
+    dy: 0, radius: 110, alpha: 0.35, coreRadius: 45, coreAlpha: 0.3, pulseScale: 0.12, pulsePeriodSec: 2.4,
+    outline: { w: 260, h: 78, stroke: 3, alpha: 0.45 }, // fits the painted ash bed, clear of the stones
+  },
   layout: {
     ring: { x: 640, y: 500, w: 280, h: 120 }, // the greybox ring; on painted art the ring is the clearing's art target
     // The step UI stays clear of the ring (the painted ring spans x 390-910, y 350-580): the spark bar above it,

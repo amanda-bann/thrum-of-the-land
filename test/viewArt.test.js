@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { resolveViewArt, exitRect, clearingRect, artImages, FIRE_PIECE, FIRE_PIECE_KEYS, fireArtImages } from '../src/shared/viewArt.js';
+import { resolveViewArt, exitRect, clearingRect, artImages, FIRE_PIECE, FIRE_PIECE_KEYS, fireArtImages, markerStyleFrom } from '../src/shared/viewArt.js';
 import { LAYOUT } from '../src/config/tuning.js';
 import { WORLD } from '../src/data/world.js';
 
@@ -42,4 +42,11 @@ test('the named fire pieces are the piece keys, and Boot preloads each fire imag
   const imgs = fireArtImages();
   assert.equal(new Set(imgs.map((i) => i.key)).size, imgs.length);
   for (const k of FIRE_PIECE_KEYS) assert.ok(imgs.some((i) => i.key === k && i.url === `assets/art/${k}.png`), k);
+});
+
+test('the ring marker is the glow unless the dev URL asks for the outline', () => {
+  assert.equal(markerStyleFrom(new URLSearchParams('view=a1-clearing&marker=outline')), 'outline');
+  assert.equal(markerStyleFrom(new URLSearchParams('view=a1-clearing')), 'glow');
+  assert.equal(markerStyleFrom(new URLSearchParams('marker=sparkles')), 'glow');
+  assert.equal(markerStyleFrom(null), 'glow'); // production: no dev params
 });

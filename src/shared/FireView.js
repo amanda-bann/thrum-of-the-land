@@ -15,6 +15,7 @@
 //   view.destroy()
 // Options: depth (default DEPTH.items); parent: a container to draw inside instead of at depth; ghost: true
 // shows the tinder bed faintly before it's laid and a pulsing outline where the next twig goes (today's fire-scene prompt, kept until the prompts' look is decided).
+// ghostTinder: false leaves out the faint tinder bed (the painted clearing shows the ring marker there instead).
 //
 // Pieces use the cut-outs when their textures exist (viewArt.js FIRE_PIECE_KEYS), otherwise today's grey
 // shapes scaled to the ring. Flames use the painted frames when any loaded (pickFlames), otherwise a stand-in
@@ -65,6 +66,7 @@ export class FireView {
     this.s = ring.w / FIRE.layout.ring.w; // grey shapes and offsets: today's 280-wide ring to this one
     this.artS = ring.w / R.artRingW; // cut-outs are sized for a 520-wide ring
     this.ghost = !!opts.ghost;
+    this.ghostTinder = this.ghost && opts.ghostTinder !== false; // the faint tinder bed before it's laid (off where a ring marker shows instead)
     this.look = { tinder: false, kindling: 0, ember: 0, emberOn: false, flame: 0, light: 0, fuel: 0 };
     this.shown = { flame: 0, light: 0 }; // eased toward the look
     this.heat = { now: 1, target: 1 };
@@ -245,7 +247,7 @@ export class FireView {
   // Show or hide the pieces for the current look.
   refresh() {
     const L = this.look;
-    this.tinder.setVisible(L.tinder || this.ghost).setAlpha(L.tinder ? 1 : V.ghostAlpha);
+    this.tinder.setVisible(L.tinder || this.ghostTinder).setAlpha(L.tinder ? 1 : V.ghostAlpha);
     this.piecesLeft = null; // update() re-applies the burn-down
     this.sticks.forEach((p, i) => p.setVisible(i < L.kindling));
     this.fuelSticks.forEach((p, i) => p.setVisible(i < L.fuel));

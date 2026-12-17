@@ -1,16 +1,17 @@
 // Draws one view from data into a single container, so a view is rebuilt by
 // destroying that container. A view with painted art (src/shared/viewArt.js) draws its image in
 // place of the grey sky, ground and layers; every other view is grey shapes.
-import Phaser from 'phaser';
-import { SCREEN, LAYOUT, DEPTH, FIRE, GLOW_TEXTURE } from '../config/tuning.js';
-import { GREY, AREA_TINT, ROLE_COLOR, WISP_COLOR, STAR_COLOR } from '../config/palette.js';
-import { resolveViewArt, exitRect, clearingRect } from './viewArt.js';
-import { flickerUntilDestroyed } from './flicker.js';
-import { TEX_GLOW as TEX_FIRE_GLOW, ensureGlowTexture } from './glowTexture.js';
+import { SCREEN, LAYOUT, DEPTH, FIRE } from '../config/tuning.js';
+import { GREY, AREA_TINT, ROLE_COLOR } from '../config/palette.js';
+import { resolveViewArt, exitRect, clearingRect, markerStyleFrom } from './viewArt.js';
+import { addRingMarker } from './ringMarker.js';
 import { FireView } from './FireView.js';
 import { fireLook } from '../core/fireLook.js';
 
 const DEPTH_ORDER = ['far', 'mid', 'near'];
+
+// The ring marker's look ('glow' | 'outline'): dev builds read &marker=outline from the URL so the user can compare.
+export const markerStyle = () => markerStyleFrom(import.meta.env.DEV ? new URLSearchParams(location.search) : null);
 
 // Centre of an exit box or of the clearing target (a view's art may move them; see viewArt.js).
 export function exitCentre(view, dir) {
@@ -125,7 +126,7 @@ function drawClearing(scene, root, add, spec, art, chrome) {
     if (art && spec.areaId === 1) {
       const hint = add(scene.add.container(0, 0));
       chrome.push(hint);
-      addRingHint(scene, (obj) => { hint.add(obj); return obj; }, t);
+      addRingMarker(scene, (obj) => { hint.add(obj); return obj; }, t, markerStyle());
     }
   } else if (!art) {
     // Areas 2-3 (placeholder): the target outlined in the lit HUD colour. (No art there yet.)
@@ -136,22 +137,6 @@ function drawClearing(scene, root, add, spec, art, chrome) {
 
 // Area 1's fire: spec.fire ('none' | 'burning' | 'out', from state.js fireStateOf), or from clearingDone if not given.
 const fireStateOfSpec = (spec) => spec.fire ?? (spec.clearingDone ? 'burning' : 'none');
-
-// A slow-pulsing wisp-blue glow in the unlit ring on painted art, with a paler teal heart: "tap here".
-function addRingHint(scene, add, t) {
-  const h = FIRE.ringHint;
-  ensureGlowTexture(scene);
-  const glows = [[h.radius, WISP_COLOR, h.alpha], [h.coreRadius, STAR_COLOR, h.coreAlpha]].map(([r, tint, alpha]) => {
-    const img = add(scene.add.image(t.x, t.y, TEX_FIRE_GLOW)
-      .setTint(tint).setAlpha(alpha).setScale(r / GLOW_TEXTURE.r).setBlendMode(Phaser.BlendModes.ADD));
-    flickerUntilDestroyed(scene, img, {
-      scale: (r / GLOW_TEXTURE.r) * (1 + h.pulseScale), alpha: alpha * (1 - h.pulseScale),
-      duration: (h.pulsePeriodSec * 1000) / 2, ease: 'Sine.easeInOut',
-    });
-    return img;
-  });
-  return glows;
-}
 
 // Outlines of the fire roles still missing, in a row above the clearing target.
 export function drawMissingOutlines(scene, roles) {

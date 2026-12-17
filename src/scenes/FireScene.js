@@ -29,6 +29,8 @@ import { getGame, changed } from '../shared/gameState.js';
 import { FireView } from '../shared/FireView.js';
 import { TEX_GLOW } from '../shared/glowTexture.js';
 import { resolveViewArt, clearingRect, FIRE_PIECE } from '../shared/viewArt.js';
+import { addRingMarker } from '../shared/ringMarker.js';
+import { markerStyle } from '../shared/ViewRenderer.js';
 
 const V = FIRE.view;
 const PV = V.putOut;
@@ -136,7 +138,12 @@ export class FireScene extends Phaser.Scene {
   drawStatic() {
     const d = DEPTH.items;
     // The pieces, ember and flames: the shared fire drawing, with today's ghost prompts for the next piece.
-    const fv = this.fireView = new FireView(this, this.ring, { depth: d + 1, ghost: true });
+    // On the painted clearing, the blue ring marker stands in for the faint tinder bed until the tinder is laid.
+    const fv = this.fireView = new FireView(this, this.ring, { depth: d + 1, ghost: true, ghostTinder: !this.art });
+    if (this.art) {
+      const markerLayer = this.add.container(0, 0).setDepth(d);
+      this.marker = addRingMarker(this, (obj) => { markerLayer.add(obj); return obj; }, this.ring, markerStyle());
+    }
 
     // Step 3: the flint beside the ring, the spark bar, the catch zone and the sweeping glow.
     const fl = V.flint;
@@ -239,6 +246,7 @@ export class FireScene extends Phaser.Scene {
   refresh({ snap = false } = {}) {
     const f = this.f;
     this.fireView.setLook(fireLook(f, FIRE), { snap });
+    this.marker?.setVisible(!f.done && f.step === 'tinder');
     this.flint.setVisible(f.step === 'spark');
     this.sparkUi.setVisible(f.step === 'spark');
     this.meterUi.setVisible(f.step === 'breath');

@@ -31,13 +31,14 @@ How the greybox is put together, and the contracts that the scenes and shared mo
 ```
 - `HudScene` is last in the scene list, so it always draws on top. It's launched once, by Opening, and keeps running across `scene.start` calls.
 - Phaser's `globalTopOnly` is on, so a full-screen interactive shape in the HUD (the open satchel) blocks taps to the scenes below.
-- Fades: use `this.cameras.main.fadeOut/fadeIn` with `FADE` timings. On art clearings, the switch between 'AreaN' and 'Fire' has no camera fade (only the wisp, exits and ring hint fade, via `fadeChrome`; `fromFire` makes AreaScene fade them back in). Greybox clearings keep the camera fades.
+- Fades: use `this.cameras.main.fadeOut/fadeIn` with `FADE` timings. On art clearings, the switch between 'AreaN' and 'Fire' has no camera fade (only the wisp, exits and ring marker fade, via `fadeChrome`; `fromFire` makes AreaScene fade them back in). Greybox clearings keep the camera fades.
 
 ## Dev shortcuts
 With `npm run dev`, Boot reads URL parameters to jump anywhere: `?start=Fire&kit=1`, `?view=a2-start&skills=flame`, `?start=Ending&curios=1`. See the header of `src/scenes/BootScene.js`. A production build ignores them.
 - `&skills=flame` now means the area 1 fire is **lit and burning**: its clearing has no exits until the fire is put out.
 - `&out=1` (with `skills=flame`): the fire has been put out, so the exits are back.
 - `&mode=putOut` (with `start=Fire`): put the fire out instead of building it. It's used only when no mode is passed in.
+- `&marker=outline`: the ring marker as a thin blue outline instead of the glow, so the user can compare the two (`markerStyleFrom` in `viewArt.js`).
 
 ## State
 One object from `createGameState(WORLD)`, kept in the registry: `getGame(scene)`. Fields: `viewId`, `started`, `satchel`, `curiosities`, `taken`, `skills`, `visits`, `wonders.{seen,traced}`, `fireLit`, `fireOut`, `fireExtraFuel`, `starSongDone`, `muted`. See the header of `src/core/state.js` for the world schema and the helper functions (`move`, `exitsOf`, `lockedExit`, `visibleItems`, `gather`, `satchelContents`, `missingFireRoles`, `extras`, `learnSkill`, `markFireLit`, `markFireOut`, `fireStateOf`, `markWonder`, `guide`, `flintHint`).
@@ -69,6 +70,7 @@ For the current view: the sky (tinted per area), the ground, the layers in depth
 A view may carry `art: { key, lit?, front?, target?, exits? }`. When its image has loaded, `ViewRenderer` draws it in place of the grey sky, ground and `layers` (keep the `layers`: they're the fallback if the image fails to load).
 - **Images** live in `public/assets/art/`: `<key>.jpg`, plus `<key>-lit.jpg` (`lit: true`), shown once the clearing's skill is learned. An optional overlay `<key>-front.png` / `<key>-lit-front.png` (`front: true`) is drawn over the fire; none exists yet. Boot preloads them all (`artImages(WORLD)`).
 - **`target`** (centred box, like `LAYOUT.clearingTarget`) is the clearing's invisible tap area and the fire's position. **`exits`** (top-left boxes, like `LAYOUT.exits`) move exits for this view. Use `exitRect(view, dir)` and `clearingRect(view)`, or `exitCentre(view, dir)` and `clearingCentre(view)` from `ViewRenderer`.
+- **The ring marker** (`src/shared/ringMarker.js`): before the fire, a wisp-blue marker in the painted ring says "the fire goes here": a pulsing glow, or a thin outline with `&marker=outline` (the user picks one). The walking view shows it until the fire is lit, and the fire scene until the tinder is laid (in place of the faint tinder bed, `FireView`'s `ghostTinder: false`). It's centred on the clearing's `target`, which sits on the painted ash bed (moved up 20 px on 2026-12-17), plus `FIRE.ringMarker.dy`.
 - **On a lit art clearing**, the fire is drawn by `FireView` (see "The fire in the ring" below), which has its own glow.
 - **Boot also preloads the fire art** (`fireArtImages()`): the cut-out pieces and `flame-1`..`flame-6`. A missing file logs a console error and nothing breaks: that piece is a grey shape, and the flame is the stand-in.
 - **Making the images:** list the painting in `tools/art/manifest.js` (source in `raw-art/`, a 16:9 crop, optional firelight), run `npm run dev`, open `/dev/art.html` and press Save. The page crops to 1280x720, applies the night grade (`NIGHT_GRADE` in `palette.js`, `src/art/nightGrade.js`), mist and vignette, and the firelight (`FIRE_LIGHT`), then writes the files through a dev-only endpoint that accepts plain names from this computer only. Re-encoding drops the photo's metadata (location included). `validateWorld` checks the `art` fields, and `test/world.test.js` checks that every named file exists.
