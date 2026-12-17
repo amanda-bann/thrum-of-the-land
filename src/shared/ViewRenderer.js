@@ -3,10 +3,12 @@
 // place of the grey sky, ground and layers; every other view is grey shapes.
 import Phaser from 'phaser';
 import { SCREEN, LAYOUT, DEPTH, FIRE, GLOW_TEXTURE } from '../config/tuning.js';
-import { GREY, AREA_TINT, ROLE_COLOR, FIRE_COLOR, WISP_COLOR, STAR_COLOR } from '../config/palette.js';
+import { GREY, AREA_TINT, ROLE_COLOR, WISP_COLOR, STAR_COLOR } from '../config/palette.js';
 import { resolveViewArt, exitRect, clearingRect } from './viewArt.js';
 import { flickerUntilDestroyed } from './flicker.js';
 import { TEX_GLOW as TEX_FIRE_GLOW, ensureGlowTexture } from './glowTexture.js';
+import { FireView } from './FireView.js';
+import { fireLook } from '../core/fireLook.js';
 
 const DEPTH_ORDER = ['far', 'mid', 'near'];
 
@@ -18,17 +20,20 @@ export function exitCentre(view, dir) {
 export const clearingCentre = (view) => { const t = clearingRect(view); return { x: t.x, y: t.y }; };
 
 // spec = { view, areaId, exits: {dir: id}, locked: unlock|null, items: [...visible],
-//          clearingDone: bool, skill, fireExtraFuel, onItem(item, obj), onExit(dir), onClearing() }
-// Returns { root, itemNodes: { [id]: { shape, label } }, art, chrome }: art is the drawn painting (or null for
-// greybox), and chrome the containers holding the ring hint, exits and view label, which the walking scene
-// fades out on its own when it hands the painted clearing over to the fire scene.
+//          clearingDone: bool, fire: 'none'|'burning'|'out' (area 1), fireExtraFuel, onItem(item, obj), onExit(dir), onClearing() }
+// Returns { root, itemNodes: { [id]: { shape, label } }, art, chrome, fireView }: art is the drawn painting (or null for
+// greybox), chrome the containers holding the ring hint, exits and view label, which the walking scene
+// fades out on its own when it hands the painted clearing over to the fire scene, and fireView the clearing's
+// FireView once the fire is lit (or null): the scene calls its update() every frame and destroy() before root's.
 export function renderView(scene, spec) {
   const root = scene.add.container(0, 0).setDepth(DEPTH.sky);
   const add = (obj) => { root.add(obj); return obj; };
   const chrome = [];
   const { width: W, height: H } = SCREEN;
 
-  const art = resolveViewArt(spec.view, (key) => scene.textures.exists(key), spec.clearingDone);
+  // The firelit painting shows once the clearing's skill is learned; in area 1 only while the fire burns.
+  const lit = spec.areaId === 1 ? fireStateOfSpec(spec) === 'burning' : spec.clearingDone;
+  const art = resolveViewArt(spec.view, (key) => scene.textures.exists(key), lit);
   if (art) {
     add(scene.add.image(0, 0, art.bg).setOrigin(0));
   } else {
@@ -40,7 +45,7 @@ export function renderView(scene, spec) {
   }
 
   // The clearing target sits below the exits so an open exit always wins an overlap.
-  if (spec.view.clearing) drawClearing(scene, add, spec, art, chrome);
+  const fireView = spec.view.clearing ? drawClearing(scene, root, add, spec, art, chrome) : null;
 
   const itemNodes = {};
   for (const it of spec.items) {
@@ -80,7 +85,7 @@ export function renderView(scene, spec) {
     fontSize: `${vl.fontSize}px`, color: GREY.dimText,
   }).setOrigin(0, 1));
 
-  return { root, itemNodes, art, chrome };
+  return { root, itemNodes, art, chrome, fireView };
 }
 
 function layerShape(scene, l) {
@@ -95,36 +100,42 @@ function layerShape(scene, l) {
   }
 }
 
-function drawClearing(scene, add, spec, art, chrome) {
+function drawClearing(scene, root, add, spec, art, chrome) {
   const t = clearingRect(spec.view);
   // On painted art the ring itself is the target: an invisible tap area over it.
   const target = art
     ? add(scene.add.zone(t.x, t.y, t.w, t.h))
     : add(scene.add.ellipse(t.x, t.y, t.w, t.h, GREY.clearing));
+  const tappable = () => target.setInteractive({ useHandCursor: true }).on('pointerdown', () => spec.onClearing());
+
+  // Area 1 once the fire is lit: the shared fire drawing, as built (no regrowing), and tappable to put it out
+  // while it burns. Once out: a cold, dark, wet ash bed, and nothing to tap.
+  const fire = spec.areaId === 1 ? fireStateOfSpec(spec) : 'none';
+  if (fire !== 'none') {
+    const fv = new FireView(scene, t, { parent: root });
+    fv.setLook(fireLook({ done: true, extraFuel: spec.fireExtraFuel ?? 0 }, FIRE), { snap: true });
+    if (fire === 'out') fv.setHeat(0, { snap: true });
+    if (art?.front) add(scene.add.image(0, 0, art.front).setOrigin(0));
+    if (fire === 'burning') tappable();
+    return fv;
+  }
+
   if (!spec.clearingDone) {
-    target.setInteractive({ useHandCursor: true }).on('pointerdown', () => spec.onClearing());
+    tappable();
     if (art && spec.areaId === 1) {
       const hint = add(scene.add.container(0, 0));
       chrome.push(hint);
       addRingHint(scene, (obj) => { hint.add(obj); return obj; }, t);
     }
-    return;
-  }
-  if (spec.areaId === 1) {
-    // The finished fire: logs and a flame, taller with extra fuel (visual only).
-    const f = FIRE.finalFire;
-    const h = f.baseH + f.perExtraFuel * (spec.fireExtraFuel ?? 0);
-    const lg = LAYOUT.fireLogs;
-    add(scene.add.rectangle(t.x, t.y, f.w * lg.lengthScale, lg.h, GREY.fireLog).setAngle(lg.angle));
-    add(scene.add.rectangle(t.x, t.y, f.w * lg.lengthScale, lg.h, GREY.fireLog).setAngle(-lg.angle));
-    add(scene.add.triangle(t.x, t.y - h / 2, 0, h, f.w / 2, 0, f.w, h, FIRE_COLOR).setOrigin(0.5));
-    if (art?.front) add(scene.add.image(0, 0, art.front).setOrigin(0));
-    if (art) addFireGlow(scene, add, t, spec.fireExtraFuel ?? 0);
   } else if (!art) {
     // Areas 2-3 (placeholder): the target outlined in the lit HUD colour. (No art there yet.)
     target.setStrokeStyle(LAYOUT.outlineStroke * 2, GREY.hudOn, LAYOUT.doneMarkAlpha);
   }
+  return null;
 }
+
+// Area 1's fire: spec.fire ('none' | 'burning' | 'out', from state.js fireStateOf), or from clearingDone if not given.
+const fireStateOfSpec = (spec) => spec.fire ?? (spec.clearingDone ? 'burning' : 'none');
 
 // A slow-pulsing wisp-blue glow in the unlit ring on painted art, with a paler teal heart: "tap here".
 function addRingHint(scene, add, t) {
@@ -140,19 +151,6 @@ function addRingHint(scene, add, t) {
     return img;
   });
   return glows;
-}
-
-// A soft additive glow over the lit fire on painted art, flickering slightly; bigger with extra fuel.
-function addFireGlow(scene, add, t, extraFuel) {
-  const g = FIRE.finalFire.glow;
-  ensureGlowTexture(scene);
-  const scale = (g.radius + g.perExtraFuel * extraFuel) / GLOW_TEXTURE.r;
-  const glow = add(scene.add.image(t.x, t.y, TEX_FIRE_GLOW)
-    .setTint(FIRE_COLOR).setAlpha(g.alpha).setScale(scale).setBlendMode(Phaser.BlendModes.ADD));
-  flickerUntilDestroyed(scene, glow, {
-    scale: scale * (1 + g.flickerScale), alpha: g.alpha * (1 - g.flickerScale),
-    duration: (g.flickerPeriodSec * 1000) / 2, ease: 'Sine.easeInOut',
-  });
 }
 
 // Outlines of the fire roles still missing, in a row above the clearing target.

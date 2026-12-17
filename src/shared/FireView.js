@@ -5,16 +5,16 @@
 //   const view = new FireView(scene, clearingRect(view), { depth, ghost })
 //   view.setLook(fireLook(f, FIRE))  pieces and ember follow at once; the flame and light ease over growMs
 //   view.setLook(look, { snap: true }) the flame and light jump straight there (a fire shown already built)
-//   view.setHeat(h)                  1 = burning as built .. 0 = cold: flames shrink to nothing, steam rises,
-//                                    the wet ash darkens over the ring
+//   view.setHeat(h, { snap })        1 = burning as built .. 0 = cold: flames shrink to nothing, steam rises,
+//                                    the wet ash darkens over the ring. Eases over heatMs; snap: at once (no tween)
 //   view.update(time, delta)         the flicker, sparks and steam (call from the scene's update)
 //   view.caught() / view.dimmed()    the ember's catch flash and its dimming when overblown
 //   view.light                       the firelight share now (eased light x heat), for the firelit painting
 //   view.at(dx, dy)                  a point in today's 280-wide ring units, scaled to this ring (to place the flint,
 //                                    dirt and pail beside it); view.s and view.artS are the grey and cut-out scales
 //   view.destroy()
-// Options: depth (default DEPTH.items); ghost: true shows the tinder bed faintly before it's laid and a
-// pulsing outline where the next twig goes (today's fire-scene prompt, kept until the prompts' look is decided).
+// Options: depth (default DEPTH.items); parent: a container to draw inside instead of at depth; ghost: true
+// shows the tinder bed faintly before it's laid and a pulsing outline where the next twig goes (today's fire-scene prompt, kept until the prompts' look is decided).
 //
 // Pieces use the cut-outs when their textures exist (viewArt.js FIRE_PIECE_KEYS), otherwise today's grey
 // shapes scaled to the ring. Flames use the painted frames when any loaded (pickFlames), otherwise a stand-in
@@ -24,7 +24,7 @@ import Phaser from 'phaser';
 import { FIRE, DEPTH, GLOW_TEXTURE } from '../config/tuning.js';
 import { GREY, ROLE_COLOR, FIRE_COLOR, FIRE_LIGHT } from '../config/palette.js';
 import { pickFlames } from '../core/fireLook.js';
-import { FLAME_KEYS } from './viewArt.js';
+import { FLAME_KEYS, FIRE_PIECE } from './viewArt.js';
 import { flickerUntilDestroyed } from './flicker.js';
 import { TEX_GLOW, ensureGlowTexture } from './glowTexture.js';
 
@@ -33,8 +33,8 @@ const R = V.ring;
 const TAU = Math.PI * 2;
 const TEX_FLAME = 'fire-flame-standin';
 
-// Which cut-out each piece uses (keys from viewArt.js FIRE_PIECE_KEYS).
-const ART = { tinder: 'tinder-bed', kindling: ['twig', 'cone', 'twig'], fuel: 'stick' };
+// Which cut-out each piece uses (viewArt.js FIRE_PIECE).
+const ART = { tinder: FIRE_PIECE.tinderBed, kindling: [FIRE_PIECE.twig, FIRE_PIECE.cone, FIRE_PIECE.twig], fuel: FIRE_PIECE.stick };
 
 // A soft white teardrop, tip up, like the wisp's but taller: stacked layers so the edge is soft.
 function ensureFlameTexture(scene) {
@@ -70,6 +70,7 @@ export class FireView {
     this.heat = { now: 1, target: 1 };
     this.destroyed = false;
     this.root = scene.add.container(0, 0).setDepth(opts.depth ?? DEPTH.items);
+    opts.parent?.add(this.root); // drawn in the parent's order instead (the walking scene's view container)
     ensureGlowTexture(scene);
 
     // Geometry, as in today's fire scene, around the ring's centre.
@@ -96,7 +97,7 @@ export class FireView {
   stickPiece(key, bx, by, ax, ay, width, color) {
     if (key && this.has(key)) {
       const img = this.scene.add.image(bx, by, key).setOrigin(0.5, 1).setScale(this.artS);
-      if (key !== 'cone') img.setRotation(Math.atan2(ay - by, ax - bx) + Math.PI / 2); // cut-outs stand upright
+      if (key !== FIRE_PIECE.cone) img.setRotation(Math.atan2(ay - by, ax - bx) + Math.PI / 2); // cut-outs stand upright
       return this.add(img);
     }
     return this.add(this.scene.add.graphics().lineStyle(width, color, 1).lineBetween(bx, by, ax, ay));
@@ -212,13 +213,19 @@ export class FireView {
     }
   }
 
-  setHeat(h) {
+  // A step change (a tap of dirt or water) eases over heatMs; snap sets it at once, with no tween, so a hold
+  // can follow its progress every frame without making and killing a tween each frame.
+  setHeat(h, { snap = false } = {}) {
     if (this.destroyed) return;
     const target = Math.max(0, Math.min(1, h));
-    if (target === this.heat.target) return;
+    if (target === this.heat.target && (!snap || target === this.heat.now)) return;
     this.heat.target = target;
-    this.scene.tweens.killTweensOf(this.heat);
-    this.scene.tweens.add({ targets: this.heat, now: target, duration: R.heatMs, ease: 'Sine.easeOut' });
+    if (this.heatTween) { this.heatTween.stop(); this.heatTween = null; }
+    if (snap) { this.heat.now = target; return; }
+    this.heatTween = this.scene.tweens.add({
+      targets: this.heat, now: target, duration: R.heatMs, ease: 'Sine.easeOut',
+      onComplete: () => { this.heatTween = null; },
+    });
   }
 
   get light() { return this.shown.light * this.heat.now; }
@@ -358,6 +365,8 @@ export class FireView {
     this.destroyed = true;
     const tw = this.scene.tweens;
     tw.killTweensOf(this.shown);
+    this.heatTween?.stop();
+    this.heatTween = null;
     tw.killTweensOf(this.heat);
     tw.killTweensOf(this);
     this.root.destroy(); // the ghost pulse goes with its graphics (flickerUntilDestroyed)

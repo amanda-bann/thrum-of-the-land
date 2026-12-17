@@ -6,7 +6,7 @@ import { GREY } from '../config/palette.js';
 import { WORLD } from '../data/world.js';
 import {
   viewOf, areaOf, exitsOf, lockedExit, move, visibleItems, gather,
-  missingFireRoles, markWonder, guide, flintHint,
+  missingFireRoles, markWonder, guide, flintHint, fireStateOf,
 } from '../core/state.js';
 import { getGame, changed } from '../shared/gameState.js';
 import { Wisp } from '../shared/Wisp.js';
@@ -54,6 +54,7 @@ class AreaScene extends Phaser.Scene {
   update(time, delta) {
     this.wisp?.update(time, delta);
     this.wonder?.update(time, delta);
+    this.view?.fireView?.update(time, delta);
   }
 
   // --- Drawing -------------------------------------------------------------
@@ -70,6 +71,7 @@ class AreaScene extends Phaser.Scene {
       locked: lockedExit(s, WORLD),
       items: visibleItems(s, WORLD),
       clearingDone: this.skillDone(area),
+      fire: this.areaId === 1 ? fireStateOf(s) : 'none',
       fireExtraFuel: s.fireExtraFuel,
       onItem: (it, nodes) => this.onItemTap(it, nodes),
       onExit: (dir) => this.onExitTap(dir),
@@ -90,6 +92,7 @@ class AreaScene extends Phaser.Scene {
     this.navLocked = false;
     this.outlines?.destroy();
     this.outlines = null;
+    this.view?.fireView?.destroy();
     this.view?.root.destroy();
     this.view = null;
   }
@@ -177,7 +180,7 @@ class AreaScene extends Phaser.Scene {
     let p = null;
     if (g?.dir) p = exitCentre(WORLD.views[this.state.viewId], g.dir);
     else if (g?.item) p = { x: g.item.x, y: g.item.y };
-    else if (g?.clearing) p = clearingCentre(WORLD.views[this.state.viewId]);
+    else if (g?.clearing || g?.putOut) p = clearingCentre(WORLD.views[this.state.viewId]); // the ring: build, or put out
     if (p) this.wisp.pointToward(p.x, p.y);
     else this.wisp.pulse?.(); // "gentle pulse in place" (optional on the Wisp)
   }
@@ -186,8 +189,10 @@ class AreaScene extends Phaser.Scene {
     if (this.fading) return;
     const s = this.state;
     const area = areaOf(s, WORLD);
-    if (this.skillDone(area)) return;
-    if (area.id === 1) {
+    // Area 1's burning fire: tap it to put it out (the only way on). Once out, the ring isn't tappable.
+    const putOut = area.id === 1 && fireStateOf(s) === 'burning';
+    if (this.skillDone(area) && !putOut) return;
+    if (area.id === 1 && !putOut) {
       const missing = missingFireRoles(s, RULES);
       if (missing.length) {
         this.outlines?.destroy();
@@ -197,7 +202,7 @@ class AreaScene extends Phaser.Scene {
       }
     }
     this.fading = true;
-    const start = () => this.scene.start(area.miniGame, { areaId: area.id });
+    const start = () => this.scene.start(area.miniGame, { areaId: area.id, mode: putOut ? 'putOut' : 'build' });
     // The fire scene draws the same painting at the same place, so on painted art only the wisp, exits
     // and ring hint fade out, and the fire starts with no camera fade: it reads as staying in the clearing.
     if (this.view.art && area.miniGame === 'Fire') this.fadeChrome(0, FADE.viewOutMs, start);

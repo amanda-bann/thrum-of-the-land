@@ -48,7 +48,6 @@ export const LAYOUT = {
   outlineGap: 20,
   outlineStroke: 2,
   barrierBar: { h: 6, angle: 8, overhang: 1.15 }, // the slanted bars across a locked exit
-  fireLogs: { h: 14, angle: 10, lengthScale: 1.3 }, // under the finished fire in the area 1 clearing
   missingOutlineY: 200, // centre line of the missing-item outlines at the area 1 clearing
   outlineLabelGap: 4,
   // Navigation layer (views, opening title, HUD details).
@@ -90,11 +89,6 @@ export const FIRE = {
     catchAt: 0.7, // let go at or above this, and below 1.0, to catch
     dimTo: 0.2, // the meter drops here when you hold too long (the ember never goes out)
   },
-  finalFire: {
-    baseH: 140, perExtraFuel: 40, w: 120, // visual only
-    // On painted art: a soft additive glow over the fire (the firelit image carries the warm tones).
-    glow: { radius: 220, perExtraFuel: 40, alpha: 0.2, flickerScale: 0.06, flickerPeriodSec: 0.9 },
-  },
   // On painted art, before the fire: a soft wisp-blue glow in the ring that says "tap here" (user's idea, 2026-12-16).
   ringHint: { radius: 110, alpha: 0.35, coreRadius: 45, coreAlpha: 0.3, pulseScale: 0.12, pulsePeriodSec: 2.4 },
   layout: {
@@ -103,6 +97,13 @@ export const FIRE = {
     // the breath meter at the right edge.
     sparkBar: { x: 340, y: 150, w: 600, h: 30, markerW: 10 },
     meter: { x: 1190, y: 230, w: 50, h: 300 },
+  },
+  // Putting the fire out: the dirt pile (with its shovel) left of the ring and the pail right of it, in today's
+  // 280-wide ring units from the ring's centre (FireView.at), so they sit beside the painted ring too.
+  // hit is each one's tap area (ring units), a little bigger than its drawing so it's easy to tap on a phone.
+  putOutLayout: {
+    dirt: { dx: -235, dy: 40, w: 100, h: 46, hit: { w: 150, h: 110 } },
+    pail: { dx: 235, dy: 30, w: 52, h: 58, hit: { w: 120, h: 120 } },
   },
   // Fire scene visuals (mini-games engineer). Positions are relative to the ring's centre unless named x/y.
   view: {
@@ -120,6 +121,18 @@ export const FIRE = {
     feedSticks: { dx: 240, dy: 110, w: 100, h: 14, gap: 24 }, // the waiting sticks beside the ring, stacked upward, in ring units
     fire: { growMs: 450 }, // the flame and firelight ease to a new look over this
     holdLitMs: 2600, // how long the lit fire holds before going back to the clearing
+    // Putting it out (stand-in drawings until the dirt-pile and pail cut-outs exist), in ring units unless named.
+    putOut: {
+      shovel: { dx: 18, dy: -10, len: 70, w: 6, bladeW: 22, bladeH: 26, angle: 25 }, // stuck in the pile, from its centre
+      pailHandle: { r: 0.55, w: 3 }, // r: the handle's radius as a share of the pail's width
+      scoop: { ms: 650, arcPx: 120, radius: 14, landDy: 4 }, // a clump of dirt arcs arcPx above the line from pile to ring
+      pour: { ms: 900, tiltDeg: -55, drops: 9, dropRadius: 5, dropMs: 520, arcPx: 60, spreadPx: 50 }, // the pail tips and drops arc onto the fire
+      stir: { len: 150, periodSec: 1.1, rx: 34, ry: 10, lean: 0.35, w: 8, restAlpha: 0.7 }, // the stick's tip circles (rx, ry) in the ash; lean: its top's sideways share of len
+      hand: { w: 70, h: 84, dy: -95, lowerPx: 30, bobPx: 4, bobSec: 1.4, follow: 6, stroke: 3, restAlpha: 0.45, holdAlpha: 0.9 }, // hovers dy above the ash; lowers lowerPx while held; follow: ease rate per second
+      warmPulse: { radius: 120, alpha: 0.45, ms: 1400 }, // round 1's "still warm": a soft fire-coloured glow swells and fades
+      nudge: { scale: 1.12, ms: 160 }, // a tap away from the dirt or pail nudges the one to tap
+      holdOutMs: 2200, // how long the cold ring holds before going back to the clearing
+    },
     hint: { y: 685, fontSize: 18 },
     // The shared fire drawing (src/shared/FireView.js), in today's 280-wide ring units (scaled by ring.w / layout.ring.w)
     // unless named px. Cut-outs are sized by the prep page for a 520-wide ring, so they scale by ring.w / artRingW.
@@ -139,7 +152,7 @@ export const FIRE = {
       // `layerShrink` smaller and lifted by `layerLift` of the shrink, at `layerAlpha`. Half-width and half-height are
       // shares of the texture; the round bottom sits at baseY and the body fills bodyH of the texture's height.
       teardrop: { halfW: 0.5, halfH: 0.46, points: 48, layers: 6, layerShrink: 0.1, layerLift: 0.6, layerAlpha: 0.22, baseY: 0.96, bodyH: 0.92 },
-      glow: { radius: 110, alpha: 0.22, flickerSec: 0.9, flickerScale: 0.05 }, // radius at flame 1 (finalFire.glow at 520 wide)
+      glow: { radius: 110, alpha: 0.22, flickerSec: 0.9, flickerScale: 0.05 }, // radius at flame 1 (220 px at 520 wide)
       sparks: { count: 6, riseSec: 1.6, risePx: 150, driftPx: 14, size: 0.035, alpha: 0.9, spread: 0.6, startH: 0.5 }, // rise in ring units; size = glow-texture scale; start across spread of the flame's width, at startH of its height
       steam: { count: 7, riseSec: 2.4, risePx: 120, spreadPx: 60, size: 0.5, grow: 1.8, alpha: 0.4, drift: 0.3 }, // drift: sideways wander as a share of spreadPx
       ash: { w: 215, h: 60, dy: 16, alpha: 0.92, piecesGoneBelow: 0.5 }, // the wet ash bed that covers the ring as the heat falls; the pieces fade out below this heat

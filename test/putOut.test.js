@@ -93,3 +93,23 @@ test('a finished stir ends the hold, so feeling is its own press', () => {
   assert.equal(p.holding, false);
   assert.equal(p.held, 0);
 });
+
+// The fire scene follows the heat directly every frame while holding (no tween), so it must only fall, and a hold
+// finishing its step (or a round) must not make it jump.
+test('held frame by frame, the heat only falls and never jumps when a hold finishes its step', () => {
+  const p = createPutOut();
+  const dt = 1 / 60;
+  const maxStep = dt / Math.min(PUT_OUT.stirHoldSec, PUT_OUT.feelHoldSec) / (PUT_OUT.rounds * PUT_OUT.steps.length) + 1e-9;
+  putOutTap(p); putOutTap(p); // dirt, water
+  let last = heatOf(p, PUT_OUT);
+  for (let i = 0; i < 1000 && p.round === 1; i++) {
+    if (!p.holding) putOutHoldStart(p);
+    putOutTick(p, PUT_OUT, dt);
+    const h = heatOf(p, PUT_OUT);
+    assert.ok(h <= last, `heat rose from ${last} to ${h}`);
+    assert.ok(last - h <= maxStep, `heat jumped from ${last} to ${h}`);
+    last = h;
+  }
+  assert.equal(p.round, 2);
+  assert.equal(p.step, 'dirt');
+});

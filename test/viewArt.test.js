@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { resolveViewArt, exitRect, clearingRect, artImages } from '../src/shared/viewArt.js';
+import { resolveViewArt, exitRect, clearingRect, artImages, FIRE_PIECE, FIRE_PIECE_KEYS, fireArtImages } from '../src/shared/viewArt.js';
 import { LAYOUT } from '../src/config/tuning.js';
 import { WORLD } from '../src/data/world.js';
 
@@ -35,4 +35,11 @@ test('artImages lists each background once', () => {
     { key: 'a1-clearing', url: 'assets/art/a1-clearing.jpg' },
     { key: 'a1-clearing-lit', url: 'assets/art/a1-clearing-lit.jpg' },
   ]);
+});
+
+test('the named fire pieces are the piece keys, and Boot preloads each fire image once as a png', () => {
+  assert.deepEqual(Object.values(FIRE_PIECE), FIRE_PIECE_KEYS);
+  const imgs = fireArtImages();
+  assert.equal(new Set(imgs.map((i) => i.key)).size, imgs.length);
+  for (const k of FIRE_PIECE_KEYS) assert.ok(imgs.some((i) => i.key === k && i.url === `assets/art/${k}.png`), k);
 });
