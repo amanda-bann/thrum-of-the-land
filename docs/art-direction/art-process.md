@@ -65,7 +65,7 @@ Notes from the user's two fire photos and their paintings (`Campfire.jpg`, a nig
 The first fire plan is built (docs/superpowers/plans/2026-12-16-first-fire.md), with grey and stand-in pieces. What's left is the user's art.
 
 **Cut-outs (fire materials):**
-- The user cuts out each photo as a transparent PNG named by its key (`tinder-bed`, `twig`, `cone`, `stick`, `flint`, `dirt-pile`, `pail`) into `raw-art/cutouts/`. The list is in the design doc.
+- The user cuts out each photo as a transparent PNG named by its key (`tinder-bed`, `twig`, `cone`, `stick`, `flint`, `shovel`, `pail`) into `raw-art/cutouts/`. The full list is `shot-list.md`.
 - Open `/dev/art.html`. It trims each piece, sizes it, night-grades it (the flames are not graded), and saves it to `public/assets/art/`. A piece with no source file is skipped.
 - The piece heights in `tools/art/manifest.js` are first guesses. Check them against the ring on the phone.
 

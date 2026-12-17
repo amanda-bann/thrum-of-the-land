@@ -22,7 +22,7 @@ export const PIECES = Object.fromEntries([
   piece('cone', 40),
   piece('stick', 110),
   piece('flint', 40),
-  piece('dirt-pile', 110),
+  piece('shovel', 120),
   piece('pail', 110),
   ...[1, 2, 3, 4, 5, 6].map((n) => piece(`flame-${n}`, 260, false)),
 ]);

@@ -21,8 +21,9 @@ export const GREY = {
   wetAsh: 0x151413, // the put-out fire's ash bed (stand-in until art)
   coldEmber: 0x4a4744, // the cold, grey embers in the last round of putting out (stand-in until art)
   steam: 0xc8ccd0, // steam rising as the fire is put out (stand-in until art)
-  dirt: 0x4a3a2c, // the dirt pile and scoops (stand-in until the dirt-pile cut-out)
-  tool: 0x8a8a8a, // the shovel and the pail (stand-in until the pail cut-out)
+  dirt: 0x4a3a2c, // the scoops of dirt (stand-in until art)
+  tool: 0x8a8a8a, // the pail (stand-in until the pail cut-out)
+  shovel: 0xa8a8a8, // the stand-in shovel, lighter than the pail so it reads at night (until the shovel cut-out)
   water: 0x9fb4c8, // water poured from the pail (stand-in until art)
 };
 

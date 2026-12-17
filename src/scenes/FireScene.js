@@ -7,8 +7,8 @@
 // over the unlit one as the fire grows. The ring's contents are the shared FireView, fed fireLook().
 // data: { areaId, mode: 'build' | 'putOut' }.
 //
-// Putting out (mode 'putOut', src/core/putOutRules.js): the built fire burns in the ring, with the dirt pile and its
-// shovel to the left and the pail to the right. Tap the dirt (a scoop arcs onto the fire), tap the pail (water pours
+// Putting out (mode 'putOut', src/core/putOutRules.js): the built fire burns in the ring, with a shovel standing in
+// the painted dirt up and to the left and the pail to the right. Tap the shovel (a scoop arcs onto the fire), tap the pail (water pours
 // and steam rises), press and hold to stir, press and hold to feel for heat. In the first round, embers glow under
 // the ash as you stir and feel: still warm, so round again. In the last they're grey: it's cold, the fire is out,
 // and it's back to the clearing. The fire dies
@@ -47,7 +47,7 @@ const HINTS = {
 };
 
 const PUT_OUT_HINTS = {
-  dirt: 'tap the dirt to shovel it on',
+  dirt: 'tap the shovel to put dirt on',
   water: 'tap the pail to pour water',
   stir: 'press and hold to stir',
   feel: 'press and hold to feel for heat',
@@ -181,8 +181,8 @@ export class FireScene extends Phaser.Scene {
     }
   }
 
-  // Putting out: the built fire (as the walking scene shows it), the dirt pile with its shovel, the pail, the
-  // stirring stick. The dirt and pail use their cut-outs when they exist, grey shapes otherwise.
+  // Putting out: the built fire (as the walking scene shows it), the shovel in the painted dirt, the pail, the
+  // stirring stick. The shovel and pail use their cut-outs when they exist, grey shapes otherwise.
   drawPutOut() {
     const d = DEPTH.items;
     const fv = this.fireView = new FireView(this, this.ring, { depth: d + 1 });
@@ -190,22 +190,24 @@ export class FireScene extends Phaser.Scene {
     const s = fv.s;
     const L = FIRE.putOutLayout;
 
-    // The dirt pile, with its shovel stuck in it (one cut-out, or a grey mound and shovel).
-    const dp = fv.at(L.dirt.dx, L.dirt.dy);
-    if (this.textures.exists(FIRE_PIECE.dirtPile)) {
-      this.dirt = this.add.image(dp.x, dp.y, FIRE_PIECE.dirtPile).setScale(fv.artS).setDepth(d);
+    // The shovel, standing in the painting's own dirt (the user's call, 2026-12-17): its cut-out if it exists,
+    // else a grey stand-in. dp is where the blade goes into the ground; the scoop starts there.
+    const dp = fv.at(L.shovel.dx, L.shovel.dy);
+    const sh = PV.shovel;
+    const a = Phaser.Math.DegToRad(sh.angle);
+    if (this.textures.exists(FIRE_PIECE.shovel)) {
+      this.shovel = this.add.image(dp.x, dp.y, FIRE_PIECE.shovel).setOrigin(0.5, 1).setScale(fv.artS).setDepth(d);
     } else {
-      const sh = PV.shovel;
       const g = this.add.graphics();
-      const a = Phaser.Math.DegToRad(sh.angle);
-      const bx = sh.dx * s, by = sh.dy * s; // where the shovel goes into the pile
-      const tx = bx + Math.sin(a) * sh.len * s, ty = by - Math.cos(a) * sh.len * s;
-      g.lineStyle(sh.w * s, GREY.tool, 1).lineBetween(bx, by, tx, ty);
-      g.fillStyle(GREY.tool, 1).fillRect(bx - (sh.bladeW * s) / 2, by - (sh.bladeH * s) / 4, sh.bladeW * s, sh.bladeH * s);
-      const mound = this.add.ellipse(0, 0, L.dirt.w * s, L.dirt.h * s, GREY.dirt);
-      this.dirt = this.add.container(dp.x, dp.y, [g, mound]).setDepth(d); // the mound over the blade: it's dug in
+      const tx = Math.sin(a) * sh.len * s, ty = -Math.cos(a) * sh.len * s;
+      g.lineStyle(sh.w * s, GREY.shovel, 1).lineBetween(0, 0, tx, ty);
+      g.fillStyle(GREY.shovel, 1).fillRect(-(sh.bladeW * s) / 2, -(sh.bladeH * s) / 2, sh.bladeW * s, sh.bladeH * s);
+      this.shovel = this.add.container(dp.x, dp.y, [g]).setDepth(d);
     }
-    this.dirtScale = this.dirt.scale;
+    this.shovelScale = this.shovel.scale;
+    this.blade = dp;
+    // The tap area sits over the shovel's middle, not its foot.
+    const shovelMid = { x: dp.x + (Math.sin(a) * sh.len * s) / 2, y: dp.y - (Math.cos(a) * sh.len * s) / 2 };
 
     // The pail: a cut-out, or a grey bucket with its handle. It tips toward the fire to pour.
     const pp = fv.at(L.pail.dx, L.pail.dy);
@@ -226,7 +228,7 @@ export class FireScene extends Phaser.Scene {
     // hold step still starts the hold: see putOutDown).
     const hit = (at, cfg, tool) => this.add.zone(at.x, at.y, cfg.hit.w * s, cfg.hit.h * s).setDepth(d + 3)
       .setInteractive({ useHandCursor: true }).on('pointerdown', (ptr) => this.putOutDown(ptr, tool));
-    hit(dp, L.dirt, 'dirt');
+    hit(shovelMid, L.shovel, 'dirt');
     hit(pp, L.pail, 'pail');
 
     // The stirring stick: its tip circles in the ash while you hold (a cut-out stick or a grey one).
@@ -329,8 +331,8 @@ export class FireScene extends Phaser.Scene {
 
   // A tap away from the dirt or the pail: the one to tap swells briefly.
   nudge(tool) {
-    const obj = tool === 'dirt' ? this.dirt : this.pail;
-    const base = tool === 'dirt' ? this.dirtScale : this.pailScale;
+    const obj = tool === 'dirt' ? this.shovel : this.pail;
+    const base = tool === 'dirt' ? this.shovelScale : this.pailScale;
     if (this.tweens.isTweening(obj)) return;
     this.tweens.add({ targets: obj, scale: base * PV.nudge.scale, duration: PV.nudge.ms, yoyo: true, ease: 'Sine.easeInOut',
       onComplete: () => obj.setScale(base) });
@@ -348,13 +350,13 @@ export class FireScene extends Phaser.Scene {
     });
   }
 
-  // A clump of dirt from the pile onto the fire; the fire dies down as it lands.
+  // A clump of dirt from the shovel's blade onto the fire; the fire dies down as it lands.
   scoop() {
     const sc = PV.scoop;
     const s = this.fireView.s;
-    const clump = this.add.circle(this.dirt.x, this.dirt.y, sc.radius * s, GREY.dirt).setDepth(DEPTH.items + 2);
+    const clump = this.add.circle(this.blade.x, this.blade.y, sc.radius * s, GREY.dirt).setDepth(DEPTH.items + 2);
     const to = { x: this.ring.x, y: this.fireView.bedY + sc.landDy * s };
-    this.arc(clump, { x: this.dirt.x, y: this.dirt.y }, to, sc.arcPx * s, sc.ms, () => this.applyHeat());
+    this.arc(clump, { x: this.blade.x, y: this.blade.y }, to, sc.arcPx * s, sc.ms, () => this.applyHeat());
   }
 
   // The pail tips toward the fire and drops of water arc onto it; the fire dies down as the last lands.

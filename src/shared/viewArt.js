@@ -46,7 +46,7 @@ export function artImages(world) {
 // grey shapes and the stand-in flame (src/shared/FireView.js).
 // FIRE_PIECE names each key for code that draws one piece; FIRE_PIECE_KEYS lists them all.
 export const FIRE_PIECE = {
-  tinderBed: 'tinder-bed', twig: 'twig', cone: 'cone', stick: 'stick', flint: 'flint', dirtPile: 'dirt-pile', pail: 'pail',
+  tinderBed: 'tinder-bed', twig: 'twig', cone: 'cone', stick: 'stick', flint: 'flint', shovel: 'shovel', pail: 'pail',
 };
 export const FIRE_PIECE_KEYS = Object.values(FIRE_PIECE);
 export const FLAME_KEYS = ['flame-1', 'flame-2', 'flame-3', 'flame-4', 'flame-5', 'flame-6'];

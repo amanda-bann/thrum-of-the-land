@@ -106,11 +106,11 @@ export const FIRE = {
     sparkBar: { x: 340, y: 150, w: 600, h: 30, markerW: 10 },
     meter: { x: 1190, y: 230, w: 50, h: 300 },
   },
-  // Putting the fire out: the dirt pile (with its shovel) left of the ring and the pail right of it, in today's
+  // Putting the fire out: the shovel in the painted dirt up and left of the ring, and the pail right of it, in today's
   // 280-wide ring units from the ring's centre (FireView.at), so they sit beside the painted ring too.
   // hit is each one's tap area (ring units), a little bigger than its drawing so it's easy to tap on a phone.
   putOutLayout: {
-    dirt: { dx: -235, dy: 40, w: 100, h: 46, hit: { w: 150, h: 110 } },
+    shovel: { dx: -194, dy: -62, hit: { w: 90, h: 130 } }, // where its blade meets the painting's bare dirt (about 290, 330), up and left of the ring: a placement for the user to check on the phone
     pail: { dx: 235, dy: 30, w: 52, h: 58, hit: { w: 120, h: 120 } },
   },
   // Fire scene visuals (mini-games engineer). Positions are relative to the ring's centre unless named x/y.
@@ -129,9 +129,9 @@ export const FIRE = {
     feedSticks: { dx: 240, dy: 110, w: 100, h: 14, gap: 24 }, // the waiting sticks beside the ring, stacked upward, in ring units
     fire: { growMs: 450 }, // the flame and firelight ease to a new look over this
     holdLitMs: 2600, // how long the lit fire holds before going back to the clearing
-    // Putting it out (stand-in drawings until the dirt-pile and pail cut-outs exist), in ring units unless named.
+    // Putting it out (stand-in drawings until the shovel and pail cut-outs exist), in ring units unless named.
     putOut: {
-      shovel: { dx: 18, dy: -10, len: 70, w: 6, bladeW: 22, bladeH: 26, angle: 25 }, // stuck in the pile, from its centre
+      shovel: { len: 91, w: 8, bladeW: 29, bladeH: 34, angle: 12 }, // the stand-in, standing in the dirt: its handle leans angle degrees right
       pailHandle: { r: 0.55, w: 3 }, // r: the handle's radius as a share of the pail's width
       scoop: { ms: 650, arcPx: 120, radius: 14, landDy: 4 }, // a clump of dirt arcs arcPx above the line from pile to ring
       pour: { ms: 900, tiltDeg: -55, drops: 9, dropRadius: 5, dropMs: 520, arcPx: 60, spreadPx: 50 }, // the pail tips and drops arc onto the fire

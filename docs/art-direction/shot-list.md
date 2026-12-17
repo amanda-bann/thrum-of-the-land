@@ -34,8 +34,7 @@ Keep the originals in `raw-art/`. Git ignores that folder, so nothing in it goes
 | [ ] | One old pine cone | `cone.png` | Kindling. Also shows as you gather it |
 | [ ] | A larger stick | `stick.png` | Fuel. Also works as the stirring stick |
 | [ ] | Flint, or a dark glassy stone | `flint.png` | The spark step |
-| [ ] | A shovel, standing up | `shovel.png` | Stands in the dirt for putting the fire out (new) |
-| [ ] | A small pile of dirt | `dirt-pile.png` | Skip if we use the dirt already in the painting |
+| [ ] | A shovel, standing up, blade down | `shovel.png` | Stands in the painting's dirt for putting the fire out (no dirt pile needed) |
 | [ ] | A pail of water | `pail.png` | Putting the fire out |
 | [ ] | Your 6 flame frames, restyled | `flame-1.png` … `flame-6.png` | Which frame is which: `art-process.md`, "Flame frames" |
 
