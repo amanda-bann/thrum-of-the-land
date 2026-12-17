@@ -2,17 +2,25 @@
 // Nothing here can fail: a missed spark fizzles, overblowing dims the ember, and you simply try again.
 // Input is one pointer (mouse or touch). Steps 1, 2, 3 and 5 are taps anywhere; step 4 is press and hold.
 //
+// On a painted clearing it draws the same painting at the same place as the walking scene, and the two switch
+// without a camera fade, so building the fire reads as staying in the clearing. The firelit painting fades in
+// over the unlit one as the fire grows. The ring's contents are the shared FireView, fed fireLook().
+// data: { areaId, mode: 'build' | 'putOut' } (putting out arrives with the walking scene's fire states).
+//
 // Dev only (npm run dev): &step=kindling|spark|breath|feed|done fast-forwards to that step,
 // and &hold=1 starts holding on the breath step, so headless screenshots can show every step.
 import Phaser from 'phaser';
 import { FIRE, RULES, FADE, SCREEN, LAYOUT, DEPTH } from '../config/tuning.js';
-import { GREY, AREA_TINT, ROLE_COLOR, FIRE_COLOR, FIRE_UI } from '../config/palette.js';
+import { GREY, AREA_TINT, ROLE_COLOR, FIRE_UI } from '../config/palette.js';
 import { createFire, tap, holdStart, holdEnd, tick, FIRE_STEPS } from '../core/fireRules.js';
+import { fireLook } from '../core/fireLook.js';
 import { markFireLit } from '../core/state.js';
+import { WORLD } from '../data/world.js';
 import { getGame, changed } from '../shared/gameState.js';
+import { FireView } from '../shared/FireView.js';
+import { resolveViewArt, clearingRect } from '../shared/viewArt.js';
 
 const V = FIRE.view;
-const RING = FIRE.layout.ring;
 
 const HINTS = {
   tinder: 'tap to lay the tinder bed',
@@ -28,15 +36,14 @@ export class FireScene extends Phaser.Scene {
 
   create(data) {
     this.areaId = data?.areaId ?? 1;
+    this.mode = data?.mode ?? 'build';
     this.game_ = getGame(this);
     this.f = createFire(this.game_, RULES, FIRE);
     this.finished = false;
     this.wasMustRelease = false;
-    this.elapsed = 0;
 
     this.drawBackdrop();
     this.drawStatic();
-    this.drawStepUi();
 
     // One full-screen zone below the HUD: taps anywhere count. Releases are caught everywhere.
     const zone = this.add.zone(0, 0, SCREEN.width, SCREEN.height).setOrigin(0).setInteractive();
@@ -52,46 +59,56 @@ export class FireScene extends Phaser.Scene {
     });
 
     if (import.meta.env.DEV) this.applyDevStep(new URLSearchParams(location.search));
-    this.refresh();
-    this.cameras.main.fadeIn(FADE.sceneMs);
+    this.refresh({ snap: true }); // a dev shortcut may start mid-build: show it built, without regrowing
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => { this.fireView?.destroy(); this.fireView = null; });
+    // On the painted clearing the painting is already on screen: no fade.
+    if (!this.art) this.cameras.main.fadeIn(FADE.sceneMs);
   }
 
   // --- drawing -------------------------------------------------------------
 
+  // The clearing's painting (unlit, with the firelit one over it, its alpha following the fire's light),
+  // or today's grey backdrop when there's no art. The ring is the painting's ring, or the greybox one.
   drawBackdrop() {
+    const view = WORLD.views[WORLD.areas[this.areaId]?.clearingView];
+    const has = (key) => this.textures.exists(key);
+    const unlit = view ? resolveViewArt(view, has, false) : null;
+    const lit = view && unlit ? resolveViewArt(view, has, true) : null;
+    this.art = unlit;
+    this.ring = unlit ? clearingRect(view) : FIRE.layout.ring;
+    this.lit = [];
+    this.fronts = [];
+    if (unlit) {
+      this.add.image(0, 0, unlit.bg).setOrigin(0).setDepth(DEPTH.sky);
+      if (lit && lit.bg !== unlit.bg) this.lit.push(this.add.image(0, 0, lit.bg).setOrigin(0).setDepth(DEPTH.sky).setAlpha(0));
+      // An optional overlay drawn over the fire (FireView sits at DEPTH.items + 1), crossfading the same way.
+      const over = DEPTH.items + 2;
+      const litFront = lit?.front && lit.bg !== unlit.bg ? lit.front : null;
+      if (unlit.front) {
+        const img = this.add.image(0, 0, unlit.front).setOrigin(0).setDepth(over);
+        if (litFront) this.fronts.push(img); // only fades out if a lit one takes its place
+      }
+      if (litFront) this.lit.push(this.add.image(0, 0, litFront).setOrigin(0).setDepth(over).setAlpha(0));
+      return;
+    }
     const { width: W, height: H } = SCREEN;
     this.add.rectangle(0, 0, W, H, AREA_TINT[this.areaId] ?? GREY.sky).setOrigin(0).setDepth(DEPTH.sky);
     this.add.rectangle(0, LAYOUT.horizonY, W, H - LAYOUT.horizonY, GREY.ground).setOrigin(0).setDepth(DEPTH.sky);
-    // The warm light of the lit fire, hidden until it grows.
-    this.litGlow = this.add.circle(RING.x, RING.y, V.litGlow.radius, FIRE_COLOR, V.litGlow.alpha)
-      .setDepth(DEPTH.far).setScale(0);
+    const R = this.ring;
+    this.add.ellipse(R.x, R.y, R.w, R.h).setStrokeStyle(V.ringStroke, FIRE_UI.ring).setDepth(DEPTH.items);
   }
 
   drawStatic() {
     const d = DEPTH.items;
-    this.add.ellipse(RING.x, RING.y, RING.w, RING.h).setStrokeStyle(V.ringStroke, FIRE_UI.ring).setDepth(d);
+    // The pieces, ember and flames: the shared fire drawing, with today's ghost prompts for the next piece.
+    const fv = this.fireView = new FireView(this, this.ring, { depth: d + 1, ghost: true });
 
-    // Step 1: the tinder bed.
-    const tb = V.tinderBed;
-    this.tinder = this.add.ellipse(RING.x, RING.y + tb.dy, tb.w, tb.h, ROLE_COLOR.tinder).setDepth(d);
-
-    // Step 2: the kindling teepee, one stick per tap, plus a ghost for the next one.
-    const tp = V.teepee;
-    const baseY = RING.y + tb.dy - V.teepee.baseDy;
-    this.apex = { x: RING.x, y: baseY - tp.h };
-    this.sticks = [];
-    for (let i = 0; i < FIRE.kindlingTaps; i++) {
-      const t = FIRE.kindlingTaps === 1 ? 0.5 : i / (FIRE.kindlingTaps - 1);
-      const bx = RING.x - tp.spread + t * tp.spread * 2;
-      const g = this.add.graphics().setDepth(d + 1);
-      g.lineStyle(tp.stickW, ROLE_COLOR.kindling, 1).lineBetween(bx, baseY, this.apex.x, this.apex.y);
-      this.sticks.push(g);
-    }
-    this.ghostStick = this.add.graphics().setDepth(d + 1);
-
-    // Step 3: the flint, the spark bar, the catch zone and the sweeping glow.
+    // Step 3: the flint beside the ring, the spark bar, the catch zone and the sweeping glow.
     const fl = V.flint;
-    this.flint = this.add.ellipse(fl.x, fl.y, fl.w, fl.h, ROLE_COLOR.flint).setDepth(d);
+    const fp = fv.at(fl.dx, fl.dy);
+    this.flint = this.textures.exists('flint')
+      ? this.add.image(fp.x, fp.y, 'flint').setScale(fv.artS).setDepth(d)
+      : this.add.ellipse(fp.x, fp.y, fl.w * fv.s, fl.h * fv.s, ROLE_COLOR.flint).setDepth(d);
     const b = FIRE.layout.sparkBar;
     this.sparkUi = this.add.container(0, 0).setDepth(DEPTH.overlay);
     this.sparkUi.add(this.add.rectangle(b.x, b.y, b.w, b.h, FIRE_UI.bar).setOrigin(0));
@@ -101,11 +118,7 @@ export class FireScene extends Phaser.Scene {
     this.sparkMarker = this.add.rectangle(b.x, b.y, b.markerW, b.h, FIRE_UI.marker).setOrigin(0.5, 0);
     this.sparkUi.add([this.sparkGlow, this.sparkMarker]);
 
-    // Step 4: the ember, and the breath meter with its catch band.
-    const em = V.ember;
-    const ey = RING.y + tb.dy + em.dy;
-    this.emberGlow = this.add.circle(RING.x, ey, em.glowRadius, FIRE_COLOR, em.glowAlpha).setDepth(d + 2);
-    this.ember = this.add.circle(RING.x, ey, em.radius, FIRE_COLOR).setDepth(d + 2);
+    // Step 4: the breath meter with its catch band (the ember itself is in the fire drawing).
     const m = FIRE.layout.meter;
     this.meterUi = this.add.container(0, 0).setDepth(DEPTH.overlay);
     this.meterUi.add(this.add.rectangle(m.x, m.y, m.w, m.h, FIRE_UI.meterBack).setOrigin(0));
@@ -113,78 +126,30 @@ export class FireScene extends Phaser.Scene {
     this.meterFill = this.add.rectangle(m.x, m.y + m.h, m.w, 0, FIRE_UI.meterFill).setOrigin(0);
     this.meterUi.add(this.meterFill);
 
-    // Step 5: the sticks waiting to be fed, and the growing fire.
+    // Step 5: the sticks waiting to be fed, beside the ring.
     const fs = V.feedSticks;
     this.feedSticks = [];
     for (let i = 0; i < this.f.fuelTotal; i++) {
-      this.feedSticks.push(this.add.rectangle(fs.x, fs.y - i * fs.gap, fs.w, fs.h, ROLE_COLOR.fuel).setDepth(d));
+      const p = fv.at(fs.dx, fs.dy - i * fs.gap);
+      this.feedSticks.push(this.textures.exists('stick')
+        ? this.add.image(p.x, p.y, 'stick').setScale(fv.artS).setRotation(Math.PI / 2).setDepth(d) // cut-outs stand upright
+        : this.add.rectangle(p.x, p.y, fs.w * fv.s, fs.h * fv.s, ROLE_COLOR.fuel).setDepth(d));
     }
-    const fi = V.fire;
-    this.fireBaseY = RING.y + tb.dy + fi.dy;
-    this.fire = this.add.triangle(RING.x, this.fireBaseY, 0, 1, fi.w / 2, 0, fi.w, 1, FIRE_COLOR)
-      .setOrigin(0.5, 1).setDepth(d + 3);
-    this.fireH = 0;
 
     this.hint = this.add.text(SCREEN.width / 2, V.hint.y, '', { fontSize: `${V.hint.fontSize}px`, color: GREY.dimText })
       .setOrigin(0.5).setDepth(DEPTH.overlay);
   }
 
-  drawStepUi() {
-    // Ghost outlines pulse gently to show where the next tap goes.
-    this.ghostTween = this.tweens.add({
-      targets: [this.ghostStick], alpha: { from: V.ghostAlpha, to: V.ghostAlpha / 2 },
-      duration: V.ghostPulseMs, yoyo: true, repeat: -1, ease: 'Sine.easeInOut',
-    });
-  }
-
-  // Show or hide each piece to match the current step.
-  refresh() {
+  // Show or hide each piece to match the current step; the fire drawing follows fireLook().
+  // snap: show the look at once, without the flame growing into it.
+  refresh({ snap = false } = {}) {
     const f = this.f;
-    const idx = f.done ? FIRE_STEPS.length : FIRE_STEPS.indexOf(f.step);
-    const past = (step) => idx > FIRE_STEPS.indexOf(step);
-
-    this.tinder.setAlpha(past('tinder') ? 1 : V.ghostAlpha);
-    const placed = past('kindling') ? FIRE.kindlingTaps : f.kindlingPlaced;
-    this.sticks.forEach((g, i) => g.setVisible(i < placed));
-
-    this.ghostStick.clear();
-    if (f.step === 'kindling' && placed < FIRE.kindlingTaps) {
-      const tp = V.teepee;
-      const baseY = RING.y + V.tinderBed.dy - tp.baseDy;
-      const t = FIRE.kindlingTaps === 1 ? 0.5 : placed / (FIRE.kindlingTaps - 1);
-      this.ghostStick.lineStyle(tp.stickW, GREY.outline, 1).lineBetween(RING.x - tp.spread + t * tp.spread * 2, baseY, this.apex.x, this.apex.y);
-    }
-
+    this.fireView.setLook(fireLook(f, FIRE), { snap });
     this.flint.setVisible(f.step === 'spark');
     this.sparkUi.setVisible(f.step === 'spark');
-    const emberOn = past('spark');
-    this.ember.setVisible(emberOn);
-    this.emberGlow.setVisible(emberOn);
     this.meterUi.setVisible(f.step === 'breath');
     this.feedSticks.forEach((s, i) => s.setVisible(f.step === 'feed' && i < f.fuelTotal - f.fuelAdded));
     this.hint.setText(HINTS[f.done ? 'done' : f.step]);
-
-    if (past('breath')) this.growFire();
-  }
-
-  fireTargetH() {
-    const f = this.f;
-    const fi = V.fire;
-    const full = FIRE.finalFire.baseH;
-    if (f.done) return full + f.extraFuel * FIRE.finalFire.perExtraFuel;
-    const share = f.fuelTotal ? f.fuelAdded / f.fuelTotal : 1;
-    return fi.startH + (full - fi.startH) * share;
-  }
-
-  growFire() {
-    const target = this.fireTargetH();
-    this.tweens.killTweensOf(this);
-    this.tweens.killTweensOf(this.litGlow);
-    this.tweens.add({ targets: this, fireH: target, duration: V.fire.growMs, ease: 'Sine.easeOut' });
-    const glowScale = this.f.done
-      ? 1 + (this.f.extraFuel * V.litGlow.perExtraFuel) / V.litGlow.radius
-      : target / FIRE.finalFire.baseH;
-    this.tweens.add({ targets: this.litGlow, scale: glowScale, duration: V.fire.growMs, ease: 'Sine.easeOut' });
   }
 
   // --- input ---------------------------------------------------------------
@@ -223,26 +188,21 @@ export class FireScene extends Phaser.Scene {
 
   fizzle() {
     const fz = V.fizzle;
-    const x = RING.x;
-    const y = RING.y + V.tinderBed.dy;
+    const s = this.fireView.s;
+    const { x, y } = this.fireView.at(0, V.tinderBed.dy);
     for (let i = 0; i < fz.count; i++) {
-      const dot = this.add.circle(x, y, fz.radius, FIRE_UI.marker).setDepth(DEPTH.wonders);
+      const dot = this.add.circle(x, y, fz.radius * s, FIRE_UI.marker).setDepth(DEPTH.wonders);
       const a = Phaser.Math.FloatBetween(Math.PI, Math.PI * 2);
       this.tweens.add({
-        targets: dot, x: x + Math.cos(a) * fz.spreadPx, y: y + Math.sin(a) * fz.spreadPx,
+        targets: dot, x: x + Math.cos(a) * fz.spreadPx * s, y: y + Math.sin(a) * fz.spreadPx * s,
         alpha: 0, scale: 0, duration: fz.riseMs, ease: 'Quad.easeOut', onComplete: () => dot.destroy(),
       });
     }
   }
 
-  caught() {
-    this.tweens.add({ targets: this.emberGlow, scale: { from: V.caughtFlashScale, to: 1 }, duration: V.caughtFlashMs, ease: 'Quad.easeOut' });
-  }
+  caught() { this.fireView.caught(); }
 
-  dimmed() {
-    const em = V.ember;
-    this.tweens.add({ targets: this.ember, alpha: { from: em.dimAlpha, to: em.minAlpha }, duration: em.dimMs });
-  }
+  dimmed() { this.fireView.dimmed(); }
 
   // --- done ----------------------------------------------------------------
 
@@ -253,6 +213,8 @@ export class FireScene extends Phaser.Scene {
     markFireLit(game, this.f.extraFuel);
     changed(this);
     this.time.delayedCall(V.holdLitMs, () => {
+      // On the painted clearing the walking scene draws the same lit painting: straight back, no fade.
+      if (this.art) { this.scene.start('Area1', { fromFire: true }); return; }
       this.cameras.main.fadeOut(FADE.sceneMs);
       this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => this.scene.start('Area1'));
     });
@@ -264,7 +226,6 @@ export class FireScene extends Phaser.Scene {
     // end the hold as soon as the breathing pointer is no longer down.
     if (f.holding && this.holdPointer && !this.holdPointer.isDown) this.onRelease(this.holdPointer);
     tick(f, FIRE, delta / 1000);
-    this.elapsed += delta;
 
     if (f.step === 'spark') {
       const b = FIRE.layout.sparkBar;
@@ -278,19 +239,15 @@ export class FireScene extends Phaser.Scene {
       const h = Math.min(1, f.meter) * m.h;
       this.meterFill.setSize(m.w, h).setPosition(m.x, m.y + m.h - h);
       if (f.mustRelease && !this.wasMustRelease) this.dimmed();
-      else if (!f.mustRelease) this.ember.setAlpha(V.ember.minAlpha + (1 - V.ember.minAlpha) * Math.min(1, f.meter / f.catchAt));
-      this.emberGlow.setScale(1 + (f.mustRelease ? 0 : f.meter * V.ember.glowGrow));
       this.wasMustRelease = f.mustRelease;
+      this.fireView.setLook(fireLook(f, FIRE)); // the ember brightens with the breath
     }
 
-    // The fire's height with a soft flicker.
-    if (this.fireH > 0) {
-      const fi = V.fire;
-      const flick = 1 + Math.sin((this.elapsed / fi.flickerMs) * Math.PI) * fi.flickerScale;
-      this.fire.setScale(1, this.fireH * flick);
-    } else {
-      this.fire.setScale(1, 0);
-    }
+    this.fireView.update(time, delta);
+    // The firelit painting comes in with the fire's light.
+    const light = this.fireView.light;
+    for (const img of this.lit) img.setAlpha(light);
+    for (const img of this.fronts) img.setAlpha(1 - light);
   }
 
   // --- dev ------------------------------------------------------------------

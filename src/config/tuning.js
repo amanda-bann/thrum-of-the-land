@@ -98,27 +98,28 @@ export const FIRE = {
   // On painted art, before the fire: a soft wisp-blue glow in the ring that says "tap here" (user's idea, 2026-12-16).
   ringHint: { radius: 110, alpha: 0.35, coreRadius: 45, coreAlpha: 0.3, pulseScale: 0.12, pulsePeriodSec: 2.4 },
   layout: {
-    ring: { x: 640, y: 500, w: 280, h: 120 },
-    sparkBar: { x: 340, y: 200, w: 600, h: 30, markerW: 10 },
-    meter: { x: 1020, y: 230, w: 50, h: 300 },
+    ring: { x: 640, y: 500, w: 280, h: 120 }, // the greybox ring; on painted art the ring is the clearing's art target
+    // The step UI stays clear of the ring (the painted ring spans x 390-910, y 350-580): the spark bar above it,
+    // the breath meter at the right edge.
+    sparkBar: { x: 340, y: 150, w: 600, h: 30, markerW: 10 },
+    meter: { x: 1190, y: 230, w: 50, h: 300 },
   },
-  // Fire scene visuals (mini-games engineer). Positions are relative to layout.ring's centre unless named x/y.
+  // Fire scene visuals (mini-games engineer). Positions are relative to the ring's centre unless named x/y.
   view: {
     ringStroke: 4,
     tinderBed: { w: 190, h: 36, dy: 18 },
     teepee: { h: 120, spread: 80, stickW: 7, baseDy: 14 }, // each stick leans from the bed to the apex
     ghostAlpha: 0.35, // the faint "next thing goes here" outline
     ghostPulseMs: 900,
-    flint: { x: 420, y: 520, w: 70, h: 44 },
+    flint: { dx: -220, dy: 20, w: 70, h: 44 }, // beside the ring, in ring units (FireView.at)
     sparkGlow: { radius: 24, alpha: 0.35 },
     fizzle: { count: 7, radius: 4, spreadPx: 60, riseMs: 550 },
     ember: { dy: -6, radius: 12, minAlpha: 0.25, glowRadius: 48, glowAlpha: 0.35, glowGrow: 0.6, dimAlpha: 0.15, dimMs: 700 },
     caughtFlashMs: 350,
     caughtFlashScale: 1.6, // the ember glow pops to this size when the spark catches
-    feedSticks: { x: 880, y: 610, w: 100, h: 14, gap: 24 }, // the waiting sticks, stacked upward
-    fire: { startH: 40, w: 70, dy: -10, growMs: 450, flickerMs: 160, flickerScale: 0.06 },
-    litGlow: { radius: 240, perExtraFuel: 70, alpha: 0.16 },
-    holdLitMs: 2600, // how long the lit fire holds before fading back to the clearing
+    feedSticks: { dx: 240, dy: 110, w: 100, h: 14, gap: 24 }, // the waiting sticks beside the ring, stacked upward, in ring units
+    fire: { growMs: 450 }, // the flame and firelight ease to a new look over this
+    holdLitMs: 2600, // how long the lit fire holds before going back to the clearing
     hint: { y: 685, fontSize: 18 },
     // The shared fire drawing (src/shared/FireView.js), in today's 280-wide ring units (scaled by ring.w / layout.ring.w)
     // unless named px. Cut-outs are sized by the prep page for a 520-wide ring, so they scale by ring.w / artRingW.

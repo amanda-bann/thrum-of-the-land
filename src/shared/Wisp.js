@@ -67,6 +67,7 @@ export class Wisp {
     this._y = y;
     this._t = 0;
     this._visible = true;
+    this._fade = 1; // 0..1, multiplies every part's alpha (setFade)
     this._destroyed = false;
 
     // Motion (driven in update; no tweens, so destroy has nothing to chase).
@@ -212,6 +213,15 @@ export class Wisp {
     return this;
   }
 
+  // Fade the whole wisp (0 = gone, 1 = as normal); tween `fade` for a soft fade. Taps still reach it.
+  setFade(a) {
+    this._fade = Phaser.Math.Clamp(a, 0, 1);
+    return this;
+  }
+
+  get fade() { return this._fade; }
+  set fade(a) { this.setFade(a); }
+
   update(time, delta) {
     if (this._destroyed) return;
     const dt = Math.min(delta, 100) / 1000; // clamp so a tab switch doesn't teleport
@@ -343,11 +353,13 @@ export class Wisp {
     const lean = Phaser.Math.Clamp(-this._vx * WISP.leanPerSpeed, -WISP.leanMax, WISP.leanMax);
     const s = this._flameScale * (1 + WISP.boostPulseScale * pulse);
 
-    this.flame.setPosition(hx, hy).setScale(s * fx, s * fy).setRotation(lean);
-    this.core.setPosition(hx, hy).setScale(s * WISP.coreScale * fx, s * WISP.coreScale * fy).setRotation(lean);
+    const fade = this._fade;
+    this.flame.setPosition(hx, hy).setScale(s * fx, s * fy).setRotation(lean).setAlpha(WISP.flameAlpha * fade);
+    this.core.setPosition(hx, hy).setScale(s * WISP.coreScale * fx, s * WISP.coreScale * fy).setRotation(lean)
+      .setAlpha(WISP.coreAlpha * fade);
     this.glow.setPosition(hx, hy)
       .setScale(this._glowScale * (1 + WISP.boostGlowScale * bright + 0.05 * w2))
-      .setAlpha(WISP.glowAlpha + WISP.boostGlowAlpha * bright + WISP.glowFlickerAlpha * w1);
+      .setAlpha((WISP.glowAlpha + WISP.boostGlowAlpha * bright + WISP.glowFlickerAlpha * w1) * fade);
     this.hit.setPosition(hx, hy);
 
     this._renderTrail(hx, hy);
@@ -385,7 +397,7 @@ export class Wisp {
       const sep = Math.hypot(x - hx, y - hy);
       const sepFade = Math.min(1, sep / fadeDist);
       const img = this.trail[i];
-      img.setPosition(x, y).setScale(scale * 1.15).setAlpha(WISP.trailMaxAlpha * (1 - k * 0.92) * sepFade);
+      img.setPosition(x, y).setScale(scale * 1.15).setAlpha(WISP.trailMaxAlpha * (1 - k * 0.92) * sepFade * this._fade);
     }
   }
 }

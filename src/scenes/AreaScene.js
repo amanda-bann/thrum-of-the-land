@@ -43,7 +43,12 @@ class AreaScene extends Phaser.Scene {
     // Phaser reuses the last start data when a scene is restarted without any,
     // so consume the flag: the title shows once, not on every return from a mini-game.
     if (data.showTitle) { data.showTitle = false; this.showTitle(); }
-    this.fadeIn(FADE.sceneMs);
+    // Back from building the fire on the painted clearing: the painting never left, so only the wisp
+    // and the clearing's chrome fade back in (no camera fade). Consumed like showTitle.
+    const fromFire = data.fromFire;
+    data.fromFire = false;
+    if (fromFire && this.view.art) this.fadeChrome(1, FADE.viewInMs);
+    else this.fadeIn(FADE.sceneMs);
   }
 
   update(time, delta) {
@@ -192,7 +197,11 @@ class AreaScene extends Phaser.Scene {
       }
     }
     this.fading = true;
-    this.fadeOut(FADE.sceneMs, () => this.scene.start(area.miniGame, { areaId: area.id }));
+    const start = () => this.scene.start(area.miniGame, { areaId: area.id });
+    // The fire scene draws the same painting at the same place, so on painted art only the wisp, exits
+    // and ring hint fade out, and the fire starts with no camera fade: it reads as staying in the clearing.
+    if (this.view.art && area.miniGame === 'Fire') this.fadeChrome(0, FADE.viewOutMs, start);
+    else this.fadeOut(FADE.sceneMs, start);
   }
 
   // --- Fades (input is locked while one runs) ------------------------------
@@ -211,6 +220,26 @@ class AreaScene extends Phaser.Scene {
     const cam = this.cameras.main;
     cam.once(FADE_IN, () => { this.fading = false; this.input.enabled = true; });
     cam.fadeIn(ms);
+  }
+
+  // Fade the wisp, the exits, the ring hint and any missing-item outlines to `to` (0 or 1), leaving the
+  // painting as it is. Input is locked while it runs, as with the camera fades.
+  fadeChrome(to, ms, then) {
+    this.fading = true;
+    this.input.enabled = false;
+    const layers = [...(this.view?.chrome ?? []), ...(this.outlines ? [this.outlines] : [])];
+    for (const l of layers) l.setAlpha(1 - to);
+    this.wisp.setFade(1 - to);
+    const ease = 'Sine.easeInOut';
+    if (layers.length) this.tweens.add({ targets: layers, alpha: to, duration: ms, ease });
+    this.tweens.add({
+      targets: this.wisp, fade: to, duration: ms, ease,
+      onComplete: () => {
+        if (then) { then(); return; }
+        this.fading = false;
+        this.input.enabled = true;
+      },
+    });
   }
 
   cleanup() {

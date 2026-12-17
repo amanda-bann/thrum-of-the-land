@@ -4,6 +4,7 @@
 //
 //   const view = new FireView(scene, clearingRect(view), { depth, ghost })
 //   view.setLook(fireLook(f, FIRE))  pieces and ember follow at once; the flame and light ease over growMs
+//   view.setLook(look, { snap: true }) the flame and light jump straight there (a fire shown already built)
 //   view.setHeat(h)                  1 = burning as built .. 0 = cold: flames shrink to nothing, steam rises,
 //                                    the wet ash darkens over the ring
 //   view.update(time, delta)         the flicker, sparks and steam (call from the scene's update)
@@ -196,12 +197,16 @@ export class FireView {
 
   // --- state ---------------------------------------------------------------
 
-  setLook(look) {
+  setLook(look, { snap = false } = {}) {
     if (this.destroyed) return;
     const prev = this.look;
     this.look = { ...look };
     this.refresh();
-    if (look.flame !== prev.flame || look.light !== prev.light) {
+    if (snap) {
+      this.scene.tweens.killTweensOf(this.shown);
+      this.shown.flame = look.flame;
+      this.shown.light = look.light;
+    } else if (look.flame !== prev.flame || look.light !== prev.light) {
       this.scene.tweens.killTweensOf(this.shown);
       this.scene.tweens.add({ targets: this.shown, flame: look.flame, light: look.light, duration: V.fire.growMs, ease: 'Sine.easeOut' });
     }

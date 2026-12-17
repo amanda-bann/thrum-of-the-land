@@ -19,10 +19,13 @@ export const clearingCentre = (view) => { const t = clearingRect(view); return {
 
 // spec = { view, areaId, exits: {dir: id}, locked: unlock|null, items: [...visible],
 //          clearingDone: bool, skill, fireExtraFuel, onItem(item, obj), onExit(dir), onClearing() }
-// Returns { root, itemNodes: { [id]: { shape, label } } }.
+// Returns { root, itemNodes: { [id]: { shape, label } }, art, chrome }: art is the drawn painting (or null for
+// greybox), and chrome the containers holding the ring hint, exits and view label, which the walking scene
+// fades out on its own when it hands the painted clearing over to the fire scene.
 export function renderView(scene, spec) {
   const root = scene.add.container(0, 0).setDepth(DEPTH.sky);
   const add = (obj) => { root.add(obj); return obj; };
+  const chrome = [];
   const { width: W, height: H } = SCREEN;
 
   const art = resolveViewArt(spec.view, (key) => scene.textures.exists(key), spec.clearingDone);
@@ -37,7 +40,7 @@ export function renderView(scene, spec) {
   }
 
   // The clearing target sits below the exits so an open exit always wins an overlap.
-  if (spec.view.clearing) drawClearing(scene, add, spec, art);
+  if (spec.view.clearing) drawClearing(scene, add, spec, art, chrome);
 
   const itemNodes = {};
   for (const it of spec.items) {
@@ -51,30 +54,33 @@ export function renderView(scene, spec) {
     itemNodes[it.id] = { shape, label };
   }
 
+  const exitLayer = add(scene.add.container(0, 0));
+  chrome.push(exitLayer);
+  const addExit = (obj) => { exitLayer.add(obj); return obj; };
   for (const [dir, to] of Object.entries(spec.exits)) {
     const e = exitRect(spec.view, dir);
     if (!to || !e) continue;
-    add(scene.add.rectangle(e.x, e.y, e.w, e.h, GREY.exit, LAYOUT.exitAlpha).setOrigin(0))
+    addExit(scene.add.rectangle(e.x, e.y, e.w, e.h, GREY.exit, LAYOUT.exitAlpha).setOrigin(0))
       .setInteractive({ useHandCursor: true }).on('pointerdown', () => spec.onExit(dir));
   }
 
   const lockedBox = spec.locked && exitRect(spec.view, spec.locked.dir);
   if (lockedBox) {
     const e = lockedBox;
-    add(scene.add.rectangle(e.x, e.y, e.w, e.h, GREY.barrier).setOrigin(0));
+    addExit(scene.add.rectangle(e.x, e.y, e.w, e.h, GREY.barrier).setOrigin(0));
     const n = LAYOUT.barrierBars;
     for (let i = 0; i < n; i++) {
       const y = e.y + ((i + 0.5) * e.h) / n;
-      add(scene.add.rectangle(e.x + e.w / 2, y, e.w * LAYOUT.barrierBar.overhang, LAYOUT.barrierBar.h, GREY.barrierBar).setAngle(i % 2 ? LAYOUT.barrierBar.angle : -LAYOUT.barrierBar.angle));
+      addExit(scene.add.rectangle(e.x + e.w / 2, y, e.w * LAYOUT.barrierBar.overhang, LAYOUT.barrierBar.h, GREY.barrierBar).setAngle(i % 2 ? LAYOUT.barrierBar.angle : -LAYOUT.barrierBar.angle));
     }
   }
 
   const vl = LAYOUT.viewLabel;
-  add(scene.add.text(vl.x, vl.y, spec.view.label ?? spec.view.id, {
+  addExit(scene.add.text(vl.x, vl.y, spec.view.label ?? spec.view.id, {
     fontSize: `${vl.fontSize}px`, color: GREY.dimText,
   }).setOrigin(0, 1));
 
-  return { root, itemNodes };
+  return { root, itemNodes, art, chrome };
 }
 
 function layerShape(scene, l) {
@@ -89,7 +95,7 @@ function layerShape(scene, l) {
   }
 }
 
-function drawClearing(scene, add, spec, art) {
+function drawClearing(scene, add, spec, art, chrome) {
   const t = clearingRect(spec.view);
   // On painted art the ring itself is the target: an invisible tap area over it.
   const target = art
@@ -97,7 +103,11 @@ function drawClearing(scene, add, spec, art) {
     : add(scene.add.ellipse(t.x, t.y, t.w, t.h, GREY.clearing));
   if (!spec.clearingDone) {
     target.setInteractive({ useHandCursor: true }).on('pointerdown', () => spec.onClearing());
-    if (art && spec.areaId === 1) addRingHint(scene, add, t);
+    if (art && spec.areaId === 1) {
+      const hint = add(scene.add.container(0, 0));
+      chrome.push(hint);
+      addRingHint(scene, (obj) => { hint.add(obj); return obj; }, t);
+    }
     return;
   }
   if (spec.areaId === 1) {
