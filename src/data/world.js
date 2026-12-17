@@ -55,7 +55,10 @@ export const WORLD = {
         wonder: { id: 'w-star-antler', type: 'starMark', constellation: 'antler', x: 330, y: 150, size: 90 } }),
     'a1-clearing': view('a1-clearing', 1, 'first clearing', { back: 'a1-path' },
       [T('far', 160, 50), T('far', 1000, 50), T('mid', 200, 60), T('mid', 980, 70), R('near', 150, 150, 50)],
-      { clearing: true, unlock: { dir: 'forward', to: 'a2-start', requires: 'flame' } }),
+      { clearing: true, unlock: { dir: 'forward', to: 'a2-start', requires: 'flame' },
+        // Painted art (the layers above stay as the fallback). The target covers the ash bed and inner stones;
+        // the way forward sits at the top, above the ring and above the missing-item outlines (LAYOUT.missingOutlineY).
+        art: { key: 'a1-clearing', lit: true, target: { x: 650, y: 465, w: 520, h: 230 }, exits: { forward: { x: 580, y: 20, w: 120, h: 120 } } } }),
 
     // ---------- Area 2: cold woods. Loop fork-pool-ledge. Dead end: thicket. ----------
     'a2-start': view('a2-start', 2, 'cold edge', { back: 'a1-clearing', forward: 'a2-fork' },

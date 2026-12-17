@@ -1,0 +1,38 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { resolveViewArt, exitRect, clearingRect, artImages } from '../src/shared/viewArt.js';
+import { LAYOUT } from '../src/config/tuning.js';
+import { WORLD } from '../src/data/world.js';
+
+test('no art, or a missing background, means greybox', () => {
+  assert.equal(resolveViewArt({ id: 'v' }, () => true), null);
+  assert.equal(resolveViewArt({ id: 'v', art: { key: 'k' } }, () => false), null);
+});
+
+test('the front cut-out is used only if it loaded', () => {
+  const v = { art: { key: 'k', front: true } };
+  assert.deepEqual(resolveViewArt(v, () => true), { bg: 'k', front: 'k-front' });
+  assert.deepEqual(resolveViewArt(v, (k) => k === 'k'), { bg: 'k', front: null });
+});
+
+test('a lit clearing uses the firelit images, falling back to unlit', () => {
+  const v = { art: { key: 'k', front: true, lit: true } };
+  assert.deepEqual(resolveViewArt(v, () => true, true), { bg: 'k-lit', front: 'k-lit-front' });
+  assert.deepEqual(resolveViewArt(v, (k) => !k.includes('lit'), true), { bg: 'k', front: 'k-front' });
+  assert.deepEqual(resolveViewArt({ art: { key: 'k' } }, () => true, true), { bg: 'k', front: null });
+});
+
+test('art exits and target override the layout', () => {
+  const v = { art: { key: 'k', target: { x: 1, y: 2, w: 3, h: 4 }, exits: { forward: { x: 5, y: 6, w: 7, h: 8 } } } };
+  assert.deepEqual(exitRect(v, 'forward'), { x: 5, y: 6, w: 7, h: 8 });
+  assert.deepEqual(exitRect(v, 'back'), LAYOUT.exits.back);
+  assert.deepEqual(clearingRect(v), { x: 1, y: 2, w: 3, h: 4 });
+  assert.deepEqual(clearingRect({}), LAYOUT.clearingTarget);
+});
+
+test('artImages lists each background once', () => {
+  assert.deepEqual(artImages(WORLD), [
+    { key: 'a1-clearing', url: 'assets/art/a1-clearing.jpg' },
+    { key: 'a1-clearing-lit', url: 'assets/art/a1-clearing-lit.jpg' },
+  ]);
+});

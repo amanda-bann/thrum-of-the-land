@@ -10,11 +10,17 @@ import Phaser from 'phaser';
 import { WORLD } from '../data/world.js';
 import { createGameState, FIRE_ROLES } from '../core/state.js';
 import { STATE_KEY } from '../shared/gameState.js';
+import { artImages } from '../shared/viewArt.js';
 
 let devApplied = false;
 
 export class BootScene extends Phaser.Scene {
   constructor() { super('Boot'); }
+
+  // Painted art for the views that have it. A file that fails to load just leaves that view greybox.
+  preload() {
+    for (const { key, url } of artImages(WORLD)) this.load.image(key, url);
+  }
 
   create() {
     const state = createGameState(WORLD);

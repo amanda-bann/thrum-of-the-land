@@ -86,7 +86,11 @@ export const FIRE = {
     catchAt: 0.7, // let go at or above this, and below 1.0, to catch
     dimTo: 0.2, // the meter drops here when you hold too long (the ember never goes out)
   },
-  finalFire: { baseH: 140, perExtraFuel: 40, w: 120 }, // visual only
+  finalFire: {
+    baseH: 140, perExtraFuel: 40, w: 120, // visual only
+    // On painted art: a soft additive glow over the fire (the firelit image carries the warm tones).
+    glow: { radius: 220, perExtraFuel: 40, alpha: 0.2, flickerScale: 0.06, flickerPeriodSec: 0.9 },
+  },
   layout: {
     ring: { x: 640, y: 500, w: 280, h: 120 },
     sparkBar: { x: 340, y: 200, w: 600, h: 30, markerW: 10 },

@@ -4,6 +4,8 @@ import { WORLD } from '../src/data/world.js';
 import { validateWorld } from '../src/core/validateWorld.js';
 import { RULES } from '../src/config/tuning.js';
 import * as S from '../src/core/state.js';
+import { existsSync } from 'node:fs';
+import { artImages } from '../src/shared/viewArt.js';
 
 test('the maze matches SPEC.md (loops, dead ends, items, wonders)', () => {
   assert.deepEqual(validateWorld(WORLD), []);
@@ -27,4 +29,21 @@ test('following the wisp alone finishes the whole journey', () => {
     }
   }
   assert.fail('did not finish in 500 steps');
+});
+
+test('every art file the world names exists', () => {
+  for (const { url } of artImages(WORLD)) assert.ok(existsSync('public/' + url), url);
+});
+
+test('validateWorld rejects bad art', () => {
+  const badDir = structuredClone(WORLD);
+  badDir.views['a1-clearing'].art.exits = { up: { x: 0, y: 0, w: 10, h: 10 } };
+  const badKey = structuredClone(WORLD);
+  badKey.views['a1-clearing'].art.key = '../x';
+  const offScreen = structuredClone(WORLD);
+  offScreen.views['a1-clearing'].art.target = { x: 1200, y: 500, w: 300, h: 100 };
+  for (const w of [badDir, badKey, offScreen]) {
+    const errs = validateWorld(w);
+    assert.ok(errs.some((e) => e.includes('a1-clearing')), errs.join('; '));
+  }
 });

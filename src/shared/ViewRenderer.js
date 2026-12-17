@@ -1,16 +1,21 @@
 // Draws one view from data into a single container, so a view is rebuilt by
-// destroying that container. Grey shapes only: final art replaces this file alone.
+// destroying that container. A view with painted art (src/shared/viewArt.js) draws its image in
+// place of the grey sky, ground and layers; every other view is grey shapes.
+import Phaser from 'phaser';
 import { SCREEN, LAYOUT, DEPTH, FIRE } from '../config/tuning.js';
 import { GREY, AREA_TINT, ROLE_COLOR, FIRE_COLOR } from '../config/palette.js';
+import { resolveViewArt, exitRect, clearingRect } from './viewArt.js';
+
+const TEX_FIRE_GLOW = 'fire-glow';
 
 const DEPTH_ORDER = ['far', 'mid', 'near'];
 
-// Centre of an exit box or of the clearing target (both in LAYOUT).
-export function exitCentre(dir) {
-  const e = LAYOUT.exits[dir];
+// Centre of an exit box or of the clearing target (a view's art may move them; see viewArt.js).
+export function exitCentre(view, dir) {
+  const e = exitRect(view, dir);
   return { x: e.x + e.w / 2, y: e.y + e.h / 2 };
 }
-export const clearingCentre = () => ({ x: LAYOUT.clearingTarget.x, y: LAYOUT.clearingTarget.y });
+export const clearingCentre = (view) => { const t = clearingRect(view); return { x: t.x, y: t.y }; };
 
 // spec = { view, areaId, exits: {dir: id}, locked: unlock|null, items: [...visible],
 //          clearingDone: bool, skill, fireExtraFuel, onItem(item, obj), onExit(dir), onClearing() }
@@ -20,15 +25,19 @@ export function renderView(scene, spec) {
   const add = (obj) => { root.add(obj); return obj; };
   const { width: W, height: H } = SCREEN;
 
-  add(scene.add.rectangle(0, 0, W, LAYOUT.horizonY, AREA_TINT[spec.areaId] ?? GREY.sky).setOrigin(0));
-  add(scene.add.rectangle(0, LAYOUT.horizonY, W, H - LAYOUT.horizonY, GREY.ground).setOrigin(0));
-
-  for (const depth of DEPTH_ORDER) {
-    for (const l of spec.view.layers ?? []) if (l.depth === depth) add(layerShape(scene, l));
+  const art = resolveViewArt(spec.view, (key) => scene.textures.exists(key), spec.clearingDone);
+  if (art) {
+    add(scene.add.image(0, 0, art.bg).setOrigin(0));
+  } else {
+    add(scene.add.rectangle(0, 0, W, LAYOUT.horizonY, AREA_TINT[spec.areaId] ?? GREY.sky).setOrigin(0));
+    add(scene.add.rectangle(0, LAYOUT.horizonY, W, H - LAYOUT.horizonY, GREY.ground).setOrigin(0));
+    for (const depth of DEPTH_ORDER) {
+      for (const l of spec.view.layers ?? []) if (l.depth === depth) add(layerShape(scene, l));
+    }
   }
 
   // The clearing target sits below the exits so an open exit always wins an overlap.
-  if (spec.view.clearing) drawClearing(scene, add, spec);
+  if (spec.view.clearing) drawClearing(scene, add, spec, art);
 
   const itemNodes = {};
   for (const it of spec.items) {
@@ -43,14 +52,15 @@ export function renderView(scene, spec) {
   }
 
   for (const [dir, to] of Object.entries(spec.exits)) {
-    if (!to || !LAYOUT.exits[dir]) continue;
-    const e = LAYOUT.exits[dir];
+    const e = exitRect(spec.view, dir);
+    if (!to || !e) continue;
     add(scene.add.rectangle(e.x, e.y, e.w, e.h, GREY.exit, LAYOUT.exitAlpha).setOrigin(0))
       .setInteractive({ useHandCursor: true }).on('pointerdown', () => spec.onExit(dir));
   }
 
-  if (spec.locked && LAYOUT.exits[spec.locked.dir]) {
-    const e = LAYOUT.exits[spec.locked.dir];
+  const lockedBox = spec.locked && exitRect(spec.view, spec.locked.dir);
+  if (lockedBox) {
+    const e = lockedBox;
     add(scene.add.rectangle(e.x, e.y, e.w, e.h, GREY.barrier).setOrigin(0));
     const n = LAYOUT.barrierBars;
     for (let i = 0; i < n; i++) {
@@ -79,9 +89,12 @@ function layerShape(scene, l) {
   }
 }
 
-function drawClearing(scene, add, spec) {
-  const t = LAYOUT.clearingTarget;
-  const target = add(scene.add.ellipse(t.x, t.y, t.w, t.h, GREY.clearing));
+function drawClearing(scene, add, spec, art) {
+  const t = clearingRect(spec.view);
+  // On painted art the ring itself is the target: an invisible tap area over it.
+  const target = art
+    ? add(scene.add.zone(t.x, t.y, t.w, t.h))
+    : add(scene.add.ellipse(t.x, t.y, t.w, t.h, GREY.clearing));
   if (!spec.clearingDone) {
     target.setInteractive({ useHandCursor: true }).on('pointerdown', () => spec.onClearing());
     return;
@@ -94,10 +107,34 @@ function drawClearing(scene, add, spec) {
     add(scene.add.rectangle(t.x, t.y, f.w * lg.lengthScale, lg.h, GREY.fireLog).setAngle(lg.angle));
     add(scene.add.rectangle(t.x, t.y, f.w * lg.lengthScale, lg.h, GREY.fireLog).setAngle(-lg.angle));
     add(scene.add.triangle(t.x, t.y - h / 2, 0, h, f.w / 2, 0, f.w, h, FIRE_COLOR).setOrigin(0.5));
-  } else {
-    // Areas 2-3 (placeholder): the target outlined in the lit HUD colour.
+    if (art?.front) add(scene.add.image(0, 0, art.front).setOrigin(0));
+    if (art) addFireGlow(scene, add, t, spec.fireExtraFuel ?? 0);
+  } else if (!art) {
+    // Areas 2-3 (placeholder): the target outlined in the lit HUD colour. (No art there yet.)
     target.setStrokeStyle(LAYOUT.outlineStroke * 2, GREY.hudOn, LAYOUT.doneMarkAlpha);
   }
+}
+
+// A soft additive glow over the lit fire on painted art, flickering slightly; bigger with extra fuel.
+function addFireGlow(scene, add, t, extraFuel) {
+  const g = FIRE.finalFire.glow;
+  if (!scene.textures.exists(TEX_FIRE_GLOW)) {
+    const gr = scene.make.graphics({ x: 0, y: 0 }, false);
+    const r = 64, steps = 16;
+    for (let i = 0; i < steps; i++) {
+      gr.fillStyle(0xffffff, 0.07);
+      gr.fillCircle(r, r, r * (1 - i / steps));
+    }
+    gr.generateTexture(TEX_FIRE_GLOW, r * 2, r * 2);
+    gr.destroy();
+  }
+  const scale = (g.radius + g.perExtraFuel * extraFuel) / 64;
+  const glow = add(scene.add.image(t.x, t.y, TEX_FIRE_GLOW)
+    .setTint(FIRE_COLOR).setAlpha(g.alpha).setScale(scale).setBlendMode(Phaser.BlendModes.ADD));
+  scene.tweens.add({
+    targets: glow, scale: scale * (1 + g.flickerScale), alpha: g.alpha * (1 - g.flickerScale),
+    duration: (g.flickerPeriodSec * 1000) / 2, yoyo: true, repeat: -1, ease: 'Sine.easeInOut',
+  });
 }
 
 // Outlines of the fire roles still missing, in a row above the clearing target.

@@ -149,7 +149,7 @@ class AreaScene extends Phaser.Scene {
     this.fading = true;
     this.fadeTitle();
     this.wisp.clearHover();
-    const c = exitCentre(dir);
+    const c = exitCentre(WORLD.views[this.state.viewId], dir);
     this.wisp.driftTo(c.x, c.y);
     const nextArea = WORLD.views[to].area;
     const otherArea = nextArea !== this.areaId;
@@ -170,9 +170,9 @@ class AreaScene extends Phaser.Scene {
 
   pointWisp(g) {
     let p = null;
-    if (g?.dir) p = exitCentre(g.dir);
+    if (g?.dir) p = exitCentre(WORLD.views[this.state.viewId], g.dir);
     else if (g?.item) p = { x: g.item.x, y: g.item.y };
-    else if (g?.clearing) p = clearingCentre();
+    else if (g?.clearing) p = clearingCentre(WORLD.views[this.state.viewId]);
     if (p) this.wisp.pointToward(p.x, p.y);
     else this.wisp.pulse?.(); // "gentle pulse in place" (optional on the Wisp)
   }

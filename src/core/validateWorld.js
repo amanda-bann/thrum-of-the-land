@@ -3,6 +3,7 @@
 
 import { DIRS, FIRE_ROLES } from './state.js';
 import { CONSTELLATION_IDS } from '../data/constellations.js';
+import { SCREEN } from '../config/tuning.js';
 
 const WONDER_TYPES = ['stag', 'starMark', 'fireflies', 'wispPause'];
 const ROLES = [...FIRE_ROLES, 'branch', 'curiosity'];
@@ -32,6 +33,8 @@ export function validateWorld(world, { viewsPerArea = [5, 7], deadEnds = [1, 2],
       if (v.exits[v.unlock.dir]) errs.push(`${id}: unlock dir ${v.unlock.dir} clashes with an exit`);
     }
   }
+
+  for (const id of ids) errs.push(...artErrors(id, views[id].art));
 
   // Every connection is two-way (you can always turn back).
   for (const id of ids) for (const to of nb[id]) if (nb[to] && !nb[to].has(id)) errs.push(`${id} -> ${to} has no way back`);
@@ -87,5 +90,26 @@ export function validateWorld(world, { viewsPerArea = [5, 7], deadEnds = [1, 2],
   const flints = ids.flatMap((id) => views[id].items).filter((it) => it.role === 'flint');
   if (flints.some((f) => !f.hidden)) errs.push('flint must be hidden');
   for (const t of WONDER_TYPES) if (!wonderTypes.has(t)) errs.push(`no ${t} wonder`);
+  return errs;
+}
+
+// Checks a view's optional painted-art settings (src/shared/viewArt.js).
+function artErrors(id, art) {
+  if (!art) return [];
+  const errs = [];
+  if (typeof art.key !== 'string' || !/^[a-z0-9-]+$/.test(art.key)) errs.push(`${id}: art.key must be lowercase letters, digits and dashes`);
+  const isRect = (r) => r && ['x', 'y', 'w', 'h'].every((k) => Number.isFinite(r[k])) && r.w > 0 && r.h > 0;
+  if (art.target) {
+    const t = art.target; // centred on (x, y)
+    if (!isRect(t) || t.x - t.w / 2 < 0 || t.y - t.h / 2 < 0 || t.x + t.w / 2 > SCREEN.width || t.y + t.h / 2 > SCREEN.height) {
+      errs.push(`${id}: art.target must be a box inside the screen`);
+    }
+  }
+  for (const [dir, r] of Object.entries(art.exits ?? {})) {
+    if (!DIRS.includes(dir)) errs.push(`${id}: art.exits has a bad dir ${dir}`);
+    if (!isRect(r) || r.x < 0 || r.y < 0 || r.x + r.w > SCREEN.width || r.y + r.h > SCREEN.height) {
+      errs.push(`${id}: art.exits.${dir} must be a box inside the screen`);
+    }
+  }
   return errs;
 }
