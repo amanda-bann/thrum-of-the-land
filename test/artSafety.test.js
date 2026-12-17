@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { safeArtName, isLoopback, isTrustedArtRequest } from '../tools/art/safety.js';
+import { safeArtName, artTarget, isLoopback, isTrustedArtRequest } from '../tools/art/safety.js';
 import { ART } from '../tools/art/manifest.js';
 import { firelight } from '../src/art/nightGrade.js';
 
@@ -45,4 +45,12 @@ test('only the prep page itself may save: same origin plus the art header', () =
     { 'x-art-save': '1' },
     {},
   ]) assert.equal(isTrustedArtRequest(h), false, JSON.stringify(h));
+});
+
+test('artTarget maps only the two folders, with plain names', () => {
+  assert.ok(artTarget('art', 'a.png').endsWith('public/assets/art/a.png'));
+  assert.ok(artTarget('frames', 'f-1.png').endsWith('raw-art/flame-frames/f-1.png'));
+  for (const [d, n] of [['../x', 'a.png'], ['src', 'a.png'], ['art', '../a.png'], ['frames', 'a/b.png'], [undefined, 'a.png'], ['art', undefined]]) {
+    assert.equal(artTarget(d, n), null, `${d} ${n}`);
+  }
 });

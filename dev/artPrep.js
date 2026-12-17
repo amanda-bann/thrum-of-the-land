@@ -1,9 +1,10 @@
 // Dev-only art prep: crop each painting in tools/art/manifest.js to 1280x720, apply the night grade,
 // mist and vignette (palette.js NIGHT_GRADE), and a firelit version when `lit` is set. Saves through
 // the dev server's /__art/save endpoint (vite.config.js). Canvas re-encoding also drops photo metadata.
-import { ART } from '../tools/art/manifest.js';
+import { ART, PIECES } from '../tools/art/manifest.js';
 import { NIGHT_GRADE } from '../src/config/palette.js';
 import { gradeImageData, firelight } from '../src/art/nightGrade.js';
+import { alphaBounds, fitHeight } from '../src/art/cutout.js';
 import { SCREEN } from '../src/config/tuning.js';
 
 const W = SCREEN.width, H = SCREEN.height;
@@ -59,9 +60,9 @@ function litImage(night, lit) {
   return c;
 }
 
-async function save(name, c, type) {
+async function save(name, c, type, dir = 'art') {
   const blob = await new Promise((ok) => c.toBlob(ok, type, 0.88));
-  const res = await fetch(`/__art/save?name=${encodeURIComponent(name)}`, { method: 'POST', body: blob, headers: { 'X-Art-Save': '1' } });
+  const res = await fetch(`/__art/save?name=${encodeURIComponent(name)}&dir=${dir}`, { method: 'POST', body: blob, headers: { 'X-Art-Save': '1' } });
   return `${name}: ${res.status} ${await res.text()}`;
 }
 
@@ -93,6 +94,48 @@ for (const [key, entry] of Object.entries(ART)) {
     if (params.get('save') === '1') await btn.onclick(); // for saving from a headless browser
   } catch (e) {
     out.append(Object.assign(document.createElement('p'), { textContent: e.message }));
+  }
+}
+// Cut-out pieces: trim to the visible part, scale to the manifest height, grade if asked, keep the alpha.
+function pieceImage(img, entry) {
+  const src = document.createElement('canvas');
+  src.width = img.naturalWidth; src.height = img.naturalHeight;
+  const sx = src.getContext('2d', { willReadFrequently: true });
+  sx.drawImage(img, 0, 0);
+  const box = alphaBounds(sx.getImageData(0, 0, src.width, src.height).data, src.width, src.height);
+  if (!box) throw new Error('nothing visible (fully transparent)');
+  const size = fitHeight(box.w, box.h, entry.height);
+  const c = document.createElement('canvas');
+  c.width = size.w; c.height = size.h;
+  const x = c.getContext('2d');
+  x.imageSmoothingQuality = 'high';
+  x.drawImage(src, box.x, box.y, box.w, box.h, 0, 0, size.w, size.h);
+  if (entry.grade) {
+    const d = x.getImageData(0, 0, size.w, size.h);
+    gradeImageData(d.data);
+    x.putImageData(d, 0, 0);
+  }
+  return c;
+}
+
+for (const [key, entry] of Object.entries(PIECES)) {
+  let img;
+  try { img = await load(entry.source); } catch { continue; } // no photo yet: skip quietly
+  const h = document.createElement('h3');
+  h.textContent = key;
+  out.append(h);
+  try {
+    const c = pieceImage(img, entry);
+    c.style.cssText = 'display:inline-block;width:auto;max-width:100%;background:#444';
+    out.append(c);
+    const btn = document.createElement('button');
+    btn.textContent = `Save ${key}.png`;
+    const status = document.createElement('span');
+    btn.onclick = async () => { status.textContent = ' saving…'; status.textContent = ' ' + await save(`${key}.png`, c, 'image/png'); };
+    out.append(document.createElement('br'), btn, status);
+    if (params.get('save') === '1') await btn.onclick();
+  } catch (e) {
+    out.append(Object.assign(document.createElement('p'), { textContent: `${key}: ${e.message}` }));
   }
 }
 document.title = 'Art prep: ready';

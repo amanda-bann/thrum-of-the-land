@@ -11,6 +11,7 @@
   </head>
   <body>
     <p>Prepares the painted art listed in <code>tools/art/manifest.js</code>. "Save" writes the files into <code>public/assets/art/</code>.
+      Cut-out pieces (<code>raw-art/cutouts/&lt;key&gt;.png</code>) are trimmed, scaled and saved as PNGs with their transparency; pieces with no file yet are skipped.
       Add <code>?strength=0.4</code> to preview a different firelight strength (preview only; saving always uses the manifest), or <code>?save=1</code> to save straight away.</p>
     <div id="out"></div>
     <script type="module" src="/dev/artPrep.js"></script>

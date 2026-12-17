@@ -2,6 +2,9 @@
 // Sources live in raw-art/ (git-ignored). Outputs go to public/assets/art/:
 //   <key>.jpg       the night-graded background, 1280x720
 //   <key>-lit.jpg   the same with firelight, when `lit` is set
+// PIECES are transparent cut-outs of the user's photos (raw-art/cutouts/<key>.png), trimmed, scaled to `height`
+// px and saved as public/assets/art/<key>.png. `grade` night-grades them; flames are never graded.
+// The page quietly skips any piece whose file is missing. Heights are first guesses for a 520-px-wide ring at 1280x720.
 export const ART = {
   'a1-clearing': {
     // The empty fire ring, restyled with Firefly + Gemini 3.1 from the user's photo Campfire2.jpg, fire removed.
@@ -11,3 +14,15 @@ export const ART = {
     lit: { centre: [650, 465], radius: 420, strength: 0.8 }, // firelight, in 1280x720 space; centre is the ash bed. Strength is provisional until the user picks (0.6 / 0.8 / 1)
   },
 };
+
+const piece = (key, height, grade = true) => [key, { source: `raw-art/cutouts/${key}.png`, height, grade }];
+export const PIECES = Object.fromEntries([
+  piece('tinder-bed', 60),
+  piece('twig', 70),
+  piece('cone', 40),
+  piece('stick', 110),
+  piece('flint', 40),
+  piece('dirt-pile', 110),
+  piece('pail', 110),
+  ...[1, 2, 3, 4, 5, 6].map((n) => piece(`flame-${n}`, 260, false)),
+]);
