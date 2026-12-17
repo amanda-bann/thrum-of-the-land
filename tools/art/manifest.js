@@ -29,11 +29,13 @@ export const PIECES = Object.fromEntries([
 
 // The user's fire video. Only the first `maxSec` seconds show the fire alone; later frames show a person and a
 // campsite, so nothing past maxSec is ever exported (frameTimes caps it, and the page refuses any seek past it).
-export const FRAME_SOURCE = { file: 'raw-art/IMG_8156.MOV', maxSec: 10 };
+export const FRAME_SOURCE = { file: 'raw-art/IMG_8156.MOV', maxSec: 10, minStep: 0.1 };
 
-// Times from `from`, every `step`, never past min(to, maxSec), rounded to 0.1 s. Bad input gives [].
+// Times from `from`, every `step` (at least FRAME_SOURCE.minStep, so rounding never repeats a time and the loop stays short),
+// never past min(to, maxSec), rounded to 0.1 s. Bad input gives [].
 export function frameTimes(from, to, step, maxSec) {
   if (![from, to, step, maxSec].every(Number.isFinite) || step <= 0) return [];
+  step = Math.max(step, FRAME_SOURCE.minStep);
   const last = Math.min(to, maxSec), tenth = (t) => Math.round(t * 10) / 10;
   const times = [];
   for (let i = 0; ; i++) {

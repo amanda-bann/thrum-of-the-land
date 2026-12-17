@@ -22,15 +22,16 @@ How the greybox is put together, and the contracts that the scenes and shared mo
 ## Scene flow (keys in quotes)
 ```
 'Boot' --creates state--> 'Opening' --tap wisp--> launches 'Hud', starts 'Area1' { showTitle: true }
-'AreaN' --tap the clearing--> starts area.miniGame { areaId }
+'AreaN' --tap the clearing--> starts area.miniGame { areaId, mode: 'build' | 'putOut' }   (mode is read by 'Fire' only)
    'Fire' | 'ShelterStub' | 'TrackingStub'  --done--> learnSkill, starts 'AreaN' (state.viewId is still the clearing)
+      'Fire' on an art clearing returns with { fromFire: true }
    'StarSongStub' --done--> state.starSongDone = true, starts 'Ending'
 'AreaN' --step into a view of another area--> starts 'AreaM'
 'Ending' stops 'Hud'. After the ending, a tap restarts from 'Boot' with a fresh state.
 ```
 - `HudScene` is last in the scene list, so it always draws on top. It's launched once, by Opening, and keeps running across `scene.start` calls.
 - Phaser's `globalTopOnly` is on, so a full-screen interactive shape in the HUD (the open satchel) blocks taps to the scenes below.
-- Fades: use `this.cameras.main.fadeOut/fadeIn` with `FADE` timings.
+- Fades: use `this.cameras.main.fadeOut/fadeIn` with `FADE` timings. On art clearings, the switch between 'AreaN' and 'Fire' has no camera fade (only the wisp, exits and ring hint fade, via `fadeChrome`; `fromFire` makes AreaScene fade them back in). Greybox clearings keep the camera fades.
 
 ## Dev shortcuts
 With `npm run dev`, Boot reads URL parameters to jump anywhere: `?start=Fire&kit=1`, `?view=a2-start&skills=flame`, `?start=Ending&curios=1`. See the header of `src/scenes/BootScene.js`. A production build ignores them.
@@ -61,7 +62,7 @@ For the current view: the sky (tinted per area), the ground, the layers in depth
 - **Tap an exit:** the wisp drifts toward that exit, fade out, `move`, redraw, fade in. Navigation is locked while a fade or a `wispPause` is running.
 - **Tap the wisp:** `guide()`. A `{ dir }` result points toward that exit, `{ item }` toward the item, and `{ clearing }` toward the clearing target. `null` means a gentle pulse in place.
 - **On entering a view:** if `flintHint()` returns an item, the wisp hovers near it. Otherwise the wisp returns to its resting spot.
-- **Tap the clearing target:** in area 1 before the fire, if `missingFireRoles` isn't empty, draw outlines of the missing roles above the target and have the wisp point the way (`guide()`). Otherwise fade and start the area's mini-game. Once the skill is learned, the clearing shows it's done (area 1: the fire, sized by `fireExtraFuel`) and tapping does nothing.
+- **Tap the clearing target:** in area 1 before the fire, if `missingFireRoles` isn't empty, draw outlines of the missing roles above the target and have the wisp point the way (`guide()`). Otherwise fade and start the area's mini-game. Once the skill is learned, the clearing shows it's done (area 1: the fire, sized by `fireExtraFuel`) and tapping the burning fire starts putting it out (`FireScene` mode `'putOut'`). After it's out, the ring isn't tappable.
 - **Opening title:** with `{ showTitle: true }`, the game's title glows faintly at the bottom, then fades on the first move or after `FADE.openingTitleHoldMs`.
 
 ## Art views (painted art, `src/shared/viewArt.js`)
@@ -71,6 +72,7 @@ A view may carry `art: { key, lit?, front?, target?, exits? }`. When its image h
 - **On a lit art clearing**, the fire is drawn by `FireView` (see "The fire in the ring" below), which has its own glow.
 - **Boot also preloads the fire art** (`fireArtImages()`): the cut-out pieces and `flame-1`..`flame-6`. A missing file logs a console error and nothing breaks: that piece is a grey shape, and the flame is the stand-in.
 - **Making the images:** list the painting in `tools/art/manifest.js` (source in `raw-art/`, a 16:9 crop, optional firelight), run `npm run dev`, open `/dev/art.html` and press Save. The page crops to 1280x720, applies the night grade (`NIGHT_GRADE` in `palette.js`, `src/art/nightGrade.js`), mist and vignette, and the firelight (`FIRE_LIGHT`), then writes the files through a dev-only endpoint that accepts plain names from this computer only. Re-encoding drops the photo's metadata (location included). `validateWorld` checks the `art` fields, and `test/world.test.js` checks that every named file exists.
+- **Raw art stays private:** `raw-art/` holds the user's photos and video, so the dev server answers 403 to any request for it from another device (phone tests with `--host`); this computer still reads it (`isRawArtPath` in `tools/art/safety.js`, middleware in `vite.config.js`).
 - **Cut-outs** (transparent PNGs of the user's fire materials) are listed as `PIECES` in `tools/art/manifest.js`. The prep page (`/dev/art.html`) trims each one, sizes it to its height (first guesses for now), night-grades it (the flames are not graded) and saves it to `public/assets/art/`. A piece with no source file is skipped quietly. The same page's save endpoint takes `?dir=art` or `?dir=frames` (`raw-art/flame-frames/`), and nothing else.
 - **Flame frames:** `/dev/frames.html` exports frames from the user's fire video into `raw-art/flame-frames/`. It only reads the first 10 seconds (`FRAME_SOURCE` in `tools/art/manifest.js`), and every seek is limited to that.
 - **Headless screenshots:** headless Chrome never finishes the camera fade, so area views come out dim. For a screenshot, set `cam.fadeIn(1)` in `AreaScene.fadeIn` temporarily and put it back.

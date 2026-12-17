@@ -75,7 +75,7 @@ All four are wordless, and none can be collected or failed.
 2. **Build the kindling:** tap twigs and cones to lean them into a small teepee.
 3. **Strike a spark:** tap the flint as a glow sweeps past. A miss makes a small spark that fizzles, and you try again.
 4. **Breathe on it:** press and hold to blow softly. A glow meter rises. Hold too long and the ember dims (it never goes out), so you let go and try again.
-5. **Feed the flame:** tap larger sticks to add them. The fire grows and lights up the clearing, the flame skill mark lights up, and the way to area 2 opens.
+5. **Feed the flame:** tap larger sticks to add them. The fire grows and lights up the clearing, the flame skill mark lights up. The way to area 2 opens only once the fire is put out (see "Putting it out").
 
 **Where it plays (built 2026-12-16):** all five steps play in the painted fire ring itself, with stand-in pieces and flames until the user's art is in.
 

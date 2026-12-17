@@ -19,3 +19,12 @@ test('the video source is capped at 10 seconds', () => {
   assert.equal(FRAME_SOURCE.maxSec, 10);
   assert.equal(FRAME_SOURCE.file, 'raw-art/IMG_8156.MOV');
 });
+
+test('frameTimes clamps tiny steps so there are no duplicates and no endless loop', () => {
+  const base = frameTimes(0, 1, 0.1, 10);
+  assert.deepEqual(frameTimes(0, 1, 0.01, 10), base);
+  const t0 = Date.now();
+  assert.deepEqual(frameTimes(0, 1, 1e-9, 10), base);
+  assert.ok(Date.now() - t0 < 1000);
+  assert.equal(new Set(frameTimes(0, 1, 0.01, 10)).size, base.length);
+});

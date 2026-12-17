@@ -71,7 +71,7 @@ The first fire plan is built (docs/superpowers/plans/2026-12-16-first-fire.md), 
 
 **Flame frames:**
 - 21 candidate frames from the first 10 seconds of the user's fire video (every half second) are in `raw-art/flame-frames/`.
-- The user picks 4–6, restyles them (the style recipe below, made for the night scene), and cuts them out as `flame-1` to `flame-6`. The same prep page handles them.
+- The user picks 4–6, restyles them (the style recipe below, made for the night scene), and cuts them out as `flame-1` to `flame-6`, saved as `raw-art/cutouts/flame-N.png` (e.g. `flame-1.png`). The same prep page handles them. Pick from 0.0 to 9.5 s: the 10.0 s frame (`flame-src-100.png`) is where the camera starts tilting toward the tent.
 
 ## Style recipe
 
