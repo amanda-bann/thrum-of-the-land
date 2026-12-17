@@ -8,6 +8,12 @@ A LoFi, no-stress first-person journey through a dark, mysterious forest: a will
 ## Jam priority (decided 2026-12-16)
 For the jam, polish comes before breadth: **the walk through the woods and the fire must be really good**, with **all three fires** (teepee, log cabin, Swedish torch) built in the painted fire ring, with painted flames. The materials come from the user's own photos (lichen, needles, sticks, pine cones and so on), cut out and reused. **Shelter, tracking and the rest are stretch goals:** built only if the fire is finished first. What is finished should be really good, not a lot of half-done parts.
 
+**The jam version ends after the fires** (decided 2026-12-16):
+- You build **all three fires**. The **Swedish torch comes last** and can only be built once the teepee and the log cabin are done.
+- With the Swedish torch burning, a **tea kettle appears**; you hang it over the fire and make tea. That's the end of the jam game.
+- The ending is the fire flickering and crackling, a quiet "ready for the next adventure" moment (more adventures to come).
+- The star ending, shelter and tracking wait for after the jam.
+
 ## Setting (decided 2026-12-16)
 A **Rocky Mountain montane mixed conifer forest, with aspen stands and meadows**: lodgepole and ponderosa pine, Douglas-fir, Engelmann spruce and subalpine fir, with aspens mixed in, plus open meadows and forest edges. Every plant, material and animal sign should belong here (the 9 tracked animals are Rocky Mountain species, see "Full game direction"). Photos for the art should show this kind of forest; trees from elsewhere (oaks, maples, eastern hardwoods, paper birch) break the setting.
 
