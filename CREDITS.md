@@ -13,7 +13,8 @@ Status: started 2026-12-16. No art, sound or font files are in the game yet.
 
 | Asset | Made by | How | Licence | Used in |
 |---|---|---|---|---|
-| Scene art (backgrounds and cut-out layers) | [your name] (original photos) | Restyled as gouache with AI: Adobe Firefly (or the tool finally used; record it here) | My own work | All areas |
+| Scene art (backgrounds and cut-out layers) | [your name] (original photos) | Restyled as gouache with AI: Adobe Firefly using the partner model Google Gemini 3.1 (Nano Banana 2) | My own work | All areas |
+| First clearing (`public/assets/art/a1-clearing*.jpg`) | [your name] (original photo of a campfire ring) | Restyled with Firefly + Gemini 3.1 (matching the forest-edge style key), fire removed with the same model, then cropped, night-graded and firelit in code (`dev/art.html`) | My own work | Area 1, first clearing |
 | Sky, stars, mist, wisp, fire, fireflies | Made in code | No images | Part of the game's code | Everywhere |
 
 ## Music and sound
@@ -47,7 +48,7 @@ For anything not made by me: art, photos, music, sounds or fonts. Record the sou
 
 itch.io asks each project to disclose generative AI by type on its edit page. Keep these answers in step with the tables above:
 
-- **Graphics:** yes. My own photos restyled with Adobe Firefly (or the tool finally used).
+- **Graphics:** yes. My own photos restyled with Adobe Firefly using Google Gemini 3.1 (Nano Banana 2). Before release, check that Firefly's and Google's terms allow commercial use of images made with partner models.
 - **Code:** yes. Written with Claude Code.
 - **Sound:** *(decide once the music and sounds are chosen)*
 - **Text and dialogue:** *(decide; the game has very little text)*

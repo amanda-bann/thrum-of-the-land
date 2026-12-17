@@ -56,3 +56,6 @@ export const NIGHT_GRADE = {
   mist: { color: 0xa5d4f1, peakAlpha: 0.16, y0: 330, y1: 560 }, // a band, strongest in the middle
   vignette: { inner: 0.35, outer: 0.95, alpha: 0.55 }, // radii as fractions of the screen height, centred at (640, 396)
 };
+
+// Firelight on painted art once the fire is lit: from the fire's heart near the ring to the fire colour at the edge.
+export const FIRE_LIGHT = { heart: 0xf2a93b, edge: 0xd25a2a, gain: 2.2 }; // palette v2 fire heart and fire; gain brightens the tint

@@ -1,0 +1,37 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { safeArtName, isLoopback } from '../tools/art/safety.js';
+import { ART } from '../tools/art/manifest.js';
+import { firelight } from '../src/art/nightGrade.js';
+
+test('safeArtName accepts plain art names only', () => {
+  assert.equal(safeArtName('a1-clearing.jpg'), true);
+  assert.equal(safeArtName('a1-clearing-front.png'), true);
+  for (const bad of ['../x.png', 'a/b.png', 'x.js', 'X.png', '.png', 'a1.jpg/..', '', undefined]) {
+    assert.equal(safeArtName(bad), false, String(bad));
+  }
+});
+
+test('isLoopback only trusts this machine', () => {
+  for (const ok of ['127.0.0.1', '::1', '::ffff:127.0.0.1']) assert.equal(isLoopback(ok), true, ok);
+  for (const no of ['192.168.1.20', '::ffff:192.168.1.20', '10.0.0.5', '', undefined]) assert.equal(isLoopback(no), false, String(no));
+});
+
+test('firelight warms near the fire and fades to nothing at the radius', () => {
+  const lit = { centre: [0, 0], radius: 100, strength: 0.55 };
+  const near = firelight(120, 120, 120, 0, lit);
+  assert.ok(near[0] > 120 && near[0] > near[2]); // warmer: more red than blue
+  assert.deepEqual(firelight(120, 120, 120, 100, lit), [120, 120, 120]);
+  assert.deepEqual(firelight(120, 120, 120, 250, lit), [120, 120, 120]);
+  const pale = firelight(200, 200, 200, 20, lit)[0] - 200;
+  const dark = firelight(30, 30, 30, 20, lit)[0] - 30;
+  assert.ok(pale > dark); // pale stones catch more light than dark ground
+  assert.ok(firelight(250, 250, 250, 0, lit).every((v) => v <= 255));
+});
+
+test('every manifest crop is 16:9 and inside its source size', () => {
+  const { crop, sourceSize } = ART['a1-clearing'];
+  assert.ok(Math.abs(crop.w / crop.h - 16 / 9) / (16 / 9) < 0.005);
+  assert.ok(crop.x >= 0 && crop.y >= 0);
+  assert.ok(crop.x + crop.w <= sourceSize.w && crop.y + crop.h <= sourceSize.h);
+});
