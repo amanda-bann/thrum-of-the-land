@@ -1,6 +1,6 @@
 # Art process: photos to gouache
 
-Decided 2026-12-16. Status: **the first clearing is painted and phone-tested; next is the first fire plan.**
+Decided 2026-12-16. Status: **the first clearing is painted and phone-tested; the first fire is built with stand-ins, and its art is waiting on the user.**
 
 ## The decision
 
@@ -62,7 +62,16 @@ Notes from the user's two fire photos and their paintings (`Campfire.jpg`, a nig
 
 ## Next step
 
-Run the first fire plan (docs/superpowers/plans/2026-12-16-first-fire.md). The user takes the material photos (list in the design doc) and paints 4–6 flame frames once they are exported.
+The first fire plan is built (docs/superpowers/plans/2026-12-16-first-fire.md), with grey and stand-in pieces. What's left is the user's art.
+
+**Cut-outs (fire materials):**
+- The user cuts out each photo as a transparent PNG named by its key (`tinder-bed`, `twig`, `cone`, `stick`, `flint`, `dirt-pile`, `pail`) into `raw-art/cutouts/`. The list is in the design doc.
+- Open `/dev/art.html`. It trims each piece, sizes it, night-grades it (the flames are not graded), and saves it to `public/assets/art/`. A piece with no source file is skipped.
+- The piece heights in `tools/art/manifest.js` are first guesses. Check them against the ring on the phone.
+
+**Flame frames:**
+- 21 candidate frames from the first 10 seconds of the user's fire video (every half second) are in `raw-art/flame-frames/`.
+- The user picks 4–6, restyles them (the style recipe below, made for the night scene), and cuts them out as `flame-1` to `flame-6`. The same prep page handles them.
 
 ## Style recipe
 

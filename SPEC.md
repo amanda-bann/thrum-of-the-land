@@ -77,6 +77,10 @@ All four are wordless, and none can be collected or failed.
 4. **Breathe on it:** press and hold to blow softly. A glow meter rises. Hold too long and the ember dims (it never goes out), so you let go and try again.
 5. **Feed the flame:** tap larger sticks to add them. The fire grows and lights up the clearing, the flame skill mark lights up, and the way to area 2 opens.
 
+**Where it plays (built 2026-12-16):** all five steps play in the painted fire ring itself, with stand-in pieces and flames until the user's art is in.
+
+**Putting it out (built 2026-12-16):** while the fire burns, the clearing's exits are closed, and tapping the fire starts putting it out: **dirt** (tap the pile), **water** (tap the pail), **stir** (press and hold), then **feel** with the back of your hand (press and hold). Two rounds, and the first feel finds it still warm. Nothing is timed and nothing can fail. Once it's cold, the exits open.
+
 **Satchel:** a small satchel icon next to the skill marks. Tapping it opens a "nature table" view of everything you've gathered, both useful items and curiosities. It's view-only: no sorting and no dragging.
 
 ## Full game direction (decided 2026-12-15, not built yet)

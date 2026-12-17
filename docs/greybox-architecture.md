@@ -34,9 +34,12 @@ How the greybox is put together, and the contracts that the scenes and shared mo
 
 ## Dev shortcuts
 With `npm run dev`, Boot reads URL parameters to jump anywhere: `?start=Fire&kit=1`, `?view=a2-start&skills=flame`, `?start=Ending&curios=1`. See the header of `src/scenes/BootScene.js`. A production build ignores them.
+- `&skills=flame` now means the area 1 fire is **lit and burning**: its clearing has no exits until the fire is put out.
+- `&out=1` (with `skills=flame`): the fire has been put out, so the exits are back.
+- `&mode=putOut` (with `start=Fire`): put the fire out instead of building it. It's used only when no mode is passed in.
 
 ## State
-One object from `createGameState(WORLD)`, kept in the registry: `getGame(scene)`. Fields: `viewId`, `started`, `satchel`, `curiosities`, `taken`, `skills`, `visits`, `wonders.{seen,traced}`, `fireLit`, `fireExtraFuel`, `starSongDone`, `muted`. See the header of `src/core/state.js` for the world schema and the helper functions (`move`, `exitsOf`, `lockedExit`, `visibleItems`, `gather`, `satchelContents`, `missingFireRoles`, `extras`, `learnSkill`, `markWonder`, `guide`, `flintHint`).
+One object from `createGameState(WORLD)`, kept in the registry: `getGame(scene)`. Fields: `viewId`, `started`, `satchel`, `curiosities`, `taken`, `skills`, `visits`, `wonders.{seen,traced}`, `fireLit`, `fireOut`, `fireExtraFuel`, `starSongDone`, `muted`. See the header of `src/core/state.js` for the world schema and the helper functions (`move`, `exitsOf`, `lockedExit`, `visibleItems`, `gather`, `satchelContents`, `missingFireRoles`, `extras`, `learnSkill`, `markFireLit`, `markFireOut`, `fireStateOf`, `markWonder`, `guide`, `flintHint`).
 
 ## World data (`src/data/world.js`)
 Exports `WORLD` in the shape described in `src/core/state.js`, plus these view fields:
@@ -65,9 +68,22 @@ For the current view: the sky (tinted per area), the ground, the layers in depth
 A view may carry `art: { key, lit?, front?, target?, exits? }`. When its image has loaded, `ViewRenderer` draws it in place of the grey sky, ground and `layers` (keep the `layers`: they're the fallback if the image fails to load).
 - **Images** live in `public/assets/art/`: `<key>.jpg`, plus `<key>-lit.jpg` (`lit: true`), shown once the clearing's skill is learned. An optional overlay `<key>-front.png` / `<key>-lit-front.png` (`front: true`) is drawn over the fire; none exists yet. Boot preloads them all (`artImages(WORLD)`).
 - **`target`** (centred box, like `LAYOUT.clearingTarget`) is the clearing's invisible tap area and the fire's position. **`exits`** (top-left boxes, like `LAYOUT.exits`) move exits for this view. Use `exitRect(view, dir)` and `clearingRect(view)`, or `exitCentre(view, dir)` and `clearingCentre(view)` from `ViewRenderer`.
-- **On a lit art clearing**, a soft additive glow in `FIRE_COLOR` flickers over the fire (`FIRE.finalFire.glow`).
+- **On a lit art clearing**, the fire is drawn by `FireView` (see "The fire in the ring" below), which has its own glow.
+- **Boot also preloads the fire art** (`fireArtImages()`): the cut-out pieces and `flame-1`..`flame-6`. A missing file logs a console error and nothing breaks: that piece is a grey shape, and the flame is the stand-in.
 - **Making the images:** list the painting in `tools/art/manifest.js` (source in `raw-art/`, a 16:9 crop, optional firelight), run `npm run dev`, open `/dev/art.html` and press Save. The page crops to 1280x720, applies the night grade (`NIGHT_GRADE` in `palette.js`, `src/art/nightGrade.js`), mist and vignette, and the firelight (`FIRE_LIGHT`), then writes the files through a dev-only endpoint that accepts plain names from this computer only. Re-encoding drops the photo's metadata (location included). `validateWorld` checks the `art` fields, and `test/world.test.js` checks that every named file exists.
+- **Cut-outs** (transparent PNGs of the user's fire materials) are listed as `PIECES` in `tools/art/manifest.js`. The prep page (`/dev/art.html`) trims each one, sizes it to its height (first guesses for now), night-grades it (the flames are not graded) and saves it to `public/assets/art/`. A piece with no source file is skipped quietly. The same page's save endpoint takes `?dir=art` or `?dir=frames` (`raw-art/flame-frames/`), and nothing else.
+- **Flame frames:** `/dev/frames.html` exports frames from the user's fire video into `raw-art/flame-frames/`. It only reads the first 10 seconds (`FRAME_SOURCE` in `tools/art/manifest.js`), and every seek is limited to that.
 - **Headless screenshots:** headless Chrome never finishes the camera fade, so area views come out dim. For a screenshot, set `cam.fadeIn(1)` in `AreaScene.fadeIn` temporarily and put it back.
+
+## The fire in the ring
+- **`fireLook(f, FIRE)`** (`src/core/fireLook.js`, pure) turns the fire's state into what to show: `{ tinder, kindling, ember, emberOn, flame, light, fuel }`.
+- **`FireView`** (`src/shared/FireView.js`) draws the ring's contents (pieces, ember, flames, glow, steam, wet ash) from that look. `setLook(look, { snap })` and `setHeat(h)` (1 burning, 0 cold) drive it, and `update(time, delta)` runs its motion. Both `FireScene` and the walking scene use it, so the fire looks the same in both. Pieces use their cut-out if the texture exists, otherwise a grey shape.
+- **`renderView` takes `fire: 'none' | 'burning' | 'out'`** (area 1 only, from `fireStateOf(state)`) and returns `fireView`. The caller (`AreaScene`) calls `fireView.update` every frame and destroys it before the view.
+  - **burning:** the firelit painting and a snapped `FireView`. No exits. Tapping the ring starts `Fire` with `mode: 'putOut'`.
+  - **out:** the unlit painting, a cold ash bed, the exits back, and the ring isn't tappable.
+- **`FireScene`** has two modes, passed as `{ areaId, mode }`: `'build'` (the five steps) and `'putOut'` (dirt, water, stir, feel, two rounds; rules in `src/core/putOutRules.js`, settings in `PUT_OUT`). Each round cools the fire (`heatOf`). The last feel marks the fire out (`markFireOut`) and returns to the clearing.
+- **No fade on art clearings:** `FireScene` draws the same painting in the same place, so on an art clearing the switch between walking and building uses no camera fade (the walking scene fades its exits and the wisp instead, with `Wisp.setFade`). The greybox keeps the camera fades.
+- **Burning means closed exits:** `exitsOf` returns nothing for the clearing while the fire burns, so `move` and the wisp's route (`firstStepToward`) are closed too. `guide` says `{ putOut: true }` there.
 
 ## Wisp API (`src/shared/Wisp.js`)
 ```js
@@ -106,6 +122,6 @@ w.destroy()                                     // on leaving the view
 Three skill marks (flame, shelter, footprint) as grey squares with small labels, lit (`GREY.hudOn`) once learned. A satchel icon that opens the "nature table": a dimmed full-screen panel with a grid of everything in `satchelContents()`, coloured by role and named. It's view-only, and a tap anywhere closes it. A mute button toggles `scene.sound.mute` and `state.muted` (there's no sound yet). All three redraw on the `STATE_CHANGED` game event.
 
 ## Mini-games
-- **Fire** (`FireScene`): the 5 steps from SPEC.md using `src/core/fireRules.js`, with step prompts drawn as shapes rather than words wherever possible (a small text hint is fine in the greybox). On `done`: set `fireLit`, set `fireExtraFuel = f.extraFuel`, `learnSkill('flame')`, `changed()`, hold the lit fire briefly, then fade back to 'Area1'.
+- **Fire** (`FireScene`): in `'build'` mode, the 5 steps from SPEC.md using `src/core/fireRules.js`, drawn in the painted ring (see "The fire in the ring"). Step prompts are shapes rather than words wherever possible (a small text hint is fine). On `done`: set `fireLit`, set `fireExtraFuel = f.extraFuel`, `learnSkill('flame')`, `changed()`, hold the lit fire briefly, then back to 'Area1'. In `'putOut'` mode, it puts the fire out and then calls `markFireOut`.
 - **Stubs** (`ShelterStub`, `TrackingStub`, `StarSongStub`): a grey stand-in for the mini-game and one labelled target. One tap completes it.
 - **Ending** (`EndingScene`): beneath the stag (a grey silhouette), the curiosities you found are laid out in a row. Then a glow fills the screen, with `navigator.vibrate` where available and a gentle camera shake, and the view drifts upward into a sky of stars (in `STAR_COLOR`, including the three constellations). It's wordless. After it settles, a tap starts 'Boot' again.
