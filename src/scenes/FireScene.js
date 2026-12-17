@@ -9,25 +9,26 @@
 //
 // Putting out (mode 'putOut', src/core/putOutRules.js): the built fire burns in the ring, with the dirt pile and its
 // shovel to the left and the pail to the right. Tap the dirt (a scoop arcs onto the fire), tap the pail (water pours
-// and steam rises), press and hold to stir, press and hold to feel for heat. The first feel finds it still warm and
-// sends you round again; the second finds it cold: the fire is out, and it's back to the clearing. The fire dies
+// and steam rises), press and hold to stir, press and hold to feel for heat. In the first round, embers glow under
+// the ash as you stir and feel: still warm, so round again. In the last they're grey: it's cold, the fire is out,
+// and it's back to the clearing. The fire dies
 // down through the steps (FireView.setHeat(heatOf(...))) and the firelit painting fades with it. Holds end like the
 // breath does: a finger lifted anywhere, the window blurred or the page hidden, and their progress is kept.
 //
 // Dev only (npm run dev): &step=kindling|spark|breath|feed|done fast-forwards to that step,
 // and &hold=1 starts holding on the breath step, so headless screenshots can show every step.
-// &mode=putOut (with ?start=Fire) puts the fire out instead of building it.
+// &mode=putOut (with ?start=Fire) puts the fire out instead of building it; with it, &step=stir|feel|... and &round=2
+// start partway through.
 import Phaser from 'phaser';
-import { FIRE, RULES, FADE, SCREEN, LAYOUT, DEPTH, PUT_OUT, GLOW_TEXTURE } from '../config/tuning.js';
-import { GREY, AREA_TINT, ROLE_COLOR, FIRE_UI, FIRE_COLOR } from '../config/palette.js';
+import { FIRE, RULES, FADE, SCREEN, LAYOUT, DEPTH, PUT_OUT } from '../config/tuning.js';
+import { GREY, AREA_TINT, ROLE_COLOR, FIRE_UI } from '../config/palette.js';
 import { createFire, tap, holdStart, holdEnd, tick, FIRE_STEPS } from '../core/fireRules.js';
-import { createPutOut, putOutTap, putOutHoldStart, putOutHoldEnd, putOutTick, heatOf } from '../core/putOutRules.js';
+import { createPutOut, putOutTap, putOutHoldStart, putOutHoldEnd, putOutTick, heatOf, emberShow } from '../core/putOutRules.js';
 import { fireLook } from '../core/fireLook.js';
 import { markFireLit, markFireOut } from '../core/state.js';
 import { WORLD } from '../data/world.js';
 import { getGame, changed } from '../shared/gameState.js';
 import { FireView } from '../shared/FireView.js';
-import { TEX_GLOW } from '../shared/glowTexture.js';
 import { resolveViewArt, clearingRect, FIRE_PIECE } from '../shared/viewArt.js';
 import { addRingMarker } from '../shared/ringMarker.js';
 import { markerStyle } from '../shared/ViewRenderer.js';
@@ -92,6 +93,7 @@ export class FireScene extends Phaser.Scene {
     });
 
     if (this.putOut) {
+      if (import.meta.env.DEV) this.applyDevPutOutStep(new URLSearchParams(location.search));
       this.refreshPutOut();
     } else {
       if (import.meta.env.DEV) this.applyDevStep(new URLSearchParams(location.search));
@@ -180,7 +182,7 @@ export class FireScene extends Phaser.Scene {
   }
 
   // Putting out: the built fire (as the walking scene shows it), the dirt pile with its shovel, the pail, the
-  // stirring stick and the hand. The dirt and pail use their cut-outs when they exist, grey shapes otherwise.
+  // stirring stick. The dirt and pail use their cut-outs when they exist, grey shapes otherwise.
   drawPutOut() {
     const d = DEPTH.items;
     const fv = this.fireView = new FireView(this, this.ring, { depth: d + 1 });
@@ -235,10 +237,6 @@ export class FireScene extends Phaser.Scene {
     this.stirStick.setOrigin(0.5, 1).setDepth(d + 2).setVisible(false);
     this.stirPhase = 0;
 
-    // The hand: an outline that hovers over the ashes, lowering while you hold to feel for heat.
-    this.hand = this.add.graphics().setDepth(d + 2).setVisible(false);
-    drawHandOutline(this.hand, PV.hand, s);
-    this.handDown = 0;
   }
 
   // Show or hide each piece to match the current step; the fire drawing follows fireLook().
@@ -254,7 +252,7 @@ export class FireScene extends Phaser.Scene {
     this.hint.setText(HINTS[f.done ? 'done' : f.step]);
   }
 
-  // Putting out: the hint, the stick and the hand for the current step.
+  // Putting out: the hint, the stick and the embers for the current step.
   refreshPutOut() {
     const P = this.p;
     let hint = PUT_OUT_HINTS[P.step];
@@ -262,7 +260,7 @@ export class FireScene extends Phaser.Scene {
     else if (P.step === 'dirt' && P.warmFelt && P.round > 1) hint = PUT_OUT_HINTS.warm;
     this.hint.setText(hint);
     this.stirStick.setVisible(!P.done && P.step === 'stir');
-    this.hand.setVisible(!P.done && P.step === 'feel');
+    this.fireView.setEmbers(emberShow(P, PUT_OUT)); // option B: they show the heat
   }
 
   // --- input ---------------------------------------------------------------
@@ -373,23 +371,12 @@ export class FireScene extends Phaser.Scene {
     }
   }
 
-  // Round 1's feel: a soft warm glow swells over the ashes and fades ("still warm").
-  warmPulse() {
-    const w = PV.warmPulse;
-    const r = (w.radius * this.fireView.s) / GLOW_TEXTURE.r;
-    const glow = this.add.image(this.ring.x, this.fireView.bedY, TEX_GLOW).setTint(FIRE_COLOR)
-      .setBlendMode(Phaser.BlendModes.ADD).setDepth(DEPTH.items + 2).setAlpha(0).setScale(r / 2);
-    this.tweens.add({ targets: glow, alpha: w.alpha, duration: w.ms / 2, yoyo: true, ease: 'Sine.easeInOut', onComplete: () => glow.destroy() });
-    this.tweens.add({ targets: glow, scale: r, duration: w.ms, ease: 'Sine.easeOut' });
-  }
-
   // The rules moved on by themselves (a hold finished its step): the hold is over, so a fresh press is needed.
   putOutStepChanged(prevStep) {
     const P = this.p;
     this.holdPointer = null;
     this.applyHeat();
     if (P.done) { this.putOutDone(); return; }
-    if (prevStep === 'feel') this.warmPulse();
     this.refreshPutOut();
   }
 
@@ -422,14 +409,6 @@ export class FireScene extends Phaser.Scene {
       const ty = this.fireView.bedY + Math.sin(this.stirPhase) * st.ry * s;
       this.stirStick.setPosition(tx, ty).setRotation(Math.atan2(-st.len, st.lean * st.len) + Math.PI / 2)
         .setAlpha(P.holding ? 1 : st.restAlpha);
-    }
-    if (this.hand.visible) {
-      const h = PV.hand;
-      const want = P.holding ? 1 : 0;
-      this.handDown += (want - this.handDown) * Math.min(1, dt * h.follow);
-      const bob = Math.sin((TAU * time) / 1000 / h.bobSec) * h.bobPx;
-      this.hand.setPosition(this.ring.x, this.fireView.bedY + (h.dy + this.handDown * h.lowerPx + bob) * s)
-        .setAlpha(h.restAlpha + (h.holdAlpha - h.restAlpha) * this.handDown);
     }
   }
 
@@ -511,6 +490,16 @@ export class FireScene extends Phaser.Scene {
 
   // --- dev ------------------------------------------------------------------
 
+  // Putting out: &step=dirt|water|stir|feel and &round=1|2 start there (the fire already died down that far).
+  applyDevPutOutStep(params) {
+    const P = this.p;
+    const step = params.get('step');
+    const round = Number(params.get('round') ?? 1);
+    if (PUT_OUT.steps.includes(step)) P.step = step;
+    if (round > 1 && round <= PUT_OUT.rounds) { P.round = round; P.warmFelt = true; }
+    this.fireView.setHeat(heatOf(P, PUT_OUT), { snap: true });
+  }
+
   applyDevStep(p) {
     const want = p.get('step');
     if (!want) return;
@@ -525,21 +514,4 @@ export class FireScene extends Phaser.Scene {
     if (want === 'breath' && p.get('hold')) holdStart(f);
     if (f.done) this.finish();
   }
-}
-
-// A stand-in hand outline (back of the hand, fingers toward the fire's far side), centred on (0, 0), until art.
-// The proportions inside describe the placeholder drawing only.
-function drawHandOutline(g, cfg, s) {
-  const w = cfg.w * s, h = cfg.h * s;
-  g.lineStyle(cfg.stroke * s, GREY.outline, 1);
-  const palmH = h * 0.5, palmW = w * 0.78;
-  g.strokeRoundedRect(-palmW / 2, 0, palmW, palmH, palmW * 0.22);
-  const fingers = [0.42, 0.5, 0.48, 0.36]; // finger lengths as shares of h
-  const fw = palmW / 4;
-  fingers.forEach((len, i) => {
-    const x = -palmW / 2 + i * fw + fw * 0.1;
-    g.strokeRoundedRect(x, -len * h + fw * 0.4, fw * 0.8, len * h, fw * 0.4);
-  });
-  g.lineBetween(palmW / 2, palmH * 0.35, w / 2 + w * 0.12, palmH * 0.05); // the thumb
-  g.lineBetween(palmW / 2, palmH * 0.75, w / 2 + w * 0.12, palmH * 0.05);
 }

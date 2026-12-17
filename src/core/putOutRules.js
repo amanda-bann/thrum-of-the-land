@@ -63,3 +63,11 @@ export function heatOf(p, cfg) {
   const progress = (p.round - 1) * perRound + idx + partial;
   return Math.max(0, 1 - progress / (cfg.rounds * perRound));
 }
+
+// What the embers under the ash show (the user's heat check, option B, 2026-12-17): nothing while you shovel
+// and pour; on the stir and feel steps, glowing embers in every round before the last ("still warm"), and grey
+// ones in the last round (cold); nothing once it's out.
+export function emberShow(p, cfg) {
+  if (p.done || !HOLD_STEPS.includes(p.step)) return 'none';
+  return p.round < cfg.rounds ? 'warm' : 'cold';
+}

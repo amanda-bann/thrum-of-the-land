@@ -38,6 +38,7 @@ With `npm run dev`, Boot reads URL parameters to jump anywhere: `?start=Fire&kit
 - `&skills=flame` now means the area 1 fire is **lit and burning**: its clearing has no exits until the fire is put out.
 - `&out=1` (with `skills=flame`): the fire has been put out, so the exits are back.
 - `&mode=putOut` (with `start=Fire`): put the fire out instead of building it. It's used only when no mode is passed in.
+  - With it, `&step=dirt|water|stir|feel` and `&round=2` start partway through, e.g. `?start=Fire&skills=flame&mode=putOut&step=feel&round=2`.
 - `&marker=outline`: the ring marker as a thin blue outline instead of the glow, so the user can compare the two (`markerStyleFrom` in `viewArt.js`).
 
 ## State
@@ -84,7 +85,7 @@ A view may carry `art: { key, lit?, front?, target?, exits? }`. When its image h
 - **`FireView`** (`src/shared/FireView.js`) draws the ring's contents (pieces, ember, flames, glow, steam, wet ash) from that look. `setLook(look, { snap })` and `setHeat(h)` (1 burning, 0 cold) drive it, and `update(time, delta)` runs its motion. Both `FireScene` and the walking scene use it, so the fire looks the same in both. Pieces use their cut-out if the texture exists, otherwise a grey shape.
 - **`renderView` takes `fire: 'none' | 'burning' | 'out'`** (area 1 only, from `fireStateOf(state)`) and returns `fireView`. The caller (`AreaScene`) calls `fireView.update` every frame and destroys it before the view.
   - **burning:** the firelit painting and a snapped `FireView`. No exits. Tapping the ring starts `Fire` with `mode: 'putOut'`.
-  - **out:** just the unlit painting with its own grey ash (no FireView, no marker), the exits back, and the ring isn't tappable. In the fire scene, the last feel calls `fireView.settle(settleMs)`, which fades the wet ash and steam away before the clearing returns.
+  - **out:** just the unlit painting with its own grey ash (no FireView, no marker), the exits back, and the ring isn't tappable. While you stir and feel, embers show the heat under the ash (`emberShow` in `putOutRules.js`, `fireView.setEmbers`): glowing in round 1, grey in the last (the user's option B; the old warm pulse and hand outline are gone). In the fire scene, the last feel calls `fireView.settle(settleMs)`, which fades the wet ash and steam away before the clearing returns.
 - **`FireScene`** has two modes, passed as `{ areaId, mode }`: `'build'` (the five steps) and `'putOut'` (dirt, water, stir, feel, two rounds; rules in `src/core/putOutRules.js`, settings in `PUT_OUT`). Each round cools the fire (`heatOf`). The last feel marks the fire out (`markFireOut`) and returns to the clearing.
 - **No fade on art clearings:** `FireScene` draws the same painting in the same place, so on an art clearing the switch between walking and building uses no camera fade (the walking scene fades its exits and the wisp instead, with `Wisp.setFade`). The greybox keeps the camera fades.
 - **Burning means closed exits:** `exitsOf` returns nothing for the clearing while the fire burns, so `move` and the wisp's route (`firstStepToward`) are closed too. `guide` says `{ putOut: true }` there.

@@ -19,6 +19,7 @@ export const GREY = {
   barrier: 0x0b0b0b, // a locked exit
   barrierBar: 0x1e1e1e,
   wetAsh: 0x151413, // the put-out fire's ash bed (stand-in until art)
+  coldEmber: 0x4a4744, // the cold, grey embers in the last round of putting out (stand-in until art)
   steam: 0xc8ccd0, // steam rising as the fire is put out (stand-in until art)
   dirt: 0x4a3a2c, // the dirt pile and scoops (stand-in until the dirt-pile cut-out)
   tool: 0x8a8a8a, // the shovel and the pail (stand-in until the pail cut-out)

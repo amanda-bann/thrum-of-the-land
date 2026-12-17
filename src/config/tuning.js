@@ -133,8 +133,6 @@ export const FIRE = {
       scoop: { ms: 650, arcPx: 120, radius: 14, landDy: 4 }, // a clump of dirt arcs arcPx above the line from pile to ring
       pour: { ms: 900, tiltDeg: -55, drops: 9, dropRadius: 5, dropMs: 520, arcPx: 60, spreadPx: 50 }, // the pail tips and drops arc onto the fire
       stir: { len: 150, periodSec: 1.1, rx: 34, ry: 10, lean: 0.35, w: 8, restAlpha: 0.7 }, // the stick's tip circles (rx, ry) in the ash; lean: its top's sideways share of len
-      hand: { w: 70, h: 84, dy: -95, lowerPx: 30, bobPx: 4, bobSec: 1.4, follow: 6, stroke: 3, restAlpha: 0.45, holdAlpha: 0.9 }, // hovers dy above the ash; lowers lowerPx while held; follow: ease rate per second
-      warmPulse: { radius: 120, alpha: 0.45, ms: 1400 }, // round 1's "still warm": a soft fire-coloured glow swells and fades
       nudge: { scale: 1.12, ms: 160 }, // a tap away from the dirt or pail nudges the one to tap
       holdOutMs: 2200, // how long the cold ring holds before going back to the clearing
       settleMs: 1600, // once it's cold, the wet ash fades away to the painting's own grey ash (shorter than holdOutMs)
@@ -162,6 +160,9 @@ export const FIRE = {
       sparks: { count: 6, riseSec: 1.6, risePx: 150, driftPx: 14, size: 0.035, alpha: 0.9, spread: 0.6, startH: 0.5 }, // rise in ring units; size = glow-texture scale; start across spread of the flame's width, at startH of its height
       steam: { count: 7, riseSec: 2.4, risePx: 120, spreadPx: 60, size: 0.5, grow: 1.8, alpha: 0.4, drift: 0.3 }, // drift: sideways wander as a share of spreadPx
       ash: { w: 215, h: 60, dy: 16, alpha: 0.92, piecesGoneBelow: 0.5 }, // the wet ash bed that covers the ring as the heat falls; the pieces fade out below this heat
+      // Embers in the ash while you stir and feel (the user's heat check, option B): glowing in round 1, grey in the
+      // last. count dots spread over spreadX x spreadY around the ash bed (ring units); the warm ones pulse.
+      embers: { count: 7, spreadX: 70, spreadY: 14, dy: 16, radius: 5, glowRadius: 16, glowAlpha: 0.6, pulseSec: 1.3, pulse: 0.3, fadeMs: 500 },
       heatMs: 300, // a jump in heat (a tap of dirt or water) eases over this
     },
   },
