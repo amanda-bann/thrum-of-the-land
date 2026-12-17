@@ -1,6 +1,6 @@
 # The first fire, built in the painted ring (design)
 
-Date: 2026-12-16. Status: for the user's review (builder check done).
+Date: 2026-12-16. Status: approved by the user 2026-12-16 (with putting the fire out added).
 Builds on: SPEC.md ("Jam priority", "Area 1 in detail", "Full game direction"), docs/art-direction/art-process.md, and the first clearing art (branch `first-clearing-art`).
 
 ## Why
@@ -57,7 +57,8 @@ The jam game is the walk through the woods and three fires, ending with tea over
 6. **Breathe on it:** press and hold. The ember in the tinder glows brighter, and the breathing meter fills as now. Too long, and the ember dims.
 7. **It catches:** the first small painted flames appear in the kindling, with a soft glow. The stones nearest the fire start to warm.
 8. **Feed the flame:** each tap adds a larger stick (cut-out) to the teepee. The flames grow taller and fuller, and the firelight spreads further over the stones and ground. Extra fuel makes a bigger fire (visual only, as now).
-9. **Done:** the flame skill mark lights, the building prompts go away, the wisp and exits return, and the way on appears (see "Decisions still needed"). The fire keeps burning in the ring from now on.
+9. **Done:** the flame skill mark lights, the building prompts go away, the wisp and exits return, and the way on appears (see "Decisions still needed"). The fire keeps burning in the ring while you're in the clearing.
+10. **Putting it out before you leave:** dirt and water, stir, feel; repeat until cold (see "Decided by the user after the builder check"). Then the ring is cold and empty, ready for the next fire.
 
 ### Flames
 - **Source:** 4–6 frames from the fire part of the user's video (the first ~10 seconds of `raw-art/IMG_8156.MOV`; nothing after that is used, because it shows the campsite and a person), or a night clip against dark trees if the user films one (it cuts out more cleanly).
@@ -82,6 +83,7 @@ For this first fire:
 - [ ] **Kindling:** a handful of twigs, one old pine cone
 - [ ] **Fuel:** 3 larger sticks
 - [ ] **Spark:** a flint or dark glassy stone
+- [ ] **Putting it out:** a small pile of dirt with a shovel in it, a pail of water, and a stirring stick (one of the sticks works)
 - [ ] **Optional:** 10–20 seconds of a fire at night or deep dusk against dark trees, the phone held still, the whole fire in frame
 
 For the next two fires and the tea:
@@ -100,12 +102,17 @@ How to shoot each one: the object alone, soft daylight, a plain background (grou
 
 ## Decided by the user after the builder check
 
-- **Each fire burns down before the next** (2026-12-16): while the player is off gathering for the next fire, the finished fire burns down to ash and a few embers. They come back to an empty, warm ring and build the next fire there. So the finished-fire drawing needs a "burned down" state (ash and embers, a faint warmth), used once the player has left with the next fire's materials still to gather. The last fire, the Swedish torch, keeps burning for the tea.
+- **Never leave a fire untended: you put it out before you leave** (2026-12-16, replacing "it burns down while you're away"). The user worked for the Forest Service; this is real practice and part of what the game teaches. After the teepee (and the log cabin), the fire keeps burning while you're in the clearing. When you go to leave, you put it out first, in calm, tap-and-hold steps that can't fail:
+  1. **Dirt and water:** shovel dirt from the pile beside the ring and pour water from the pail, making a slurry over the fire. The flames die down to steaming, dark ash.
+  2. **Stir:** stir the slurry with a stick you already have.
+  3. **Feel:** hold the back of your hand over the ashes. If there's still warmth, you add more dirt and water and stir again. When it's cold, it's out.
+  The wisp won't lead you away until the fire is cold. You come back to a cold, empty ring and build the next fire there. **The Swedish torch is not put out:** you're sitting by it with your tea, and the game ends on the crackling fire.
+- **The dirt pile with its shovel and the pail of water sit beside the ring in the clearing** (Claude's call, so nothing has to be fetched). They are cut-outs from the user's photos too.
 
 ## Calls made after the builder check (Claude's, for the user to check)
 
 - **A stand-in flame until the painted frames exist:** a soft flame drawn in code in the fire colours (like the wisp's teardrop, but warm and bigger), used only while the painted frames don't exist and swapped out by data. The user may see it in phone tests, and it is never the finished look.
-- **The fire stays as built:** after the fire, the clearing shows the same teepee you built (sticks and fuel at the same places, sized by extra fuel), with the flames, glow and firelight. The drawing of the finished fire is shared by the fire-building scene and the walking scene, so they always match.
+- **The fire stays as built while you're there:** after the fire, the clearing shows the same teepee you built (sticks and fuel at the same places, sized by extra fuel), with the flames, glow and firelight, until you put it out. The drawing of the fire is shared by the fire-building scene and the walking scene, so they always match. A put-out fire shows as a cold, dark, wet ash bed.
 - **Cut-outs in this build:** in the ring while building, and in the satchel's nature table. On the ground while gathering only where a view has painted art (for now, none of the gathering views do), so the grey views keep their grey items.
 - **The prep page gains cut-out support:** it takes the user's transparent PNGs, trims and sizes them, night-grades the pieces (tinder, sticks, flint) so they match the painting, and leaves the flames ungraded. The same save-endpoint safety rules apply, with tests.
 

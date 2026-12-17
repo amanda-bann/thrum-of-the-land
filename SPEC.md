@@ -13,7 +13,7 @@ For the jam, polish comes before breadth: **the walk through the woods and the f
 - With the Swedish torch burning, a **tea kettle appears**; you hang it over the fire and make tea. That's the end of the jam game.
 - The ending is the fire flickering and crackling, a quiet "ready for the next adventure" moment (more adventures to come).
 - The star ending, shelter and tracking wait for after the jam.
-- **Each fire burns down before the next** (decided 2026-12-16): while you gather for the next fire, the last one burns down to ash and embers, so each fire is built in the same, empty ring. The Swedish torch keeps burning for the tea.
+- **Never leave a fire untended** (decided 2026-12-16): before you leave the clearing, you put the fire out, the way the Forest Service teaches: dirt and water from the pile and pail beside the ring make a slurry, you stir it with a stick, and you feel for heat with the back of your hand, repeating until it's cold. Each fire is built in the same, cold ring. The Swedish torch isn't put out: the game ends with you by it, drinking tea, the fire crackling.
 
 ## Setting (decided 2026-12-16)
 A **Rocky Mountain montane mixed conifer forest, with aspen stands and meadows**: lodgepole and ponderosa pine, Douglas-fir, Engelmann spruce and subalpine fir, with aspens mixed in, plus open meadows and forest edges. Every plant, material and animal sign should belong here (the 9 tracked animals are Rocky Mountain species, see "Full game direction"). Photos for the art should show this kind of forest; trees from elsewhere (oaks, maples, eastern hardwoods, paper birch) break the setting.
