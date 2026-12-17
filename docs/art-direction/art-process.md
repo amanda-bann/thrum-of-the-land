@@ -1,6 +1,6 @@
 # Art process: photos to gouache
 
-Decided 2026-12-16. Status: **the first clearing is painted in the game; next is the user's phone test.**
+Decided 2026-12-16. Status: **the first clearing is painted and phone-tested; next is the first fire plan.**
 
 ## The decision
 
@@ -51,9 +51,18 @@ Notes from the user's two fire photos and their paintings (`Campfire.jpg`, a nig
 - **Embers and ash.** Under the logs, glowing orange embers in cracks and a rust-brown, ashy bed. Charcoal reads as small, flat black shapes.
 - **Day versus night.** In daylight the fire is plain saturated orange with no glow on anything around it. All of its glow comes from darkness, so painted flames should be made for the night scene, not restyled from a daytime fire.
 
+## Phone test of the first clearing (2026-12-16)
+
+- **The painted ring looks good** on the phone, and the wisp's size (radius 14) is fine.
+- **The ring needed a "tap here" sign:** the user asked for a soft teal and wisp-blue glow in the middle of the ring; it's built (it pulses until the fire is lit).
+- **The orange triangle flame "looks terrible":** replaced by painted flames from the user's fire video (`docs/superpowers/specs/2026-12-16-first-fire-design.md`).
+- **The fire must be built in the ring**, not on a separate grey screen (same design).
+- **The black box with sticks above the ring** (the old "locked way" marker) doesn't belong on the painting. Its replacement is still the user's pick: nothing until lit and the wisp shows the way, a soft green glow once lit, or a faint glow that brightens once lit.
+- **The firelight strength (0.6 / 0.8 / 1) is still to pick**: the user only saw the grey fire screen at first, so it gets judged in the first fire's phone test.
+
 ## Next step
 
-The user's phone test of the first clearing (the checklist in docs/superpowers/plans/2026-12-16-first-clearing-art.md, Task 5), then the user picks the firelight strength.
+Run the first fire plan (docs/superpowers/plans/2026-12-16-first-fire.md). The user takes the material photos (list in the design doc) and paints 4–6 flame frames once they are exported.
 
 ## Style recipe
 
