@@ -12,3 +12,6 @@ raw-sounds/
 
 # Git worktrees for isolated feature work
 .worktrees/
+
+# itch.io upload zips (npm run package)
+release/

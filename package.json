@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test \"test/*.test.js\""
+    "test": "node --test \"test/*.test.js\"",
+    "package": "rm -rf release && mkdir -p release && vite build && cd dist && zip -qr ../release/thrum-of-the-land-itch.zip ."
   },
   "dependencies": {
     "phaser": "^3.90.0"
