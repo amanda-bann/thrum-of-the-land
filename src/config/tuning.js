@@ -192,7 +192,9 @@ export const FIRE = {
     teepee: { h: 120, spread: 80, stickW: 7, baseDy: 14 }, // each stick leans from the bed to the apex
     ghostAlpha: 0.35, // the faint "next thing goes here" outline
     ghostPulseMs: 900,
-    flint: { dx: -220, dy: 20, w: 70, h: 44 }, // beside the ring, in ring units (FireView.at)
+    // The flint right by the tinder you're sparking, just beside the pine cone (the user, 2026-12-18), in ring units
+    // (FireView.at); on the Swedish torch, beside the tinder in the crack at the top of the log.
+    flint: { dx: 56, dy: 20, w: 70, h: 44, torch: { dx: 15, dy: -73 } }, // torch: resting on the log top by the tuft
     sparkGlow: { radius: 24, alpha: 0.35 },
     fizzle: { count: 7, radius: 4, spreadPx: 60, riseMs: 550 },
     ember: { dy: -6, radius: 12, minAlpha: 0.25, glowRadius: 48, glowAlpha: 0.35, glowGrow: 0.6, dimAlpha: 0.15, dimMs: 700 },

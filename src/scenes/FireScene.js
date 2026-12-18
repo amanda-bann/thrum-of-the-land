@@ -190,12 +190,14 @@ export class FireScene extends Phaser.Scene {
       this.marker = addRingMarker(this, (obj) => { markerLayer.add(obj); return obj; }, this.ring);
     }
 
-    // Step 3: the flint beside the ring, the spark bar, the catch zone and the sweeping glow.
+    // Step 3: the flint right by the tinder (in front of the fire's pieces), the spark bar, the catch zone and the
+    // sweeping glow.
     const fl = V.flint;
-    const fp = fv.at(fl.dx, fl.dy);
+    const at = this.type === 'torch' ? fl.torch : fl;
+    const fp = fv.at(at.dx, at.dy);
     this.flint = this.textures.exists(FIRE_PIECE.flint)
-      ? this.add.image(fp.x, fp.y, FIRE_PIECE.flint).setScale(fv.artS).setDepth(d)
-      : this.add.ellipse(fp.x, fp.y, fl.w * fv.s, fl.h * fv.s, ROLE_COLOR.flint).setDepth(d);
+      ? this.add.image(fp.x, fp.y, FIRE_PIECE.flint).setScale(fv.artS).setDepth(d + 2)
+      : this.add.ellipse(fp.x, fp.y, fl.w * fv.s, fl.h * fv.s, ROLE_COLOR.flint).setDepth(d + 2);
     const b = FIRE.layout.sparkBar;
     this.sparkUi = this.add.container(0, 0).setDepth(DEPTH.overlay);
     this.sparkUi.add(this.add.rectangle(b.x, b.y, b.w, b.h, FIRE_UI.bar).setOrigin(0));
