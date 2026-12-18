@@ -4,6 +4,7 @@
 //   type     'teepee' | 'cabin' | 'torch': which pieces FireView draws
 //   tinder   the tinder is laid (the pile; the torch's tuft in its crack)   kindling  sticks leaned in (0..kindlingTaps)
 //   stack    the log cabin's straight sticks laid (0..slots)               cuts      the torch log's cuts so far
+//   twine    the torch's split pieces are bound with twine
 //   hatchetOut  the hatchet is in hand (the torch's split, between its tap and the last cut)
 //   ember    0..1: before the spark 0, while breathing the first time the meter's share of catchAt, after the catch 1;
 //            a breath of several rounds (the log cabin) brightens a share per catch: (rounds caught + meter) / rounds
@@ -27,7 +28,7 @@ export function fireLook(f, cfg) {
     const flame = 1 + (f.extraFuel ?? 0) * L.perExtraFuel;
     // A snapshot doesn't know how many sticks went in: base plus one per extra (only a fed fire has any).
     const fuel = has('feed') ? f.fuelAdded ?? f.fuel ?? L.doneBaseFuel + (f.extraFuel ?? 0) : 0;
-    return { type, tinder: true, kindling: allKindling, stack: allStack, cuts: allCuts, hatchetOut: false, ember: 1, emberOn: true, flame, light: 1, fuel };
+    return { type, tinder: true, kindling: allKindling, stack: allStack, cuts: allCuts, twine: has('twine'), hatchetOut: false, ember: 1, emberOn: true, flame, light: 1, fuel };
   }
   const idx = steps.indexOf(f.step);
   const past = (step) => has(step) && idx > steps.indexOf(step);
@@ -55,7 +56,7 @@ export function fireLook(f, cfg) {
     // A later breath: the flame rises with the meter.
     if (stepKind(f.step) === 'breath') flame += (1 - flame) * L.breathLift * Math.min(1, Math.max(0, f.meter / f.catchAt));
   }
-  return { type, tinder: past('tinder'), kindling, stack, cuts, hatchetOut: !!f.hatchetOut, ember, emberOn: past('spark'), flame, light: Math.min(1, flame), fuel: f.fuelAdded ?? 0 };
+  return { type, tinder: past('tinder'), kindling, stack, cuts, twine: past('twine'), hatchetOut: !!f.hatchetOut, ember, emberOn: past('spark'), flame, light: Math.min(1, flame), fuel: f.fuelAdded ?? 0 };
 }
 
 // The flame numbers to play for the ring's settings: flameOrder 'similar' picks the similar order for the loop,

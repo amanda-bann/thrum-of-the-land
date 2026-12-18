@@ -5,7 +5,8 @@
 // the last. A step's kind says how it plays (stepKind): 'tinder' and 'kindling' are taps that lay pieces, 'spark'
 // is a timed tap, 'breath' is press and hold (both of the teepee's blows), 'feed' is a tap per bigger stick.
 // The log cabin adds 'stack' (a tap per straight stick, FIRE.view.cabin.slots) and the Swedish torch 'split' (a tap
-// on the hatchet, then a tap on the log per cut; tap(f, fire, on) says what was tapped). A type may override
+// on the hatchet, then a tap on the log per cut; tap(f, fire, on) says what was tapped) and 'twine' (one tap binds
+// the split pieces together). A type may override
 // kindlingTaps, spark and breath (FIRE.types[type]); its breath's `rounds` is how many catches it needs before it
 // takes (the log cabin struggles for air: each catch short of the last is a 'puff' that brightens the ember).
 
@@ -102,6 +103,10 @@ export function tap(f, fire, on) {
   if (f.done) return false;
   switch (stepKind(f.step)) {
     case 'tinder':
+      f.lastEvent = 'placed';
+      advance(f);
+      return true;
+    case 'twine': // the Swedish torch's four pieces, bound together
       f.lastEvent = 'placed';
       advance(f);
       return true;

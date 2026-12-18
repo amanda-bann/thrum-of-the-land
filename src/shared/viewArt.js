@@ -64,6 +64,9 @@ export const FIRE_PIECE = {
   // The log cabin's straight stick (one cut-out, turned for the crossways layers), the Swedish torch's log standing
   // on end, and the hatchet (also its walk item). Until they exist: the plain stick, then grey shapes.
   cabinStick: 'cabin-stick', torchLog: 'torch-log', hatchet: 'hatchet',
+  // The spool of twine that binds the torch's four pieces: it lies by the ring while you tie it, and a strip of it
+  // draws the bands round the log (until the photo: drawn in code).
+  twine: 'twine',
 };
 export const FIRE_PIECE_KEYS = Object.values(FIRE_PIECE);
 // The painted flames in play order, which is their time in the video: 1.5, 2.0, 2.5, 3.0, 3.5, 4.5, 5.0, 6.0, 6.5 s.

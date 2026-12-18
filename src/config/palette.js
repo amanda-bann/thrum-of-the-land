@@ -43,6 +43,10 @@ export const ROLE_COLOR = {
   curiosity: 0xb7a7d0,
 };
 
+// The twine round the Swedish torch (stand-in until the spool cut-out): the tinder's straw and the cabin sticks' tan,
+// the two strands of each band, so it reads as wound twice.
+export const TWINE_COLOR = { light: ROLE_COLOR.tinder, shade: ROLE_COLOR.cabin };
+
 export const WISP_COLOR = 0x6fb8f0; // SPEC.md, palette v2 ("deeper ghost blue")
 export const STAR_COLOR = 0xa5d4f1; // SPEC.md, palette v2 (Dusk blue)
 export const WAY_ON_COLOR = 0x8fcb7e; // SPEC.md, "Art direction": Aspen leaf, the glow on the way on (user's pick, 2026-12-17)
