@@ -76,26 +76,23 @@ function draw(g, m) {
   const ix = rx - rim, iy = ry - rim * 0.55;
   g.fillStyle(L.inside, 1).fillEllipse(0, 0, ix * 2, iy * 2);
   const drop = ry * m.teaDrop, tx = ix * 0.97, ty = iy - drop * 1.05;
-  // Enamel is speckled inside too: dots on the inner wall, in the band above the tea (the part you can see).
+  // Enamel is speckled inside too: dots on the inner wall and under the tea, which is clear enough to show them.
   if (L.speckle !== null) {
     let seed = 11;
     const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-    for (let n = 0, tries = 0; n < 55 && tries < 600; tries++) {
+    for (let n = 0, tries = 0; n < 110 && tries < 900; tries++) {
       const x = (rnd() * 2 - 1) * ix, y = (rnd() * 2 - 1) * iy;
-      const inWall = (x / ix) ** 2 + (y / iy) ** 2 < 0.92;
-      const inTea = (x / tx) ** 2 + ((y - drop) / ty) ** 2 < 1.08;
-      if (!inWall || inTea) continue;
+      if ((x / ix) ** 2 + (y / iy) ** 2 >= 0.92) continue;
       g.fillStyle(L.speckle, 0.25 + rnd() * 0.3).fillCircle(x, y, 0.7 + rnd() * 1.3);
       n++;
     }
   }
-  // The tea: a dark depth, then the green surface over it, a little see-through (darker and translucent: the user).
-  g.fillStyle(MINT_TEA_DEEP, 1).fillEllipse(0, drop, tx * 2, ty * 2);
-  g.fillStyle(MINT_TEA, 0.7).fillEllipse(0, drop - ty * 0.06, tx * 1.9, ty * 1.8);
-  // A darker edge round the tea where it meets the wall, and a soft sheen of firelight on its surface.
-  g.lineStyle(3, MINT_TEA_DEEP, 0.8).strokeEllipse(0, drop, tx * 2, ty * 2);
+  // The tea: clear enough that the speckles show through (the user, 2026-12-18): a thin dark depth, then the green.
+  g.fillStyle(MINT_TEA_DEEP, 0.35).fillEllipse(0, drop, tx * 2, ty * 2);
+  g.fillStyle(MINT_TEA, 0.4).fillEllipse(0, drop - ty * 0.06, tx * 1.9, ty * 1.8);
+  // A darker edge round the tea where it meets the wall, and a faint sheen on its surface.
+  g.lineStyle(3, MINT_TEA_DEEP, 0.5).strokeEllipse(0, drop, tx * 2, ty * 2);
   g.fillStyle(0xffffff, 0.07).fillEllipse(-tx * 0.3, drop - ty * 0.25, tx * 0.7, ty * 0.5);
-  g.fillStyle(FIRE_LIGHT.heart, 0.18).fillEllipse(-tx * 0.45, drop + ty * 0.2, tx * 0.35, ty * 0.35);
   // A firelit glint along the front of the rim.
   const glint = [];
   for (let i = 0; i <= 16; i++) { const a = Math.PI * (0.55 + (0.4 * i) / 16); glint.push({ x: Math.cos(a) * (rx - 1), y: Math.sin(a) * (ry - 1) }); }
