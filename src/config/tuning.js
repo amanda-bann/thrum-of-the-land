@@ -538,7 +538,9 @@ export const SKY = {
   // with a slight descent. direction: 'rightToLeft' (the real sky) or 'leftToRight' (the screen read as a map: the
   // same track mirrored about the over star, so it still crosses the swan).
   migration: {
-    from: { az: 315, alt: 20 }, over: 'sadr', fromDeg: -50, toDeg: 50, direction: 'rightToLeft',
+    // They fly the way the star swan flies (the user, 2026-12-18): in at the top right over its right-hand wing (as you
+    // look), down across its breast at about 45 degrees, heading south-south-west toward the fire.
+    from: { az: 340, alt: 60 }, over: 'sadr', fromDeg: -27, toDeg: 58, direction: 'rightToLeft',
     delayMs: 4000, // after the swan has faded in
     crossMs: 16000, // the whole flight: from the leader coming on at the right to the last swan leaving at the left
     count: 4,

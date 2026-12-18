@@ -17,32 +17,32 @@ test('the projection also places compass directions, consistent with stars', () 
   assert.ok(Math.hypot(q.x - sadrPx.x, q.y - sadrPx.y) < 0.5, JSON.stringify(q));
 });
 
-test('the swans come from the north-west and head south-east', () => {
+test('the swans fly the way the star swan does: in from the north-north-west, out to the south-south-west', () => {
   const a = path.at(M.fromDeg), b = path.at(M.toDeg);
-  assert.ok(a.az > 285 && a.az < 345, `start az ${a.az}`);
-  assert.ok(b.az > 105 && b.az < 165, `end az ${b.az}`);
+  assert.ok(a.az > 315 && a.az < 360, `start az ${a.az}`);
+  assert.ok(b.az > 170 && b.az < 215, `end az ${b.az}`);
   assert.ok(a.alt > 0 && b.alt > 0, 'above the horizon');
 });
-
 test('the path passes right over Cygnus (Sadr)', () => {
   const p = path.at(0);
   assert.ok(Math.hypot(p.x - sadrPx.x, p.y - sadrPx.y) < 2, 'through Sadr on screen');
   close(p.alt, sadrPx.alt, 0.01, 'alt');
 });
 
-test('on screen it crosses right to left, nearly level, descending a little, off screen at both ends', () => {
+test('on screen it comes in over the right-hand wing and runs down-left at about 45 degrees, off screen at both ends', () => {
   const a = path.at(M.fromDeg), b = path.at(M.toDeg);
-  assert.ok(a.x > 1280 + 40 && b.x < -40, `x ${a.x} -> ${b.x}`);
+  const off = (p, m) => p.x < -m || p.x > 1280 + m || p.y < -m || p.y > 720 + m;
+  assert.ok(off(a, M.wingspanPx / 2) && off(b, M.wingspanPx / 2), `ends off screen: ${a.x},${a.y} -> ${b.x},${b.y}`);
+  assert.ok(a.x > b.x && b.y > a.y, 'right to left, top to bottom');
   const slope = (b.y - a.y) / (a.x - b.x);
-  assert.ok(slope > 0.02 && slope < 0.3, `descends gently: ${slope}`);
+  assert.ok(slope > 0.7 && slope < 1.6, `about 45 degrees: ${slope}`);
   for (let d = M.fromDeg; d < M.toDeg; d += 5) assert.ok(path.at(d + 5).x < path.at(d).x, 'always leftward');
-  // It crosses the middle of the screen, not corner to corner.
-  for (let d = M.fromDeg; d <= M.toDeg; d += 5) {
-    const p = path.at(d);
-    if (p.x > 0 && p.x < 1280) assert.ok(p.y > 60 && p.y < 500, `y ${p.y} at x ${p.x}`);
-  }
+  // Over the star swan's right-hand wing (Kappa's end) on the way in.
+  const s = BRIGHT_STARS.find((r) => r[0] === NAMED_STARS.kappa), k = project(s[1], s[2]);
+  let best = Infinity;
+  for (let d = M.fromDeg; d <= 0; d += 1) { const p = path.at(d); best = Math.min(best, Math.hypot(p.x - k.x, p.y - k.y)); }
+  assert.ok(best < 100, `passes over the right wing: ${best}px from Kappa`);
 });
-
 test('the leftToRight flag mirrors the track about the over star', () => {
   const flipped = migrationPath({ ...SKY, migration: { ...M, direction: 'leftToRight' } }, sadr);
   const a = path.at(-20), f = flipped.at(-20);
@@ -56,24 +56,24 @@ test('the flock: a loose staggered line behind the leader, all facing the way th
   flockAt(path, M, 0.4, flock);
   assert.equal(flock.length, M.count);
   for (let i = 1; i < flock.length; i++) {
-    assert.ok(flock[i].x > flock[i - 1].x, `swan ${i} is behind (to the right of) the one ahead`);
+    assert.ok(flock[i].x > flock[i - 1].x && flock[i].y < flock[i - 1].y + M.wingspanPx, `swan ${i} is behind (up and right of) the one ahead`);
     const gap = Math.hypot(flock[i].x - flock[i - 1].x, flock[i].y - flock[i - 1].y);
     assert.ok(gap > M.wingspanPx * 0.6 && gap < M.wingspanPx * 2.5, `gap ${gap}`);
   }
-  for (const s of flock) assert.ok(Math.cos(s.heading) < -0.9, `heading left: ${s.heading}`);
+  for (const s of flock) assert.ok(Math.cos(s.heading) < -0.4 && Math.sin(s.heading) > 0.3, `heading down-left: ${s.heading}`);
   // Not a perfect line: some swans are off to the side.
   const offs = flock.map((s) => s.y - path.at(0).y);
   assert.ok(new Set(offs.map((o) => Math.round(o))).size > 2);
 });
 
-test('the flight starts with every swan off screen right and ends with all off screen left', () => {
+test('the flight starts with every swan off screen and ends with all off screen', () => {
+  const off = (q) => q.x < -M.wingspanPx / 2 || q.x > 1280 + M.wingspanPx / 2 || q.y < -M.wingspanPx / 2 || q.y > 720 + M.wingspanPx / 2;
   const flock = makeFlock(M.count);
   flockAt(path, M, 0, flock);
-  for (const s of flock) assert.ok(s.x > 1280 + M.wingspanPx / 2, `start ${s.x}`);
+  for (const s of flock) assert.ok(off(s), `start ${s.x},${s.y}`);
   flockAt(path, M, 1, flock);
-  for (const s of flock) assert.ok(s.x < -M.wingspanPx / 2, `end ${s.x}`);
+  for (const s of flock) assert.ok(off(s), `end ${s.x},${s.y}`);
 });
-
 test('a slow, deep wingbeat, each swan a little out of phase', () => {
   for (let i = 0; i < M.count; i++) { const b = beatSec(i, M); assert.ok(b >= 1.2 && b <= 1.6, `beat ${b}`); }
   const phases = [];
