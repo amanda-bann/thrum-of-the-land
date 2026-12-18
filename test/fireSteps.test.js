@@ -39,8 +39,7 @@ test('feeding the last stick leads to the second breath, and that breath lights 
   assert.ok(breatheToCatch(f));
   assert.equal(f.step, 'feed');
   assert.equal(f.meter, 0);
-  tap(f, FIRE);
-  tap(f, FIRE);
+  for (let i = 0; i < f.fuelTotal; i++) tap(f, FIRE);
   assert.equal(f.step, 'breathMore');
   assert.equal(f.done, false);
   assert.equal(tap(f, FIRE), false, 'a tap does nothing while breathing');
@@ -95,13 +94,14 @@ test('the look: the catch is small, the bigger sticks grow it, the second breath
   breatheToCatch(f);
   assert.equal(fireLook(f, FIRE).flame, L.catchFlame);
   tap(f, FIRE);
-  assert.ok(Math.abs(fireLook(f, FIRE).flame - (L.catchFlame + (L.fedFlame - L.catchFlame) / 2)) < 1e-9);
-  tap(f, FIRE);
+  const share = 1 / f.fuelTotal; // each bigger stick grows it a share of the way to fedFlame
+  assert.ok(Math.abs(fireLook(f, FIRE).flame - (L.catchFlame + (L.fedFlame - L.catchFlame) * share)) < 1e-9);
+  for (let i = 1; i < f.fuelTotal; i++) tap(f, FIRE);
   let look = fireLook(f, FIRE);
   assert.equal(f.step, 'breathMore');
   assert.ok(Math.abs(look.flame - L.fedFlame) < 1e-9);
   assert.equal(look.ember, 1);
-  assert.equal(look.fuel, 2);
+  assert.equal(look.fuel, f.fuelTotal);
   f.meter = f.catchAt; // breathing: the flame lifts toward the big one
   look = fireLook(f, FIRE);
   assert.ok(Math.abs(look.flame - (L.fedFlame + (1 - L.fedFlame) * L.breathLift)) < 1e-9);

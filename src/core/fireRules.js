@@ -65,7 +65,7 @@ export function createFire(game, rules, fire, type = 'teepee') {
     holding: false,
     mustRelease: false,
     fuelAdded: 0,
-    fuelTotal: feeds ? game.satchel.fuel : 0,
+    fuelTotal: feeds ? Math.max(fire.minFeedSticks ?? 1, game.satchel.fuel) : 0, // at least three bigger sticks (the user, 2026-12-18)
     sparkWindow: spark.windowBase + extras(game, rules, 'tinder') * spark.windowPerExtraTinder,
     breaths,
     // The current breath's settings (the first breath's until a later one starts).

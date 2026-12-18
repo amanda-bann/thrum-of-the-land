@@ -169,6 +169,7 @@ export const FIRE = {
     },
   },
   kindlingTaps: 3,
+  minFeedSticks: 3, // the feed step always lays on at least this many bigger sticks (the user, 2026-12-18)
   spark: {
     sweepSpeed: 0.9, // bar widths per second
     target: 0.5,
@@ -331,7 +332,8 @@ export const FIRE = {
       artRingW: 520,
       stickReach: 1.08,
       bigStickSlim: 0.55, // the bigger sticks' width, as a share of the user's thick stick picture (2026-12-18) // a leaning cut-out stick reaches this share of the way from its base to the apex (a little past it)
-      fuel: { slots: [-72, 72, -44, 46, 16], apexDy: -6, stickW: 10, apexSpread: 6 }, // base x of each added stick, in order (inside the stones: playtest)
+      // Closer in and about 20% shorter (their apex lower), still meeting over the fire (the user, 2026-12-18).
+      fuel: { slots: [-55, 55, -34, 36, 12], apexDy: 18, stickW: 10, apexSpread: 5 }, // base x of each added stick, in order (inside the stones: playtest)
       flame: { fullH: 156, w: 108, dy: -4, widthPow: 0.6 }, // 20% bigger (user, 2026-12-17); // fullH at flame 1; width grows as flame^widthPow
       // Two flame layers, each with two slow waves in height and a sway; slow, smooth waves flicker without jitter.
       flameNarrow: 0.5, // a flame gets this share of its height wave narrower, so it breathes
@@ -400,7 +402,7 @@ export const FIRE = {
     fedFlame: 0.55, // with every bigger stick on, before the second breath (a fire with no second breath goes to 1)
     breathLift: 0.35, // while you blow the second time, the flame rises this share of the way to full (back down if you stop short)
     perExtraFuel: 0.15, // a finished fire is this much bigger per extra fuel (visual only)
-    doneBaseFuel: 1, // a finished fire remembered only by its extra fuel shows this many sticks plus one per extra
+    doneBaseFuel: 3, // (3 since the feed step lays at least three: the user, 2026-12-18) // a finished fire remembered only by its extra fuel shows this many sticks plus one per extra
   },
 };
 
