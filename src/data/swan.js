@@ -5,7 +5,7 @@
 //   fwd runs along the swan's body from Sadr (its breast) toward Albireo (its head), side runs across it (+ is to the
 //   right on screen, toward Delta and the wing over Kappa), and 1 unit is the Sadr-to-Albireo distance on screen.
 //   So the drawing follows the stars wherever the sky puts them. Each stroke is drawn as a smooth curve through
-//   its points; `closed` joins the last point back to the first.
+//   its points, or with straight lines if `sharp` (feather tips); `closed` joins the last point back to the first.
 // Stand-in drawing (code-drawn, 2026-12-18): neck stretched to Albireo, wings along the cross-bar out past Gienah
 // and Delta to Zeta and Kappa, tail at Deneb. The user may draw or supply a better one.
 export const SWAN = {
@@ -29,21 +29,31 @@ export const SWAN = {
         ['sadr', -0.15, 0.14], ['sadr', 0.06, 0.15], ['sadr', 0.17, 0.07],
       ],
     },
-    { // the left wing, over Gienah and Zeta: the leading edge arches forward, the trailing edge is feathered
+    { // the left wing's leading edge, over Gienah to the tip past Zeta: a smooth arch
       points: [
         ['sadr', 0.06, -0.13], ['sadr', 0.16, -0.3], ['sadr', 0.17, -0.5], ['sadr', 0.1, -0.72], ['zeta', 0.06, -0.03],
-        ['zeta', -0.06, -0.16], ['zeta', -0.14, -0.06], ['zeta', -0.11, -0.01], ['sadr', -0.24, -0.8],
-        ['sadr', -0.21, -0.74], ['sadr', -0.26, -0.64], ['sadr', -0.22, -0.58], ['sadr', -0.26, -0.48],
-        ['sadr', -0.21, -0.42], ['sadr', -0.22, -0.32], ['sadr', -0.12, -0.15],
+        ['zeta', -0.06, -0.16],
       ],
     },
-    { // the right wing, over Delta, Iota and Kappa
+    { // the left wing's trailing edge: three long flight feathers fanning out at the tip, drawn straight so they end in points (sharp)
+      sharp: true,
+      points: [['sadr', -0.12, -1.04], ['sadr', -0.22, -0.95], ['sadr', -0.36, -1.0], ['sadr', -0.3, -0.88], ['sadr', -0.42, -0.88], ['sadr', -0.34, -0.78], ['sadr', -0.43, -0.74], ['sadr', -0.35, -0.66]],
+    },
+    { // then the inner feathers, a smooth edge back to the body (no scallops: the user, 2026-12-18)
+      points: [['sadr', -0.35, -0.66], ['sadr', -0.38, -0.55], ['sadr', -0.36, -0.42], ['sadr', -0.29, -0.3], ['sadr', -0.12, -0.15]],
+    },
+    { // the right wing's leading edge, over Delta and Iota to the tip past Kappa
       points: [
         ['sadr', 0.06, 0.13], ['sadr', 0.17, 0.3], ['sadr', 0.18, 0.52], ['sadr', 0.08, 0.78], ['kappa', 0.13, -0.08],
-        ['kappa', -0.03, 0.08], ['kappa', -0.09, -0.06], ['kappa', -0.06, -0.11], ['sadr', -0.3, 0.84],
-        ['sadr', -0.26, 0.77], ['sadr', -0.3, 0.66], ['sadr', -0.25, 0.59], ['sadr', -0.27, 0.48],
-        ['sadr', -0.22, 0.42], ['sadr', -0.22, 0.3], ['sadr', -0.12, 0.16],
+        ['kappa', -0.03, 0.08],
       ],
+    },
+    { // the right wing's trailing edge: three long flight feathers fanning out at the tip, drawn straight so they end in points (sharp)
+      sharp: true,
+      points: [['sadr', -0.21, 1.14], ['sadr', -0.29, 1.03], ['sadr', -0.43, 1.06], ['sadr', -0.36, 0.94], ['sadr', -0.48, 0.92], ['sadr', -0.39, 0.82], ['sadr', -0.48, 0.77], ['sadr', -0.39, 0.69]],
+    },
+    { // then the inner feathers, a smooth edge back to the body (no scallops: the user, 2026-12-18)
+      points: [['sadr', -0.39, 0.69], ['sadr', -0.41, 0.57], ['sadr', -0.38, 0.44], ['sadr', -0.3, 0.31], ['sadr', -0.12, 0.16]],
     },
   ],
 };

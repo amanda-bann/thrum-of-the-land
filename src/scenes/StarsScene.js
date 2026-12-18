@@ -8,7 +8,7 @@
 // Dev only (npm run dev): ?start=Stars, and &settled=1 jumps to the finished sky (headless screenshots).
 import Phaser from 'phaser';
 import { SKY, SCREEN, DEPTH, GLOW_TEXTURE, TEA } from '../config/tuning.js';
-import { STAR_COLOR, FIRE_COLOR, NIGHT_GRADE, GREY } from '../config/palette.js';
+import { STAR_COLOR, FIRE_COLOR, NIGHT_GRADE, GREY, WISP_COLOR } from '../config/palette.js';
 import { makeProjection, filterStars, starLook, galacticToEquatorial, swanPoints } from '../core/sky.js';
 import { BRIGHT_STARS, NAMED_STARS } from '../data/brightStars.js';
 import { SWAN } from '../data/swan.js';
@@ -143,13 +143,17 @@ export class StarsScene extends Phaser.Scene {
       const p = this.at[a], q = this.at[b];
       if (p && q) this.crossLines.lineBetween(p.x, p.y, q.x, q.y);
     }
-    this.swan = this.add.graphics().setDepth(DEPTH.far - 1).setAlpha(0);
+    // The swan glows a little, in the wisp's blue (the user's pick, 2026-12-18): wide faint passes under a fine line.
+    this.swan = this.add.graphics().setDepth(DEPTH.far - 1).setAlpha(0).setBlendMode(Phaser.BlendModes.ADD);
     const s = SKY.swan;
-    this.swan.lineStyle(s.width, STAR_COLOR, s.alpha);
-    for (const stroke of SWAN.strokes) {
+    const curves = SWAN.strokes.map((stroke) => {
       const pts = swanPoints(stroke.points, this.at, SWAN.frame);
       if (stroke.closed) pts.push(pts[0]);
-      this.swan.strokePoints(smooth(pts), false);
+      return stroke.sharp ? pts : smooth(pts);
+    });
+    for (const [k, a] of [...s.glow, [1, s.alpha]]) {
+      this.swan.lineStyle(s.width * k, WISP_COLOR, a);
+      for (const c of curves) this.swan.strokePoints(c, false);
     }
   }
 

@@ -471,7 +471,8 @@ export const TEA = {
   steamFrom: 0.35, // steam starts rising this far into the wait, and is full when it's hot
   // The black wire crane: an upright post left of the ring, an arm from its top that swings round it, a hook at the end.
   hook: {
-    post: { x: 360, footY: 560, topY: 150 }, wire: 3, highlight: 0.35, // highlight: a firelit glint along the wire
+    post: { x: 360, footY: 560, topY: 150 }, wire: 6, // thicker (user, 2026-12-18)
+    highlight: 0.35, // highlight: a firelit glint along the wire
     armLen: 290, // the arm reaches from the post to over the torch
     restDeg: 145, overDeg: 0, // the arm's angle round the post: 0 points right (over the fire), 90 toward the viewer
     depthDrop: 40, // how far the arm's end drops on screen as it swings toward the viewer
@@ -500,7 +501,7 @@ export const SKY = {
   milkyWay: { blobs: 260, lFrom: 20, lTo: 130, width: 12, scale: [0.6, 2.2], alpha: 0.025 }, // soft glows scattered along the galactic plane (l in degrees, width: its spread)
   // Cygnus: the Northern Cross faintly, and the swan drawn round it (src/data/swan.js).
   cross: { width: 1.2, alpha: 0.22 },
-  swan: { width: 1.6, alpha: 0.5 },
+  swan: { width: 1.6, alpha: 0.7, glow: [[7, 0.05], [3.5, 0.1]] }, // wisp blue; glow: [width multiple, alpha] passes under the line
   holdMs: 1500, // the firelit clearing before the rise
   riseMs: 7000,
   riseDistance: 720,

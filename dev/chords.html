@@ -22,7 +22,7 @@
     <small>Made live in the browser (no files). Headphones or a phone speaker turned up a little. Tap one to play it; tap Stop to stop. Each loops until stopped.</small>
 
     <div class="opt" id="opt-d">
-      <b>A. D major, a little mysterious</b><br />
+      <b>A. D major, a little mysterious</b> <small>(the user's pick, 2026-12-18: 16 s per chord, 1133 Hz, a little louder)</small><br />
       <small>Dmaj9 → Gmaj7#11 (the lifted note), with a Bm7 shadow now and then.</small>
       <div class="now"></div>
       <button class="play">Play A</button>
@@ -37,9 +37,9 @@
 
     <button id="stop">Stop</button>
 
-    <label>Seconds per chord: <span id="secV"></span><input id="sec" type="range" min="8" max="40" value="20" /></label>
-    <label>Darker ↔ brighter: <span id="cutV"></span><input id="cut" type="range" min="300" max="2000" value="800" /></label>
-    <label>Volume<input id="vol" type="range" min="0" max="100" value="60" /></label>
+    <label>Seconds per chord: <span id="secV"></span><input id="sec" type="range" min="8" max="40" value="16" /></label>
+    <label>Darker ↔ brighter: <span id="cutV"></span><input id="cut" type="range" min="300" max="2000" value="1133" /></label>
+    <label>Volume<input id="vol" type="range" min="0" max="100" value="80" /></label>
 
     <script type="module" src="/dev/chords.js"></script>
   </body>
