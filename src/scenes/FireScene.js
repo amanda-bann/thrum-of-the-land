@@ -501,7 +501,8 @@ export class FireScene extends Phaser.Scene {
     if (this.lyingLog && standing) this.lyingLog.setVisible(true).setAlpha(1);
     else if (this.lyingLog && !this.tweens.isTweening(this.lyingLog)) this.lyingLog.setVisible(false);
     const splitting = !f.done && f.step === 'split';
-    this.hatchet?.setVisible(splitting);
+    // The axe lies by the ring with the log from the start (the user, 2026-12-18), until the split is done.
+    this.hatchet?.setVisible(!f.done && (standing || splitting));
     this.spool?.setVisible(!f.done && f.step === 'twine');
     this.safety.setVisible(splitting && f.hatchetOut);
     const own = TYPE_HINTS[this.type] ?? {};

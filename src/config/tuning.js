@@ -122,7 +122,7 @@ export const RULES = {
   fireNeeds: {
     teepee: { tinder: 1, kindling: 1, fuel: 1, flint: 1 },
     cabin: { tinder: 1, kindling: 1, cabin: 3, flint: 1 }, // cabin: the long straight sticks from the root hollow
-    torch: { tinder: 1, hatchet: 1, flint: 1 },
+    torch: { tinder: 1, flint: 1 }, // the axe lies by the ring with the log, not gathered (the user, 2026-12-18)
   },
   keptRoles: ['flint', 'hatchet'],
   extrasCap: 2, // each bonus counts at most 2 extras (SPEC.md)

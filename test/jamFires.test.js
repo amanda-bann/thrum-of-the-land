@@ -248,7 +248,7 @@ test("the missing roles follow the next fire's needs", () => {
   assert.deepEqual(S.missingFireRoles(s, RULES3), ['tinder', 'kindling', 'cabin']);
   s.satchel.cabin = 2;
   assert.ok(S.missingFireRoles(s, RULES3).includes('cabin'), 'the cabin needs all its straight sticks');
-  assert.deepEqual(S.missingFireRoles(s, RULES3, 'torch'), ['tinder', 'hatchet']);
+  assert.deepEqual(S.missingFireRoles(s, RULES3, 'torch'), ['tinder'], 'the axe lies by the ring: nothing to gather for it');
 });
 
 test('building a fire uses up what it needs; extras carry over and the flint and hatchet are kept', () => {
@@ -300,17 +300,16 @@ test('a burning torch holds the clearing and the wisp points to the tea; it is n
 
 // --- the world ---------------------------------------------------------------------
 
-test('the long straight sticks lie in the root hollow and the hatchet at the creek (both dead ends)', () => {
+test('the long straight sticks lie in the root hollow (a dead end); the axe is not on the walk', () => {
   const sticks = items().filter((it) => it.role === 'cabin');
   assert.ok(sticks.length >= RULES3.fireNeeds.cabin.cabin && sticks.length <= 3);
   for (const it of sticks) {
     assert.equal(it.view, 'a1-hollow');
     assert.deepEqual([it.art].flat(), ['cabin-stick', 'stick']);
   }
-  const hatchets = items().filter((it) => it.role === 'hatchet');
-  assert.equal(hatchets.length, 1);
-  assert.equal(hatchets[0].view, 'a1-stream');
-  assert.equal(hatchets[0].art, 'hatchet');
+  // The axe isn't on the walk any more: it lies by the fire ring with the log (the user, 2026-12-18).
+  assert.equal(items().filter((it) => it.role === 'hatchet').length, 0);
+  assert.ok(!('hatchet' in RULES3.fireNeeds.torch));
   assert.ok(isUprightKey('cabin-stick'), 'straight sticks lie on their side on the walk');
 });
 
@@ -330,7 +329,6 @@ test('following the wisp alone builds all three fires, putting out the first two
     if (g.tea) {
       assert.deepEqual(s.firesBuilt, ['teepee', 'cabin', 'torch']);
       assert.deepEqual(out, ['teepee', 'cabin']);
-      assert.equal(s.satchel.hatchet, 1);
       return;
     }
     if (g.item) assert.ok(S.gather(s, WORLD3, g.item.id));
