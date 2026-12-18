@@ -29,14 +29,14 @@ export class OpeningScene extends Phaser.Scene {
     this.addSignoff();
   }
 
-  // "Chalantify! -we care- / lofi games for the everyday" in the corner, glowing the wisp's blue.
+  // "Chalantify! -we care-" in the bottom-left corner, glowing the wisp's blue.
   addSignoff() {
     const S = SIGNOFF, css = `#${WISP_COLOR.toString(16).padStart(6, '0')}`;
     let bottom = S.bottom;
     const lines = [...S.lines].reverse().map((text, i) => {
       const size = S.sizes[S.lines.length - 1 - i];
-      const t = this.add.text(S.right, bottom, text, { fontFamily: `'${S.fontFamily}', cursive`, fontSize: `${size}px`, color: css, padding: { x: 8, y: 6 } })
-        .setOrigin(1, 1).setShadow(0, 0, css, S.glowBlur, false, true);
+      const t = this.add.text(S.left, bottom, text, { fontFamily: `'${S.fontFamily}', cursive`, fontSize: `${size}px`, color: css, padding: { x: 8, y: 6 } })
+        .setOrigin(0, 1).setShadow(0, 0, css, S.glowBlur, false, true);
       bottom -= t.height - 12 + S.gap;
       return t;
     });
