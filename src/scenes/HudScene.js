@@ -6,6 +6,7 @@ import { GREY, ROLE_COLOR } from '../config/palette.js';
 import { WORLD } from '../data/world.js';
 import { satchelContents, toggleMuted } from '../core/state.js';
 import { getGame, changed, STATE_CHANGED } from '../shared/gameState.js';
+import { itemArt, fitScale } from '../shared/viewArt.js';
 
 const SKILLS = ['flame', 'shelter', 'footprint'];
 const SLOT = { satchel: 3, mute: 4 };
@@ -89,7 +90,15 @@ export class HudScene extends Phaser.Scene {
     items.forEach((it, i) => {
       const x = left + (i % s.cols) * (s.cell + s.gap) + s.cell / 2;
       const y = s.top + Math.floor(i / s.cols) * (s.cell + s.gap) + s.cell / 2;
-      t.add(this.add.rectangle(x, y - sw.dy, sw.w, sw.h, ROLE_COLOR[it.role] ?? GREY.mid));
+      // The item's cut-out, fitted to LAYOUT.satchelArtBox with its bottom level with the swatch's, or the swatch.
+      const key = itemArt(it, (k) => this.textures.exists(k));
+      if (key) {
+        const ab = LAYOUT.satchelArtBox;
+        const img = this.add.image(x, y - sw.dy + sw.h / 2, key).setOrigin(0.5, 1);
+        t.add(img.setScale(fitScale(img.width, img.height, ab)));
+      } else {
+        t.add(this.add.rectangle(x, y - sw.dy, sw.w, sw.h, ROLE_COLOR[it.role] ?? GREY.mid));
+      }
       t.add(this.add.text(x, y - sw.dy + sw.h / 2 + sw.labelGap, it.name, {
         fontSize: `${LAYOUT.satchelLabelFontSize}px`, color: GREY.text,
         align: 'center', wordWrap: { width: s.cell },

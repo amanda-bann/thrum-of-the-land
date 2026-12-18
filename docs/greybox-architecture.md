@@ -52,6 +52,7 @@ One object from `createGameState(WORLD)`, kept in the registry: `getGame(scene)`
 Exports `WORLD` in the shape described in `src/core/state.js`, plus these view fields:
 - `label`: a short internal name, shown small at the bottom left in the greybox.
 - `layers`: grey silhouettes, `[{ depth: 'far'|'mid'|'near', shape: 'trunk'|'bush'|'rock'|'log', x, w, h }]`. A trunk rises from `LAYOUT.groundLine[depth]` up to the top of the screen (`h` is ignored for trunks). Bushes, rocks and logs sit on that line with height `h`. `x` is the left edge.
+- `items[].art` (optional): the cut-out texture to show in place of the grey box (a non-empty string; a missing file falls back to grey).
 - `items[].x, y`: the item's centre, on the ground (y between 460 and 690), clear of the exit boxes in `LAYOUT.exits`.
 - `wonder` (optional, at most one per view):
   - `{ id, type: 'stag', x, y }`: far-off silhouette standing at (x, y) (its feet).
@@ -63,7 +64,7 @@ Exports `WORLD` in the shape described in `src/core/state.js`, plus these view f
 `validateWorld(WORLD)` in `src/core/validateWorld.js` must return `[]`. `test/world.test.js` checks it, and also checks that following the wisp alone finishes the journey.
 
 ## Area scene (what a view looks like)
-For the current view: the sky (tinted per area), the ground, the layers in depth order, the items (coloured by role, hidden ones faint, a small name label under each visible one), the exits (translucent grey boxes at `LAYOUT.exits[dir]`), any locked exit as a dark barrier, the clearing target on clearing views, the wisp, and the view's wonder.
+For the current view: the sky (tinted per area), the ground, the layers in depth order, the items (coloured by role, hidden ones faint, a small name label under each visible one; an item with `art: '<key>'` in world.js shows that cut-out instead once its texture has loaded, fitted inside `LAYOUT.itemArtBox` and tappable over the whole box (`itemArt`, `fitScale`, `itemHitRect` in `src/shared/viewArt.js`; Boot preloads any key the fire's list doesn't, via `itemArtImages`); the nature table shows the same cut-out in place of the colour swatch, fitted to `LAYOUT.satchelArtBox`), the exits (translucent grey boxes at `LAYOUT.exits[dir]`), any locked exit as a dark barrier, the clearing target on clearing views, the wisp, and the view's wonder.
 - **Tap an item:** `gather`, then the item flies to the satchel icon (or simply disappears), then `changed()`.
 - **Tap an exit:** the wisp drifts toward that exit, and the move depends on its direction (`walkKind`, `walkCamera` and `arriveCamera` in `src/core/walkMotion.js`, numbers in `WALK` in `tuning.js`). **Forward** eases the camera in 8% toward the exit's spot over 0.9 s, fading to dark over the last part; the next view arrives 3% zoomed in and settles (also into a new area, via `scene.start(..., { arrive: 'forward' })`). **Left/right** slide 2.5% of the width (with the least zoom that hides the edge), then a plain fade-in. **Back** is the plain fade. With `prefers-reduced-motion`, every move is the plain fade. The HUD is its own scene, so it never moves. Navigation is locked while a move, a fade or a `wispPause` is running.
 - **Tap the wisp:** `guide()`. A `{ dir }` result points toward that exit, `{ item }` toward the item, and `{ clearing }` toward the clearing target. `null` means a gentle pulse in place.

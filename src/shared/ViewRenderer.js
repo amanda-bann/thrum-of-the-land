@@ -4,7 +4,7 @@
 import Phaser from 'phaser';
 import { SCREEN, LAYOUT, DEPTH, FIRE, GLOW_TEXTURE } from '../config/tuning.js';
 import { GREY, AREA_TINT, ROLE_COLOR, WAY_ON_COLOR } from '../config/palette.js';
-import { resolveViewArt, exitRect, clearingRect, onwardDir, exitLook } from './viewArt.js';
+import { resolveViewArt, exitRect, clearingRect, onwardDir, exitLook, itemArt, fitScale, itemHitRect } from './viewArt.js';
 import { flickerUntilDestroyed } from './flicker.js';
 import { TEX_GLOW, ensureGlowTexture } from './glowTexture.js';
 import { addRingMarker } from './ringMarker.js';
@@ -50,13 +50,29 @@ export function renderView(scene, spec) {
 
   const itemNodes = {};
   for (const it of spec.items) {
-    const { w, h } = LAYOUT.itemSize;
-    const shape = add(scene.add.rectangle(it.x, it.y, w, h, ROLE_COLOR[it.role] ?? GREY.mid));
+    // The item's cut-out, fitted inside LAYOUT.itemArtBox and tappable over the whole box, or its grey box.
+    const key = itemArt(it, (k) => scene.textures.exists(k));
+    let shape;
+    let h;
+    if (key) {
+      const box = LAYOUT.itemArtBox;
+      shape = add(scene.add.image(it.x, it.y, key));
+      const s = fitScale(shape.width, shape.height, box);
+      const r = itemHitRect(shape.width, shape.height, s, box);
+      shape.setScale(s).setInteractive({
+        hitArea: new Phaser.Geom.Rectangle(r.x, r.y, r.w, r.h), hitAreaCallback: Phaser.Geom.Rectangle.Contains, useHandCursor: true,
+      });
+      h = shape.displayHeight;
+    } else {
+      h = LAYOUT.itemSize.h;
+      shape = add(scene.add.rectangle(it.x, it.y, LAYOUT.itemSize.w, h, ROLE_COLOR[it.role] ?? GREY.mid));
+      shape.setInteractive({ useHandCursor: true });
+    }
     if (it.hidden) shape.setAlpha(LAYOUT.hiddenItemAlpha);
     const label = it.hidden ? null : add(scene.add.text(it.x, it.y + h / 2 + LAYOUT.itemLabelGap, it.name, {
       fontSize: `${LAYOUT.labelFontSize}px`, color: GREY.text,
     }).setOrigin(0.5, 0));
-    shape.setInteractive({ useHandCursor: true }).on('pointerdown', () => spec.onItem(it, { shape, label }));
+    shape.on('pointerdown', () => spec.onItem(it, { shape, label }));
     itemNodes[it.id] = { shape, label };
   }
 

@@ -41,6 +41,7 @@ export const LAYOUT = {
   groundLine: { far: 440, mid: 520, near: 720 },
   layerAlpha: { far: 1, mid: 1, near: 1 },
   itemSize: { w: 64, h: 44 },
+  itemArtBox: { w: 96, h: 72 }, // a walk item's cut-out is fitted inside this box (its tap area), keeping its shape
   hiddenItemAlpha: 0.3, // half-buried things (the flint)
   itemLabelGap: 10,
   labelFontSize: 14,
@@ -75,6 +76,7 @@ export const LAYOUT = {
   hudSlotPitch: 72, // centre-to-centre spacing of HUD squares, wide enough for their labels
   satchelLabelFontSize: 13,
   satchelSwatch: { w: 70, h: 48, dy: 10, labelGap: 6 }, // one item on the nature table
+  satchelArtBox: { w: 90, h: 58 }, // an item's cut-out on the nature table, its bottom level with the swatch's
   doneMarkAlpha: 0.8, // areas 2-3 clearing "done" outline
 };
 
