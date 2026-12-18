@@ -469,8 +469,6 @@ export const STUB = {
 export const TEA = {
   heatSec: 6, // the calm wait on the hook before the water is hot
   steamFrom: 0.35, // steam starts rising this far into the wait, and is full when it's hot
-  // The temporary torch (a grey log on end with flames on top) until the fire engineer builds the real one.
-  torch: { dx: 0, dy: 40, w: 74, h: 150, flameRingW: 190 }, // dx, dy: the log's foot from the ring's centre
   // The black wire crane: an upright post left of the ring, an arm from its top that swings round it, a hook at the end.
   hook: {
     post: { x: 360, footY: 560, topY: 150 }, wire: 3, highlight: 0.35, // highlight: a firelit glint along the wire

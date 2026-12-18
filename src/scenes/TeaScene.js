@@ -13,7 +13,7 @@ import { GREY, AREA_TINT, FIRE_UI, ROLE_COLOR } from '../config/palette.js';
 import { createTea, teaTap, teaTick, steamOf, TEA_STEPS } from '../core/teaRules.js';
 import { WORLD } from '../data/world.js';
 import { resolveViewArt, clearingRect } from '../shared/viewArt.js';
-import { drawTorchStandIn, Crane, makeKettle, makeCup, Steam } from '../shared/teaPieces.js';
+import { drawTorch, Crane, makeKettle, makeCup, Steam } from '../shared/teaPieces.js';
 
 // Hint lines in the fire scene's style (plain, short). Wording for the user to check.
 const HINTS = {
@@ -53,7 +53,7 @@ export class TeaScene extends Phaser.Scene {
     this.busy = false;
     this.finished = false;
     const { ring, painted } = drawClearing(this);
-    this.torch = drawTorchStandIn(this, ring, d);
+    this.torch = drawTorch(this, ring, d, { painted });
     this.crane = new Crane(this, d + 3);
     this.kettle = makeKettle(this, d + 4);
     this.cup = makeCup(this, d + 3);

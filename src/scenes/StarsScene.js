@@ -13,7 +13,7 @@ import { makeProjection, filterStars, starLook, galacticToEquatorial, swanPoints
 import { BRIGHT_STARS, NAMED_STARS } from '../data/brightStars.js';
 import { SWAN } from '../data/swan.js';
 import { TEX_GLOW, ensureGlowTexture } from '../shared/glowTexture.js';
-import { drawTorchStandIn, Crane, makeKettle } from '../shared/teaPieces.js';
+import { drawTorch, Crane, makeKettle } from '../shared/teaPieces.js';
 import { drawClearing } from './TeaScene.js';
 
 const TAU = Math.PI * 2;
@@ -35,8 +35,8 @@ export class StarsScene extends Phaser.Scene {
     this.makeTextures();
 
     // Below: the clearing as the tea left it (the torch burning, the hook over it, the kettle set down by the cup).
-    const { ring } = drawClearing(this);
-    this.torch = drawTorchStandIn(this, ring, DEPTH.items);
+    const { ring, painted } = drawClearing(this);
+    this.torch = drawTorch(this, ring, DEPTH.items, { painted });
     new Crane(this, DEPTH.items + 3).setAngle(TEA.hook.overDeg);
     const kettle = makeKettle(this, DEPTH.items + 4);
     const k = kettle.besideCup();

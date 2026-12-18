@@ -1,5 +1,5 @@
 // The tea's pieces, drawn in code, shared by the tea scene and the stars ending (which starts from the same clearing):
-//   drawTorchStandIn(scene, ring, depth) -> { fireView, top, destroy() }   the TEMPORARY Swedish torch
+//   drawTorch(scene, ring, depth, { painted }) -> { fireView, top, destroy() }   the Swedish torch, burning
 //   new Crane(scene, depth)        the black wire crane: post, swinging arm, hook. crane.setAngle(deg); crane.hookPoint()
 //   makeKettle(scene, depth)       the kettle (cut-out `kettle` if loaded, else a grey stand-in) with the tea bag's tag;
 //                                  kettle.standAt(x, y) and kettle.besideCup() give where to put its root
@@ -10,26 +10,17 @@ import Phaser from 'phaser';
 import { TEA, FIRE, DEPTH, GLOW_TEXTURE } from '../config/tuning.js';
 import { GREY, ROLE_COLOR, FIRE_LIGHT } from '../config/palette.js';
 import { FireView } from './FireView.js';
+import { fireLook } from '../core/fireLook.js';
 import { TEX_GLOW, ensureGlowTexture } from './glowTexture.js';
 
 const TAU = Math.PI * 2;
 
-// TEMPORARY: the Swedish torch doesn't exist yet. A grey log standing on end in the ring, with the shared fire's
-// flames burning on its top. The fire engineer replaces this one function with the real torch.
-export function drawTorchStandIn(scene, ring, depth = DEPTH.items) {
-  const t = TEA.torch;
-  const x = ring.x + t.dx, foot = ring.y + t.dy, topY = foot - t.h;
-  const log = scene.add.graphics().setDepth(depth);
-  log.fillStyle(GREY.mid, 1).fillRect(x - t.w / 2, topY, t.w, t.h);
-  log.fillStyle(GREY.near, 1).fillEllipse(x, topY, t.w, t.w * 0.3); // the cut top
-  log.fillStyle(GREY.mid, 1).fillEllipse(x, foot, t.w, t.w * 0.3); // the round foot
-  // The fire on top: FireView with a small ring whose flame base (bed + flame.dy) lands on the log's top.
-  const s = t.flameRingW / FIRE.layout.ring.w;
-  const V = FIRE.view;
-  const fireRing = { x, y: topY - (V.tinderBed.dy + V.ring.flame.dy) * s, w: t.flameRingW, h: t.flameRingW * 0.4 };
-  const fireView = new FireView(scene, fireRing, { depth: depth + 1, tinderStandIn: false });
-  fireView.setLook({ tinder: false, kindling: 0, ember: 0, emberOn: false, flame: 1, light: 1, fuel: 0 }, { snap: true });
-  return { fireView, top: { x, y: topY }, destroy() { fireView.destroy(); log.destroy(); } };
+// The Swedish torch, burning: the same FireView the fire scene uses (type 'torch'), so the log, its cuts and the
+// flames look the same here as where it was built. Returns its top (for the hook) and a destroy().
+export function drawTorch(scene, ring, depth = DEPTH.items, { painted = true } = {}) {
+  const fireView = new FireView(scene, ring, { depth, type: 'torch', tinderStandIn: !painted });
+  fireView.setLook(fireLook({ done: true, type: 'torch' }, FIRE), { snap: true });
+  return { fireView, top: { x: ring.x, y: fireView.logTop }, destroy() { fireView.destroy(); } };
 }
 
 // The black wire crane: an upright post beside the ring, an arm from its top that swings round the post, and a hook
