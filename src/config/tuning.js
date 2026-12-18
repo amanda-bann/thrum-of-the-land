@@ -58,7 +58,9 @@ export const LAYOUT = {
   outlineLabelGap: 4,
   // Navigation layer (views, opening title, HUD details).
   viewLabel: { x: 12, y: 708, fontSize: 12 }, // bottom-left internal view name (y is the baseline area)
-  title: { y: 640, fontSize: 40, alpha: 0.55, inMs: 1200 }, // opening title, default font (placeholder)
+  // The opening title: Josefin Sans, letter-spaced, full brightness with a soft glow, "like glow in the dark"
+  // (the user's picks, 2026-12-17). letterSpacing is in px; glowBlur is the glow's blur in px.
+  title: { y: 640, fontSize: 40, alpha: 1, inMs: 1200, fontFamily: 'Josefin Sans', letterSpacing: 5, glowBlur: 18, fontWaitMs: 2000 },
   barrierBars: 4, // the locked exit: a dark block with this many branch bars across it
   itemFlyMs: 450, // a gathered item flies to the satchel icon
   itemFlyScale: 0.3,

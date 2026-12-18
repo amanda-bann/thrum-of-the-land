@@ -119,8 +119,8 @@ class AreaScene extends Phaser.Scene {
   showTitle() {
     const t = LAYOUT.title;
     this.title = this.add.text(SCREEN.width / 2, t.y, 'Thrum of the Land', {
-      fontSize: `${t.fontSize}px`, color: TITLE_COLOR,
-    }).setOrigin(0.5).setAlpha(0).setDepth(DEPTH.wonders);
+      fontSize: `${t.fontSize}px`, fontFamily: `'${t.fontFamily}', sans-serif`, color: TITLE_COLOR,
+    }).setLetterSpacing(t.letterSpacing).setShadow(0, 0, TITLE_COLOR, t.glowBlur, false, true).setOrigin(0.5).setAlpha(0).setDepth(DEPTH.wonders);
     this.tweens.add({ targets: this.title, alpha: t.alpha, duration: t.inMs });
     this.time.delayedCall(FADE.openingTitleHoldMs, () => this.fadeTitle());
   }

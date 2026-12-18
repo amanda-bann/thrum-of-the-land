@@ -10,6 +10,7 @@
 // The navigation engineer owns this file but must keep these shortcuts working.
 import Phaser from 'phaser';
 import { WORLD } from '../data/world.js';
+import { LAYOUT } from '../config/tuning.js';
 import { createGameState, FIRE_ROLES, markFireLit, markFireOut } from '../core/state.js';
 import { STATE_KEY } from '../shared/gameState.js';
 import { artImages, fireArtImages } from '../shared/viewArt.js';
@@ -25,7 +26,15 @@ export class BootScene extends Phaser.Scene {
     for (const { key, url } of [...artImages(WORLD), ...fireArtImages()]) this.load.image(key, url);
   }
 
+  // Wait for the title font (index.html's @font-face) so the title never draws in a fallback font; give up after
+  // fontWaitMs and carry on (the fallback is a plain sans-serif).
   create() {
+    const t = LAYOUT.title;
+    const wait = new Promise((ok) => setTimeout(ok, t.fontWaitMs));
+    Promise.race([document.fonts?.load(`${t.fontSize}px '${t.fontFamily}'`), wait]).catch(() => {}).then(() => this.begin());
+  }
+
+  begin() {
     const state = createGameState(WORLD);
     this.registry.set(STATE_KEY, state);
     // Shortcuts apply to the first boot only, so restarting after the ending begins a fresh game.

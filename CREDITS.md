@@ -2,7 +2,7 @@
 
 Everything in *Thrum of the Land* is listed here: who made it, where it came from, its licence, and whether AI was involved. Add a line **whenever** an asset, library or tool goes into the game, not at the end.
 
-Status: started 2026-12-16. No art, sound or font files are in the game yet.
+Status: started 2026-12-16. Painted art and the title font are in; no sound files yet.
 
 ## Made by
 
@@ -28,7 +28,7 @@ Status: started 2026-12-16. No art, sound or font files are in the game yet.
 
 | Font | Made by | Licence | Used for |
 |---|---|---|---|
-| *(none yet: the greybox uses the browser's default font)* | | | |
+| Josefin Sans (regular, Latin subset; `public/fonts/josefin-sans-400-latin.woff2`), from Google Fonts: https://fonts.google.com/specimen/Josefin+Sans | Santiago Orozco (The Josefin Sans Project Authors) | SIL Open Font License 1.1 (`public/fonts/OFL-JosefinSans.txt`, shipped with the game) | The game's title |
 
 ## Third-party assets (public domain or licensed)
 

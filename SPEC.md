@@ -162,6 +162,7 @@ Browser, built in Phaser 3 and uploaded to itch.io as an HTML5 zip. It must work
 | Fire | `#D25A2A` (deep red-orange embers), heart `#F2A93B` |
 | HUD skill marks | `#E2C246` (Aspen gold), also the outline on finished items |
 | The way on (exit glow) | `#8FCB7E` (Aspen leaf), a soft breathing glow on the exit that leads onward, once it opens (chosen 2026-12-17) |
+| Title | Josefin Sans, letter-spaced, `#8FCB7E` (Aspen leaf) at full brightness with a soft glow, "like glow in the dark" (user's pick, 2026-12-17) |
 
 Why the blue wisp: will-o'-the-wisps are traditionally blue, and blue sits opposite the orange fire, so the two never blur together (a gold wisp next to the fire was too close). Blue against orange also stays distinct for colour-blind players.
 
