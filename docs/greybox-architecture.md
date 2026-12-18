@@ -18,6 +18,7 @@ How the greybox is put together, and the contracts that the scenes and shared mo
 | `src/scenes/BootScene.js`, `OpeningScene.js`, `AreaScene.js`, `HudScene.js`, `src/shared/ViewRenderer.js` | Opening, walking between views, HUD and satchel | Navigation engineer |
 | `src/shared/Wisp.js`, `src/shared/Wonders.js` | The wisp and the four wonder moments | Wisp and wonders engineer |
 | `src/scenes/FireScene.js`, `StubScenes.js`, `EndingScene.js` | Fire-building, the three stubs, the ending | Mini-games engineer |
+| `src/scenes/TeaScene.js`, `StarsScene.js`, `src/shared/teaPieces.js`, `src/data/swan.js`, `src/data/brightStars.js` | The tea and the jam ending under the stars | Tea and ending engineer |
 
 ## Scene flow (keys in quotes)
 ```
@@ -29,6 +30,8 @@ How the greybox is put together, and the contracts that the scenes and shared mo
    'StarSongStub' --done--> state.starSongDone = true, starts 'Ending'
 'AreaN' --step into a view of another area--> starts 'AreaM'
 'Ending' stops 'Hud'. After the ending, a tap restarts from 'Boot' with a fresh state.
+'Tea' --drink--> starts 'Stars' { fromTea: true }   (the jam game's end; 'Tea' isn't reached from the fire yet)
+'Stars' stops 'Hud'. After it settles, a tap restarts from 'Boot'.
 ```
 - `HudScene` is last in the scene list, so it always draws on top. It's launched once, by Opening, and keeps running across `scene.start` calls.
 - Phaser's `globalTopOnly` is on, so a full-screen interactive shape in the HUD (the open satchel) blocks taps to the scenes below.
@@ -44,6 +47,8 @@ With `npm run dev`, Boot reads URL parameters to jump anywhere: `?start=Fire&kit
 - **Dying down while it's put out** (`dyingLook` in `src/core/fireLook.js`, settings `FIRE.view.ring.dying`): everything slows to a quarter speed; the painted flames last into round 2 and fade into a small, low, dim glowing heart (the old code-drawn teardrop), which shrinks through the water and stirring and goes out at cold.
 - `&mode=putOut` (with `start=Fire`): put the fire out instead of building it. It's used only when no mode is passed in.
   - With it, `&step=dirt|water|stir|feel` and `&round=2` start partway through, e.g. `?start=Fire&skills=flame&mode=putOut&step=feel&round=2`.
+- `?start=Tea`: the tea over the (stand-in) Swedish torch. `&step=swing|heat|pour|drink|done` starts there, everything already in place.
+- `?start=Stars`: the jam ending under the stars. `&settled=1` jumps to the finished sky with the swan drawn (headless screenshots never finish the rise).
 
 ## State
 One object from `createGameState(WORLD)`, kept in the registry: `getGame(scene)`. Fields: `viewId`, `started`, `satchel`, `curiosities`, `taken`, `skills`, `visits`, `wonders.{seen,traced}`, `fireLit`, `fireOut`, `fireExtraFuel`, `starSongDone`, `muted`. See the header of `src/core/state.js` for the world schema and the helper functions (`move`, `exitsOf`, `lockedExit`, `visibleItems`, `gather`, `satchelContents`, `missingFireRoles`, `extras`, `learnSkill`, `markFireLit`, `markFireOut`, `fireStateOf`, `markWonder`, `guide`, `flintHint`).
@@ -135,4 +140,6 @@ Three skill marks (flame, shelter, footprint) as grey squares with small labels,
 ## Mini-games
 - **Fire** (`FireScene`): in `'build'` mode, the 5 steps from SPEC.md using `src/core/fireRules.js`, drawn in the painted ring (see "The fire in the ring"). Step prompts are shapes rather than words wherever possible (a small text hint is fine). On `done`: set `fireLit`, set `fireExtraFuel = f.extraFuel`, `learnSkill('flame')`, `changed()`, hold the lit fire briefly, then back to 'Area1'. In `'putOut'` mode, it puts the fire out and then calls `markFireOut`.
 - **Stubs** (`ShelterStub`, `TrackingStub`, `StarSongStub`): a grey stand-in for the mini-game and one labelled target. One tap completes it.
-- **Ending** (`EndingScene`): beneath the stag (a grey silhouette), the curiosities you found are laid out in a row. Then a glow fills the screen, with `navigator.vibrate` where available and a gentle camera shake, and the view drifts upward into a sky of stars (in `STAR_COLOR`, including the three constellations). It's wordless. After it settles, a tap starts 'Boot' again.
+- **Tea** (`TeaScene`, rules in `src/core/teaRules.js`, settings `TEA`): in the firelit first clearing. Steps `hang` (tap: the kettle goes on the black wire hook), `swing` (tap: the hook swings round its post over the torch), `heat` (a calm wait of `TEA.heatSec`; steam starts at `steamFrom` and never boils over; taps do nothing), `pour` (tap: the kettle lifts off, tips over the cup and is set down beside it), `drink` (tap: the cup lifts toward you and fades). Taps count anywhere; a tap while something moves is ignored, and the hint shows once it settles. Then `'Stars'`. The pieces are in `src/shared/teaPieces.js`: `drawTorchStandIn` (**temporary**: a grey log on end with a small `FireView` burning on top, one function for the fire engineer to replace), `Crane` (post, arm, hook in black wire with a thin firelit glint), `makeKettle` (the `kettle` cut-out if loaded, else a grey stand-in; the tea bag's tag swaying), `makeCup`, `Steam`. Not wired into the flow from the fire yet: the lead connects it once the torch exists.
+- **Stars** (`StarsScene`, sky maths in `src/core/sky.js`, settings `SKY`): the jam ending. It opens on the clearing as the tea left it and the camera rises `SKY.riseDistance` into the sky. The stars are real: the Yale Bright Star Catalogue to magnitude 5.5 near Cygnus (`src/data/brightStars.js`, credited), placed for an observer at `SKY.observer` (48.5° N, 114° W, 15 Oct 21:00 MDT) looking at `SKY.centre`, by a stereographic projection with the zenith up (so Vega is to the right of Deneb, Altair below). Size and brightness follow magnitude, the brightest get a glow, all twinkle gently. The Milky Way is soft glows scattered along the galactic plane. Once the rise ends, the Northern Cross fades in faintly and then the swan's line drawing (`src/data/swan.js`: strokes of points, each an offset from a named star in the swan's own body frame, so it follows the stars if the sky is re-aimed; redraw it there). The fire's glow stays along the bottom edge. No words (`STARS_LINE` is a placeholder, null). A tap after it settles restarts from 'Boot'.
+- **Ending** (`EndingScene`, the post-jam ending, not used by the jam game): beneath the stag (a grey silhouette), the curiosities you found are laid out in a row. Then a glow fills the screen, with `navigator.vibrate` where available and a gentle camera shake, and the view drifts upward into a sky of stars (in `STAR_COLOR`, including the three constellations). It's wordless. After it settles, a tap starts 'Boot' again.

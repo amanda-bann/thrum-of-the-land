@@ -374,3 +374,52 @@ export const STUB = {
   starSong: { stagX: 640, stagY: 470, stagScale: 1.3, headTiltDeg: -35, starCount: 24, starTop: 40, starBottom: 260, starRadius: 2.2 },
   doneHoldMs: 500, // a short pause after the tap before fading out
 };
+
+// The tea over the Swedish torch (src/scenes/TeaScene.js, rules in src/core/teaRules.js; design
+// docs/superpowers/specs/2026-12-18-jam-fires-tea-design.md, "4. The tea"). Calm, can't fail, never boils over.
+// Positions are px on the 1280x720 screen unless named; the torch sits in the clearing's painted ring.
+export const TEA = {
+  heatSec: 6, // the calm wait on the hook before the water is hot
+  steamFrom: 0.35, // steam starts rising this far into the wait, and is full when it's hot
+  // The temporary torch (a grey log on end with flames on top) until the fire engineer builds the real one.
+  torch: { dx: 0, dy: 40, w: 74, h: 150, flameRingW: 190 }, // dx, dy: the log's foot from the ring's centre
+  // The black wire crane: an upright post left of the ring, an arm from its top that swings round it, a hook at the end.
+  hook: {
+    post: { x: 360, footY: 560, topY: 150 }, wire: 3, highlight: 0.35, // highlight: a firelit glint along the wire
+    armLen: 290, // the arm reaches from the post to over the torch
+    restDeg: 145, overDeg: 0, // the arm's angle round the post: 0 points right (over the fire), 90 toward the viewer
+    depthDrop: 40, // how far the arm's end drops on screen as it swings toward the viewer
+    drop: 46, // the hook hangs this far below the arm's end
+    swingMs: 1600,
+  },
+  kettle: { x: 205, y: 600, w: 92, h: 70, hangMs: 1100, artW: 120 }, // (x, y): its foot on the ground before it's hung
+  tag: { string: 34, w: 14, h: 18, swayDeg: 6, swaySec: 2.6 }, // the tea bag's tag hanging out under the lid
+  cup: { x: 1010, y: 600, w: 54, h: 46 }, // on the flat rock right of the ring
+  pour: { ms: 1400, tiltDeg: -40, streamMs: 1600, liftAboveCup: 120 },
+  drink: { ms: 2200, rise: 160, scale: 1.8 },
+  steam: { count: 8, riseSec: 2.6, risePx: 110, spreadPx: 14, drift: 0.8, size: 0.26, grow: 1.6, alpha: 0.35 },
+  endHoldMs: 1800, // after the last sip, the view begins to rise into the stars
+};
+
+// The jam ending under the stars (src/scenes/StarsScene.js, sky in src/core/sky.js). The sky as it really looks from
+// near the Canadian border in the Rockies on an autumn evening, looking up and to the south-west with Cygnus high.
+export const SKY = {
+  observer: { latDeg: 48.5, lonDeg: -114, date: '2026-10-15T21:00:00-06:00' }, // Mountain daylight time
+  centre: { ra: 300, dec: 32 }, // where the player looks (between Cygnus and Altair); the zenith is toward the top
+  screen: { x: 640, y: 330, pxPerDeg: 13.5 }, // the centre's place on screen, and the scale there
+  magLimit: 5.5, // the catalogue file holds down to 5.5 (src/data/brightStars.js)
+  star: { radius: [3.4, 0.8], alpha: [1, 0.45] }, // by magnitude: [at mag 0, at magLimit]
+  glowBelowMag: 2.5, glowScale: 0.11, glowAlpha: 0.45, // the brightest stars get a soft glow
+  twinkle: { amount: 0.3, minSec: 1.8, maxSec: 4.5 },
+  milkyWay: { blobs: 260, lFrom: 20, lTo: 130, width: 12, scale: [0.6, 2.2], alpha: 0.025 }, // soft glows scattered along the galactic plane (l in degrees, width: its spread)
+  // Cygnus: the Northern Cross faintly, and the swan drawn round it (src/data/swan.js).
+  cross: { width: 1.2, alpha: 0.22 },
+  swan: { width: 1.6, alpha: 0.5 },
+  holdMs: 1500, // the firelit clearing before the rise
+  riseMs: 7000,
+  riseDistance: 720,
+  swanDelayMs: 1500, // after the rise, the swan fades in
+  swanFadeMs: 3500,
+  fireGlow: { h: 220, alpha: 0.4, flickerSec: 0.9, flicker: 0.12 }, // the fire's warm glow along the bottom edge
+  settleMs: 1000, // after the swan, a tap restarts
+};

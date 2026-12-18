@@ -19,6 +19,7 @@ Status: started 2026-12-16. Painted art and the title font are in; no sound file
 | Flames (`public/assets/art/flame-1.png` … `flame-9.png`) | [your name] (frames from my own campfire video, first 10 seconds only) | Restyled with Firefly + Gemini 3.1, cut out by me, then trimmed and sized in code (`dev/art.html`; not night-graded) | My own work | The fire, everywhere it burns |
 | First fire pieces (`public/assets/art/tinder-bed.png`, `twig.png`, `cone.png`, `stick.png`, `flint.png`, `shovel.png`, `pail.png`) | [your name] (my own phone photos of each item) | Restyled with Firefly + Gemini 3.1 (stickers painted out of the shovel, logo out of the pail), cut out by me, then trimmed, turned upright (twig, stick), sized and night-graded in code (`dev/art.html`) | My own work | The first fire |
 | Sky, stars, mist, wisp, fire, fireflies | Made in code | No images | Part of the game's code | Everywhere |
+| The tea's wire crane, stand-in kettle, cup and tea bag tag, the stand-in Swedish torch, the swan's line drawing over Cygnus | Made in code (the swan is a stand-in until the user draws or picks one) | No images | Part of the game's code | The tea and the jam ending |
 
 ## Music and sound
 
@@ -38,6 +39,7 @@ For anything not made by me: art, photos, music, sounds or fonts. Record the sou
 
 | Asset | Creator | Source (link) | Licence | Used in | Added |
 |---|---|---|---|---|---|
+| Star positions and magnitudes (`src/data/brightStars.js`: 806 stars to magnitude 5.5 near Cygnus) | Yale Bright Star Catalogue, 5th revised edition, D. Hoffleit and W. H. Warren Jr. (1991), Yale University Observatory / NASA Astronomical Data Center; JSON conversion by Bretton Wade | Catalogue: http://tdc-www.harvard.edu/catalogs/bsc5.html ; JSON used: https://github.com/brettonw/YaleBrightStarCatalog (`bsc5-short.json`) | Catalogue data: public domain (a NASA-distributed scientific catalogue). The JSON repository's code is MIT; only the catalogue's numbers were taken (HR number, RA, Dec, V magnitude) | The jam ending's night sky | 2026-12-18 |
 | *(none yet)* | | | | | |
 
 ## Code libraries
