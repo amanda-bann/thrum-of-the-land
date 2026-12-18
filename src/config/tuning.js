@@ -234,7 +234,7 @@ export const FIRE = {
     // toward you), so the two make a cross and four even-ish pieces (a few degrees off square on purpose). Each
     // shows down the log's front for `depth` of its height where it meets the front or the sides.
     // twine binds the pieces (the twine step): bands at these shares of the way down, w thick, each wound twice
-    // (a second strand offset `strand`), with a knot on the lower band at knotDx (share of the half-width) and two
+    // (a second strand offset `strand`), with a knot on the last band at knotDx (share of the half-width) and two
     // loose ends hanging `tail` long. The spool lies right of the ring (in ring units) while you tie it.
     // tinder is the tuft tucked into the middle of the cross (scale of the tinder pile's cut-out, or grey w x h).
     // flameDy places the flame and ember on the log's top.
@@ -243,7 +243,8 @@ export const FIRE = {
       w: 46, h: 96, dy: 24, topH: 0.32, flameDy: 2,
       cuts: [{ deg: 58 }, { deg: -29 }], depth: 0.75, cutW: 3,
       twine: {
-        bands: [0.3, 0.64], w: 3.2, strand: 2.6, knotDx: 0.34, knotR: 2.6, tail: 9,
+        bands: [0.5], w: 3.2, // one bundle round the middle (the user, 2026-12-18)
+        strand: 2.6, knotDx: 0.34, knotR: 2.6, tail: 9,
         spool: { dx: 200, dy: 40, w: 30, h: 34, hit: { w: 120, h: 110 } },
       },
       tinder: { scale: 0.22, w: 34, h: 10, dy: -2 },
