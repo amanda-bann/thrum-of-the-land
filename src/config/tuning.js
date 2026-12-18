@@ -47,7 +47,7 @@ export const LAYOUT = {
     light: { color: 0xd6e0cf, alpha: 0.28, pulse: 0.3, periodMs: 3200 }, // a pale moonlit tone laid over the cut-out's own shape
     glow: { color: 0x6fb8f0, outer: 1.6, quality: 0.1, distance: 22, pulse: 0.35, periodMs: 3200, haloRadius: 90, haloAlpha: 0.3 }, // wisp blue (palette.js WISP_COLOR)
   },
-  hiddenItemAlpha: 0.3, // half-buried things (the flint)
+  hiddenItemAlpha: 0.5, // half-buried things (the flint): brightened from 0.3 (user, 2026-12-18)
   labelFontSize: 14,
   exits: {
     forward: { x: 580, y: 280, w: 120, h: 220 },
