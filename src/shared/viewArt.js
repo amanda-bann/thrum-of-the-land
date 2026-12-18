@@ -69,7 +69,8 @@ export const fireArtImages = () =>
 
 // Things gathered on the walk may name a cut-out: item(..., { art: 'twig' }) shows public/assets/art/twig.png in
 // place of its grey box (and on the nature table), once that texture has loaded; otherwise the grey box stays.
-export const itemArt = (item, hasTexture) => (item.art && hasTexture(item.art) ? item.art : null);
+// item.art may be a list of keys: the first whose texture has loaded wins (e.g. the kindling picture, else the stick).
+export const itemArt = (item, hasTexture) => [item.art ?? []].flat().find((k) => hasTexture(k)) ?? null;
 
 // The scale that fits a w x h image inside box ({w, h}), keeping its shape.
 export const fitScale = (w, h, box) => Math.min(box.w / w, box.h / h);
@@ -85,7 +86,7 @@ export function itemHitRect(w, h, scale, box) {
 // Item cut-outs that the fire's list doesn't already load (e.g. the pebble), for Boot to preload.
 export function itemArtImages(world) {
   const keys = new Set();
-  for (const v of Object.values(world.views)) for (const it of v.items) if (it.art) keys.add(it.art);
+  for (const v of Object.values(world.views)) for (const it of v.items) for (const k of [it.art ?? []].flat()) keys.add(k);
   return [...keys].filter((k) => !FIRE_PIECE_KEYS.includes(k) && !FLAME_KEYS.includes(k))
     .map((key) => ({ key, url: `assets/art/${key}.png` }));
 }

@@ -9,13 +9,13 @@ const allItems = () => Object.values(WORLD.views).flatMap((v) => v.items);
 const byId = (id) => allItems().find((it) => it.id === id);
 
 test('walk items carry the cut-out they show; the rest stay grey', () => {
-  const want = { 'a1-twigs': 'twig', 'a1-cone': 'cone', 'a1-flint': 'flint', 'a1-stick1': 'stick', 'a1-stick2': 'stick', 'a1-stick3': 'stick', 'a1-pebble': 'pebble' };
-  for (const it of allItems()) assert.equal(it.art, want[it.id], it.id);
+  const want = { 'a1-twigs': 'twig', 'a1-cone': 'cone', 'a1-flint': 'flint', 'a1-stick1': ['kindling-1', 'stick'], 'a1-stick2': ['kindling-2', 'stick'], 'a1-stick3': ['kindling-3', 'stick'], 'a1-pebble': 'quartz' };
+  for (const it of allItems()) assert.deepEqual(it.art, want[it.id], it.id);
 });
 
 test('an item shows its cut-out only once the texture has loaded', () => {
   assert.equal(itemArt({ art: 'twig' }, () => true), 'twig');
-  assert.equal(itemArt({ art: 'pebble' }, () => false), null);
+  assert.equal(itemArt({ art: 'quartz' }, () => false), null);
   assert.equal(itemArt({}, () => true), null);
 });
 
@@ -34,12 +34,12 @@ test('the tap area covers the whole box (never smaller than the grey box), centr
   assert.ok(Math.abs(r.x + r.w / 2 - 200) < 1e-9 && Math.abs(r.y + r.h / 2 - 50) < 1e-9);
 });
 
-test('item cut-outs not already loaded for the fire are preloaded (the pebble, once its file lands)', () => {
+test('item cut-outs not already loaded for the fire are preloaded (the quartz, once its file lands)', () => {
   const imgs = itemArtImages(WORLD);
-  assert.deepEqual(imgs, [{ key: 'pebble', url: 'assets/art/pebble.png' }]);
+  assert.deepEqual(imgs, [{ key: 'quartz', url: 'assets/art/quartz.png' }]);
   const all = [...fireArtImages(), ...imgs].map((i) => i.key);
   assert.equal(new Set(all).size, all.length);
-  for (const it of allItems()) if (it.art) assert.ok(all.includes(it.art), it.art);
+  for (const it of allItems()) for (const k of [it.art ?? []].flat()) assert.ok(all.includes(k), k);
   assert.ok(FIRE_PIECE_KEYS.includes(byId('a1-twigs').art));
 });
 

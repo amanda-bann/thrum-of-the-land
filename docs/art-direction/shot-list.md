@@ -33,7 +33,7 @@ Two shots per item where it helps, so there's a choice. **Be flexible:** if a ph
 - **Dried leaves instead of pine needles** (in the tinder bed and as the third tinder). The file name stays `needles.png` until we decide.
 - **The bucket as the pail:** the white bucket in `IMG_5764` (in `raw-art/photos/converted/`). Keep its shape; in Firefly, make it a pail of water and paint out the logo. File name `pail.png`.
 - **Birch bark instead of juniper bark:** `IMG_5737`. The file name stays `bark.png`.
-- **Pebble:** you'll take a new photo.
+- **Quartz crystal:** you'll process it from the rock pictures.
 - **Pine cone:** the open ponderosa cone in `IMG_6281` for now. The long limber pine cone on snow (`IMG_5757`–`IMG_5760`) is saved for later.
 
 **No photo yet:** logs, torch log, hatchet, kettle. Any logo on a tool (the shovel in `IMG_5765`/`IMG_5766` has stickers) gets painted out in Firefly.
@@ -75,7 +75,7 @@ Two shots per item where it helps, so there's a choice. **Be flexible:** if a ph
 - **Pale flower**
   - from above
   - from the side, with its stem
-- **Blue-glass pebble:** close up, from above
+- **Quartz crystal:** close up, from above
 - **Small bones:** on the ground, from above
 - **Feather (optional):** flat, from above
 
@@ -134,7 +134,7 @@ You see these on the ground as you walk and in your satchel. One cut-out works f
 | [ ] | A long stick | `stick-2.png` | Fuel |
 | [ ] | A stout branch | `stick-3.png` | Fuel |
 | [ ] | A pale flower | `flower.png` | Curiosity |
-| [ ] | A blue-glass pebble | `pebble.png` | Curiosity |
+| [ ] | A quartz crystal | `quartz.png` | Curiosity |
 | [ ] | Small bones | `bones.png` | Curiosity |
 | [ ] | A feather (your idea, not in the game yet) | `feather.png` | Curiosity? Say if you want it added |
 

@@ -10,6 +10,7 @@ import { TEX_GLOW, ensureGlowTexture } from './glowTexture.js';
 import { addRingMarker } from './ringMarker.js';
 import { FireView } from './FireView.js';
 import { fireLook } from '../core/fireLook.js';
+import { isUprightKey, itemTilt, turnedFit, itemLookFromSearch } from './itemLook.js';
 
 const DEPTH_ORDER = ['far', 'mid', 'near'];
 
@@ -22,7 +23,7 @@ export const clearingCentre = (view) => { const t = clearingRect(view); return {
 
 // spec = { view, areaId, exits: {dir: id}, locked: unlock|null, items: [...visible],
 //          clearingDone: bool, fire: 'none'|'burning'|'out' (area 1), fireExtraFuel, onItem(item, obj), onExit(dir), onClearing() }
-// Returns { root, itemNodes: { [id]: { shape, label } }, art, chrome, fireView }: art is the drawn painting (or null for
+// Returns { root, itemNodes: { [id]: { shape, extras } }, art, chrome, fireView }: art is the drawn painting (or null for
 // greybox), chrome the containers holding the ring hint, exits and view label, which the walking scene
 // fades out on its own when it hands the painted clearing over to the fire scene, and fireView the clearing's
 // FireView once the fire is lit (or null): the scene calls its update() every frame and destroy() before root's.
@@ -49,31 +50,34 @@ export function renderView(scene, spec) {
   const fireView = spec.view.clearing ? drawClearing(scene, root, add, spec, art, chrome) : null;
 
   const itemNodes = {};
+  const look = import.meta.env?.DEV ? itemLookFromSearch(globalThis.location?.search ?? '') : 'glow';
   for (const it of spec.items) {
-    // The item's cut-out, fitted inside LAYOUT.itemArtBox and tappable over the whole box, or its grey box.
+    // The item's cut-out, fitted inside LAYOUT.itemArtBox (turned onto its side if it's a long piece) and tappable
+    // over the whole box, or its grey box. No text label on the walk: the look (light or glow) makes it stand out.
     const key = itemArt(it, (k) => scene.textures.exists(k));
+    const extras = []; // things that go with the item and vanish when it's picked up
     let shape;
-    let h;
     if (key) {
       const box = LAYOUT.itemArtBox;
       shape = add(scene.add.image(it.x, it.y, key));
-      const s = fitScale(shape.width, shape.height, box);
-      const r = itemHitRect(shape.width, shape.height, s, box);
-      shape.setScale(s).setInteractive({
-        hitArea: new Phaser.Geom.Rectangle(r.x, r.y, r.w, r.h), hitAreaCallback: Phaser.Geom.Rectangle.Contains, useHandCursor: true,
-      });
-      h = shape.displayHeight;
+      const deg = isUprightKey(key) ? itemTilt(it.id) : 0;
+      const fit = turnedFit(shape.width, shape.height, deg, box);
+      shape.setScale(fit.scale).setAngle(deg);
+      const zone = add(scene.add.zone(it.x, it.y, box.w, box.h));
+      zone.setInteractive({ useHandCursor: true });
+      extras.push(zone);
+      shape.once('destroy', () => { if (zone.scene) zone.destroy(); });
+      const hidden = !!it.hidden;
+      if (look === 'light') addLighter(scene, add, shape, extras, hidden);
+      else addGlow(scene, add, shape, extras, hidden);
+      zone.on('pointerdown', () => spec.onItem(it, { shape, extras }));
     } else {
-      h = LAYOUT.itemSize.h;
-      shape = add(scene.add.rectangle(it.x, it.y, LAYOUT.itemSize.w, h, ROLE_COLOR[it.role] ?? GREY.mid));
+      shape = add(scene.add.rectangle(it.x, it.y, LAYOUT.itemSize.w, LAYOUT.itemSize.h, ROLE_COLOR[it.role] ?? GREY.mid));
       shape.setInteractive({ useHandCursor: true });
+      shape.on('pointerdown', () => spec.onItem(it, { shape, extras }));
     }
     if (it.hidden) shape.setAlpha(LAYOUT.hiddenItemAlpha);
-    const label = it.hidden ? null : add(scene.add.text(it.x, it.y + h / 2 + LAYOUT.itemLabelGap, it.name, {
-      fontSize: `${LAYOUT.labelFontSize}px`, color: GREY.text,
-    }).setOrigin(0.5, 0));
-    shape.on('pointerdown', () => spec.onItem(it, { shape, label }));
-    itemNodes[it.id] = { shape, label };
+    itemNodes[it.id] = { shape, extras };
   }
 
   const exitLayer = add(scene.add.container(0, 0));
@@ -162,6 +166,38 @@ function drawClearing(scene, root, add, spec, art, chrome) {
 
 // Area 1's fire: spec.fire ('none' | 'burning' | 'out', from state.js fireStateOf), or from clearingDone if not given.
 const fireStateOfSpec = (spec) => spec.fire ?? (spec.clearingDone ? 'burning' : 'none');
+
+// "light": a pale copy of the cut-out's own shape laid over it at low alpha, so it reads lighter than the ground
+// around it (Phaser tints only darken, so a tint-fill copy does it). Breathes very gently.
+function addLighter(scene, add, shape, extras, hidden) {
+  const L = LAYOUT.itemLook.light;
+  const copy = add(scene.add.image(shape.x, shape.y, shape.texture.key).setScale(shape.scale).setAngle(shape.angle)
+    .setTintFill(L.color));
+  const a = hidden ? L.alpha * LAYOUT.hiddenItemAlpha : L.alpha;
+  copy.setAlpha(a);
+  extras.push(copy);
+  flickerUntilDestroyed(scene, copy, { alpha: a * (1 - L.pulse), duration: L.periodMs / 2, ease: 'Sine.easeInOut' });
+}
+
+// "glow": a soft glow in the wisp blue around the cut-out. WebGL: Phaser's glow effect, which follows the
+// picture's own shape; canvas fallback: a soft additive halo from the shared glow texture behind it.
+function addGlow(scene, add, shape, extras, hidden) {
+  const G = LAYOUT.itemLook.glow;
+  const k = hidden ? LAYOUT.hiddenItemAlpha : 1;
+  if (shape.preFX) {
+    const fx = shape.preFX.addGlow(G.color, G.outer * k, 0, false, G.quality, G.distance);
+    const tw = scene.tweens.add({ targets: fx, outerStrength: G.outer * k * (1 - G.pulse), duration: G.periodMs / 2, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    shape.once('destroy', () => tw.remove());
+    return;
+  }
+  ensureGlowTexture(scene);
+  const s = (G.haloRadius * 2) / (GLOW_TEXTURE.r * 2);
+  const halo = add(scene.add.image(shape.x, shape.y, TEX_GLOW).setTint(G.color).setScale(s).setAlpha(G.haloAlpha * k)
+    .setBlendMode(Phaser.BlendModes.ADD));
+  shape.parentContainer?.moveTo?.(halo, Math.max(0, shape.parentContainer.getIndex(shape)));
+  extras.push(halo);
+  flickerUntilDestroyed(scene, halo, { alpha: G.haloAlpha * k * (1 - G.pulse), duration: G.periodMs / 2, ease: 'Sine.easeInOut' });
+}
 
 // The way on: a slow-breathing Aspen leaf glow at the exit's centre.
 function addExitGlow(scene, add, e, w) {

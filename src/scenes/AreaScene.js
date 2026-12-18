@@ -148,11 +148,11 @@ class AreaScene extends Phaser.Scene {
 
   // --- Input ---------------------------------------------------------------
 
-  onItemTap(item, { shape, label }) {
+  onItemTap(item, { shape, extras = [] }) {
     if (this.fading) return;
     if (!gather(this.state, WORLD, item.id)) return;
     shape.disableInteractive();
-    label?.destroy();
+    for (const e of extras) { if (e.scene) this.tweens.add({ targets: e, alpha: 0, duration: 200, onComplete: () => e.destroy() }); }
     if (item.role === 'flint') this.wisp.clearHover();
     const to = satchelIconCentre();
     this.tweens.add({

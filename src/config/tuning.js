@@ -41,9 +41,13 @@ export const LAYOUT = {
   groundLine: { far: 440, mid: 520, near: 720 },
   layerAlpha: { far: 1, mid: 1, near: 1 },
   itemSize: { w: 64, h: 44 },
-  itemArtBox: { w: 96, h: 72 }, // a walk item's cut-out is fitted inside this box (its tap area), keeping its shape
+  itemArtBox: { w: 150, h: 100 }, // a walk item's cut-out is fitted inside this box (its tap area), keeping its shape
+  // How a walk item stands out without text (dev URL &itemLook=light|glow until the user picks one).
+  itemLook: {
+    light: { color: 0xd6e0cf, alpha: 0.28, pulse: 0.3, periodMs: 3200 }, // a pale moonlit tone laid over the cut-out's own shape
+    glow: { color: 0x6fb8f0, outer: 1.6, quality: 0.1, distance: 22, pulse: 0.35, periodMs: 3200, haloRadius: 90, haloAlpha: 0.3 }, // wisp blue (palette.js WISP_COLOR)
+  },
   hiddenItemAlpha: 0.3, // half-buried things (the flint)
-  itemLabelGap: 10,
   labelFontSize: 14,
   exits: {
     forward: { x: 580, y: 280, w: 120, h: 220 },
