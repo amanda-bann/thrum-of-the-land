@@ -8,8 +8,9 @@
 //     rise: true starts it below the screen, for raise() to bring up (the tea scene); otherwise it starts in place
 //     (the stars ending, which follows straight on). It runs its own steam every frame and cleans up on shutdown.
 // Settings: TEA.heldMug in src/config/tuning.js.
+import Phaser from 'phaser';
 import { TEA, DEPTH, SCREEN } from '../config/tuning.js';
-import { MINT_TEA, FIRE_LIGHT, MUG_LOOKS } from '../config/palette.js';
+import { MINT_TEA, MINT_TEA_DEEP, FIRE_LIGHT, MUG_LOOKS } from '../config/palette.js';
 import { Steam } from './teaPieces.js';
 
 export function addHeldMug(scene, { depth = DEPTH.overlay + 1, rise = false } = {}) {
@@ -54,9 +55,11 @@ function draw(g, m) {
   // The side: a little narrower toward the bottom, and a handle curving out on the right.
   g.fillStyle(L.side, 1).fillPoints([{ x: -rx, y: 0 }, { x: rx, y: 0 }, { x: rx * 0.95, y: bodyDrop }, { x: -rx * 0.95, y: bodyDrop }], true);
   g.fillEllipse(0, 0, rx * 2, ry * 2);
-  g.lineStyle(rim * 1.6, L.side, 1).beginPath();
-  g.arc(rx * 1.02, ry * 1.5, ry * 1.1, -Math.PI * 0.45, Math.PI * 0.5, false);
-  g.strokePath();
+  // The handle joins the side near the rim and again further down (attached at both ends: the user, 2026-12-18).
+  const handle = new Phaser.Curves.CubicBezier(
+    new Phaser.Math.Vector2(rx * 0.97, ry * 0.35), new Phaser.Math.Vector2(rx + ry * 1.35, ry * 0.1),
+    new Phaser.Math.Vector2(rx + ry * 1.35, bodyDrop * 0.95), new Phaser.Math.Vector2(rx * 0.95, bodyDrop * 0.9));
+  g.lineStyle(rim * 1.6, L.side, 1).strokePoints(handle.getPoints(24), false);
   // White enamel speckles over the side (a fixed scatter, so they never change).
   if (L.speckle !== null) {
     let seed = 7;
@@ -86,10 +89,12 @@ function draw(g, m) {
       n++;
     }
   }
-  g.fillStyle(MINT_TEA, 1).fillEllipse(0, drop, tx * 2, ty * 2);
+  // The tea: a dark depth, then the green surface over it, a little see-through (darker and translucent: the user).
+  g.fillStyle(MINT_TEA_DEEP, 1).fillEllipse(0, drop, tx * 2, ty * 2);
+  g.fillStyle(MINT_TEA, 0.7).fillEllipse(0, drop - ty * 0.06, tx * 1.9, ty * 1.8);
   // A darker edge round the tea where it meets the wall, and a soft sheen of firelight on its surface.
-  g.lineStyle(3, 0x6f9460, 0.6).strokeEllipse(0, drop, tx * 2, ty * 2);
-  g.fillStyle(0xffffff, 0.14).fillEllipse(-tx * 0.3, drop - ty * 0.25, tx * 0.7, ty * 0.5);
+  g.lineStyle(3, MINT_TEA_DEEP, 0.8).strokeEllipse(0, drop, tx * 2, ty * 2);
+  g.fillStyle(0xffffff, 0.07).fillEllipse(-tx * 0.3, drop - ty * 0.25, tx * 0.7, ty * 0.5);
   g.fillStyle(FIRE_LIGHT.heart, 0.18).fillEllipse(-tx * 0.45, drop + ty * 0.2, tx * 0.35, ty * 0.35);
   // A firelit glint along the front of the rim.
   const glint = [];

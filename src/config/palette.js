@@ -50,7 +50,7 @@ export const ROLE_COLOR = {
 // the two strands of each band, so it reads as wound twice.
 // Natural jute twine, less yellow than straw (the user, 2026-12-18): a muted grey-brown and its shade.
 // The held mug's enamel, night-shaded, to compare on the phone with &mug=blue|red|green|grey (dev). Camp-mug enamel:
-// a coloured side with white speckles and a darker rolled rim. Blue until the user picks (2026-12-18).
+// a coloured side with white speckles and a darker rolled rim. Speckled blue: the user's pick (2026-12-18).
 export const MUG_LOOKS = {
   blue: { side: 0x1f3a5c, rim: 0x101d2e, inside: 0x1a2f47, speckle: 0xc9d6e3 },
   red: { side: 0x7a2626, rim: 0x2b1111, inside: 0x5c1d1d, speckle: 0xead9cc },
@@ -68,7 +68,8 @@ export const TITLE_COLOR = '#8fcb7e'; // the game's title on arrival: the same A
 // pours light green. Soft, slightly muted values so they sit in the night scene.
 export const MINT_TAG = 0xbfe0c6; // the tag: light mint green
 export const MINT_LEAF = 0x4f8f5e; // the little mint leaf drawn on the tag, and its vein a shade darker
-export const MINT_TEA = 0xa9cf8e; // the tea, poured and in the cup
+export const MINT_TEA = 0x5a7a40; // the tea, poured and in the cup: much darker than first tried (user, 2026-12-18)
+export const MINT_TEA_DEEP = 0x2b3d22; // the tea's depth, seen through its surface in the held mug
 export const FIRE_COLOR = 0xd25a2a; // SPEC.md, palette v2 (F3 deep red-orange)
 export const FIRE_UI = {
   ring: 0x444444,
