@@ -40,6 +40,7 @@ import { FIRE, RULES, FADE, SCREEN, LAYOUT, DEPTH, PUT_OUT } from '../config/tun
 import { GREY, AREA_TINT, ROLE_COLOR, FIRE_UI, TWINE_COLOR, WISP_COLOR, FIRE_LIGHT } from '../config/palette.js';
 import { createFire, tap, holdStart, holdEnd, tick, stepKind } from '../core/fireRules.js';
 import { createPutOut, putOutTap, putOutHoldStart, putOutHoldEnd, putOutTick, heatOf } from '../core/putOutRules.js';
+import { crumbOutline, streamPoint, streamAngle, streamSpan, streamRibbon, dropOutline } from '../core/putOutLook.js';
 import { fireLook } from '../core/fireLook.js';
 import { markFireLit, markFireOut, nextFire } from '../core/state.js';
 import { WORLD } from '../data/world.js';
@@ -355,7 +356,6 @@ export class FireScene extends Phaser.Scene {
       this.pail = this.add.container(pp.x, pp.y, [handle, body]).setDepth(d);
     }
     this.pailScale = this.pail.scale;
-    this.pailLip = { x: pp.x - (L.pail.w * s) / 2, y: pp.y - (L.pail.h * s) / 2 }; // the side facing the fire
 
     // Tap areas, a little bigger than the drawings, above the full-screen zone (so a press on them during a
     // hold step still starts the hold: see putOutDown).
@@ -366,13 +366,65 @@ export class FireScene extends Phaser.Scene {
 
     // The stirring stick: its tip circles in the ash while you hold (a cut-out stick or a grey one).
     const st = PV.stir;
-    const stirKey = [FIRE_PIECE.stirStick, FIRE_PIECE.stick].find((k) => this.textures.exists(k)); // its own long stick (user, 2026-12-18)
+    const stirKey = [FIRE_PIECE.kindling1, FIRE_PIECE.stick].find((k) => this.textures.exists(k)); // the kindling stick, made longer and thicker (user, 2026-12-18)
+    // Much bigger (user, 2026-12-18): about the ring's half-width long, the cut-out stretched to len x w.
     this.stirStick = stirKey
-      ? this.add.image(0, 0, stirKey).setScale(fv.artS)
+      ? this.add.image(0, 0, stirKey).setDisplaySize(st.w * s, st.len * s)
       : this.add.rectangle(0, 0, st.w * s, st.len * s, ROLE_COLOR.fuel);
     this.stirStick.setOrigin(0.5, 1).setDepth(d + 2).setVisible(false);
     this.stirPhase = 0;
 
+    this.pailHome = { x: pp.x, y: pp.y };
+    this.pouring = false;
+    this.makeCrumbs();
+  }
+
+  // The dirt's crumbs, made once: irregular pieces cut from the painting's own bare dirt (the firelit painting,
+  // else the unlit one), or shades of the grey dirt on the greybox. Textures `putout-crumb-<i>`.
+  makeCrumbs() {
+    const sc = PV.scoop, cr = sc.crumb;
+    this.crumbKeys = [];
+    const bgKey = this.lit[0]?.texture.key ?? this.art?.bg;
+    const src = bgKey && this.textures.exists(bgKey) ? this.textures.get(bgKey).getSourceImage() : null;
+    for (let i = 0; i < cr.kinds; i++) {
+      const key = `putout-crumb-${src ? bgKey : 'grey'}-${i}`;
+      this.crumbKeys.push(key);
+      if (this.textures.exists(key)) continue;
+      const px = cr.texPx;
+      const tex = this.textures.createCanvas(key, px, px);
+      const ctx = tex.getContext();
+      const outline = crumbOutline(Math.random, cr).map((p) => ({ x: px / 2 + (p.x * px) / 2 * 0.92, y: px / 2 + (p.y * px) / 2 * 0.92 }));
+      const path = () => { ctx.beginPath(); outline.forEach((p, j) => (j ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y))); ctx.closePath(); };
+      ctx.save();
+      path();
+      ctx.clip();
+      if (src) {
+        // A piece of the dirt patch, drawn about 1:1 with the painting (texPx is twice the crumb's drawn size).
+        const P = sc.patch, side = px / 2;
+        const sx = P.x + Math.random() * Math.max(0, P.w - side), sy = P.y + Math.random() * Math.max(0, P.h - side);
+        ctx.drawImage(src, sx, sy, side, side, 0, 0, px, px);
+        ctx.globalCompositeOperation = 'screen';
+        ctx.fillStyle = `rgba(255,214,170,${sc.lift})`; // a little warm firelight
+        ctx.fillRect(0, 0, px, px);
+        ctx.globalCompositeOperation = 'source-over';
+      } else {
+        const c = Phaser.Display.Color.IntegerToColor(GREY.dirt).lighten(Math.random() * 12);
+        ctx.fillStyle = c.rgba;
+        ctx.fillRect(0, 0, px, px);
+      }
+      // Shaded toward the lower right, with a darker rim, so each crumb reads as a lump, not a flat chip.
+      const shade = ctx.createLinearGradient(0, 0, px, px);
+      shade.addColorStop(0.35, 'rgba(10,6,4,0)');
+      shade.addColorStop(1, 'rgba(10,6,4,0.5)');
+      ctx.fillStyle = shade;
+      ctx.fillRect(0, 0, px, px);
+      ctx.lineWidth = px * 0.12;
+      ctx.strokeStyle = 'rgba(18,12,8,0.55)';
+      path();
+      ctx.stroke();
+      ctx.restore();
+      tex.refresh();
+    }
   }
 
   // Show or hide each piece to match the current step; the fire drawing follows fireLook().
@@ -411,7 +463,7 @@ export class FireScene extends Phaser.Scene {
     if (P.done) hint = PUT_OUT_HINTS.cold;
     else if (P.step === 'dirt' && P.warmFelt && P.round > 1) hint = PUT_OUT_HINTS.warm;
     this.hint.setText(hint);
-    this.stirStick.setVisible(!P.done && P.step === 'stir');
+    this.stirStick.setVisible(!P.done && P.step === 'stir' && !this.pouring); // once the pail is back
   }
 
   // --- input ---------------------------------------------------------------
@@ -528,39 +580,144 @@ export class FireScene extends Phaser.Scene {
       onComplete: () => obj.setScale(base) });
   }
 
-  // Something arcs from (from) to (to), rising arcPx above the straight line; then done().
-  arc(obj, from, to, arcPx, ms, done) {
-    this.tweens.addCounter({
-      from: 0, to: 1, duration: ms, ease: 'Sine.easeIn',
-      onUpdate: (tw) => {
-        const t = tw.getValue();
-        obj.setPosition(from.x + (to.x - from.x) * t, from.y + (to.y - from.y) * t - arcPx * 4 * t * (1 - t));
-      },
-      onComplete: () => { obj.destroy(); done?.(); },
-    });
-  }
-
-  // A clump of dirt from the shovel's blade onto the fire; the fire dies down as it lands.
+  // A shovelful of dirt from the shovel's blade onto the fire: crumbs of the painting's dirt leave together, spread
+  // a little in the air, land across the ash, slide a touch and fade. The fire dies down as the first ones land.
   scoop() {
     const sc = PV.scoop;
     const s = this.fireView.s;
-    const clump = this.add.circle(this.blade.x, this.blade.y, sc.radius * s, GREY.dirt).setDepth(DEPTH.items + 2);
-    const to = { x: this.ring.x, y: this.fireView.bedY + sc.landDy * s };
-    this.arc(clump, { x: this.blade.x, y: this.blade.y }, to, sc.arcPx * s, sc.ms, () => this.applyHeat());
-  }
-
-  // The pail tips toward the fire and drops of water arc onto it; the fire dies down as the last lands.
-  pour() {
-    const po = PV.pour;
-    const s = this.fireView.s;
-    this.tweens.add({ targets: this.pail, angle: po.tiltDeg, duration: po.ms / 2, yoyo: true, ease: 'Sine.easeInOut' });
-    for (let i = 0; i < po.drops; i++) {
-      this.time.delayedCall((i * po.ms) / 2 / po.drops, () => {
-        const drop = this.add.circle(this.pailLip.x, this.pailLip.y, po.dropRadius * s, GREY.water).setDepth(DEPTH.items + 2);
-        const to = { x: this.ring.x + Phaser.Math.FloatBetween(-po.spreadPx, po.spreadPx) * s, y: this.fireView.bedY };
-        this.arc(drop, this.pailLip, to, po.arcPx * s, po.dropMs, i === po.drops - 1 ? () => this.applyHeat() : null);
+    const R = Phaser.Math.FloatBetween;
+    const land = { x: this.ring.x, y: this.fireView.bedY + sc.landDy * s };
+    for (let i = 0; i < sc.chunks; i++) {
+      const key = this.crumbKeys[i % this.crumbKeys.length];
+      const size = R(sc.size[0], sc.size[1]) * s;
+      const crumb = this.add.image(this.blade.x + R(-6, 6) * s, this.blade.y + (sc.bladeDy + R(-5, 4)) * s, key)
+        .setDisplaySize(size, size).setRotation(R(0, TAU)).setDepth(DEPTH.items + 2);
+      // Bigger crumbs land nearer the middle; the small ones scatter wider.
+      const share = 1 - ((size / s - sc.size[0]) / (sc.size[1] - sc.size[0])) * 0.5;
+      const to = { x: land.x + R(-1, 1) * sc.spreadPx * share * s, y: land.y + R(-1, 1) * sc.spreadY * s };
+      const from = { x: crumb.x, y: crumb.y };
+      const arcPx = sc.arcPx * (1 + R(-sc.arcJitter, sc.arcJitter)) * s;
+      const spin = Phaser.Math.DegToRad(R(-sc.spinDeg, sc.spinDeg));
+      const rot0 = crumb.rotation;
+      this.tweens.addCounter({
+        from: 0, to: 1, duration: sc.ms, delay: R(0, sc.staggerMs), ease: 'Sine.easeIn',
+        onUpdate: (tw) => {
+          const t = tw.getValue();
+          crumb.setPosition(from.x + (to.x - from.x) * t, from.y + (to.y - from.y) * t - arcPx * 4 * t * (1 - t));
+          crumb.setRotation(rot0 + spin * t);
+        },
+        onComplete: () => {
+          // A little slide outward where it lands, then gone: nothing is left on the ash.
+          const out = Math.sign(to.x - land.x || 1);
+          this.tweens.add({ targets: crumb, x: to.x + out * R(0.3, 1) * sc.bouncePx * s, y: to.y + R(-0.5, 0.5) * sc.bouncePx * s,
+            alpha: 0, duration: sc.fadeMs, ease: 'Quad.easeOut', onComplete: () => crumb.destroy() });
+        },
       });
     }
+    this.time.delayedCall(sc.ms * 0.9, () => this.applyHeat());
+  }
+
+  // Where the pail's lip is now: its top corner on the fire side, turned with the pail.
+  pailLipNow() {
+    const L = FIRE.putOutLayout.pail, s = this.fireView.s;
+    const cut = this.pail instanceof Phaser.GameObjects.Image;
+    const w = cut ? this.pail.displayWidth : L.w * s, h = cut ? this.pail.displayHeight : L.h * s;
+    const a = this.pail.rotation, lip = PV.pour.lip, lx = -w / 2 + w * lip.inX, ly = -h / 2 + h * lip.inY;
+    return { x: this.pail.x + lx * Math.cos(a) - ly * Math.sin(a), y: this.pail.y + lx * Math.sin(a) + ly * Math.cos(a) };
+  }
+
+  // The pail is carried over the fire, tips, and pours a thin wavering stream onto it (droplets slipping off its
+  // edges, a splash where it lands, the fire's own steam rising); then it goes back beside the ring.
+  pour() {
+    const po = PV.pour, st = po.stream;
+    const s = this.fireView.s;
+    const R = Phaser.Math.FloatBetween;
+    const home = this.pailHome;
+    const hover = { x: this.ring.x + po.hover.dx * s, y: this.fireView.bedY + po.hover.dy * s };
+    const land = { x: this.ring.x + po.land.dx * s, y: this.fireView.bedY + po.land.dy * s };
+    this.pouring = true;
+    this.tweens.killTweensOf(this.pail);
+    this.pail.setScale(this.pailScale);
+    const g = this.add.graphics().setDepth(DEPTH.items + 2);
+    const drops = []; // { x, y, vx, vy, g, age, life, len, w, alpha }
+    let landed = false;
+    const spawn = (perSec, dt, make) => {
+      const n = Math.floor(perSec * dt) + (Math.random() < (perSec * dt) % 1 ? 1 : 0);
+      for (let i = 0; i < n; i++) drops.push(make());
+    };
+
+    const pourTween = () => this.tweens.addCounter({
+      from: 0, to: 1, duration: po.pourMs,
+      onUpdate: (tw) => {
+        const t = tw.getValue(), dt = Math.min(0.05, this.game.loop.delta / 1000);
+        const from = this.pailLipNow();
+        const span = streamSpan(t, st);
+        const wave = { wobble: st.wobble * s, waves: st.waves, phase: (this.time.now / 1000) * st.waveHz * TAU };
+        g.clear();
+        // The body, translucent bluish grey; a lighter core; a thin firelit glint down the side facing the fire.
+        const body = streamRibbon(from, land, span, { n: 18, w0: st.w * s, taper: st.taper, ...wave });
+        if (body.length) {
+          g.fillStyle(GREY.water, st.alpha).fillPoints(body, true);
+          const core = streamRibbon(from, land, span, { n: 18, w0: st.w * s * 0.4, taper: st.taper, ...wave });
+          g.fillStyle(GREY.water, st.coreAlpha).fillPoints(core, true);
+          g.lineStyle(Math.max(1, s * 0.6), FIRE_LIGHT.heart, st.glint).beginPath();
+          for (let i = 0; i <= 12; i++) {
+            const u = span.tail + ((span.head - span.tail) * i) / 12;
+            const p = streamPoint(from, land, u, wave);
+            const hw = (st.w * s * (1 - st.taper * u)) / 2;
+            const a = streamAngle(from, land, u) + Math.PI / 2;
+            const x = p.x + Math.cos(a) * hw * 0.7, y = p.y + Math.sin(a) * hw * 0.7;
+            if (i) g.lineTo(x, y); else g.moveTo(x, y);
+          }
+          g.strokePath();
+        }
+        // Droplets slip off the stream's edges and fall alongside it.
+        if (span.head - span.tail > 0.05) {
+          spawn(po.drops.perSec, dt, () => {
+            const u = R(span.tail, span.head);
+            const p = streamPoint(from, land, u, wave);
+            const a = streamAngle(from, land, u);
+            const side = Math.random() < 0.5 ? -1 : 1, off = st.w * s * R(0.7, 1.3) * side;
+            const speed = Math.hypot(land.x - from.x, land.y - from.y) / ((po.pourMs * st.fall) / 1000);
+            return { x: p.x - Math.sin(a) * off, y: p.y + Math.cos(a) * off, vx: Math.cos(a) * speed * 0.5 - Math.sin(a) * side * 12 * s,
+              vy: Math.sin(a) * speed * 0.5, g: 900 * s, age: 0, life: po.drops.lifeMs, len: po.drops.len * s, w: po.drops.w * s, alpha: po.drops.alpha };
+          });
+        }
+        // A splash where it lands: droplets kicked up and out (each rises upPx and falls back in its life).
+        if (span.head >= 1 && span.tail < 1) {
+          if (!landed) { landed = true; this.applyHeat(); }
+          spawn(po.splash.perSec, dt, () => {
+            const sec = po.splash.lifeMs / 1000, up = po.splash.upPx * s * R(0.5, 1.2);
+            return { x: land.x + R(-3, 3) * s, y: land.y, vx: (po.splash.sidePx * s * R(-1, 1)) / sec, vy: (-4 * up) / sec,
+              g: (8 * up) / (sec * sec), age: 0, life: po.splash.lifeMs, len: po.splash.len * s, w: po.splash.w * s, alpha: po.splash.alpha };
+          });
+        }
+        for (let i = drops.length - 1; i >= 0; i--) {
+          const d = drops[i];
+          d.age += dt * 1000;
+          if (d.age >= d.life) { drops.splice(i, 1); continue; }
+          d.vy += d.g * dt;
+          d.x += d.vx * dt;
+          d.y += d.vy * dt;
+          g.fillStyle(GREY.water, d.alpha * (1 - d.age / d.life)).fillPoints(dropOutline(d.x, d.y, Math.atan2(d.vy, d.vx), d.len, d.w), true);
+        }
+      },
+      onComplete: () => {
+        g.destroy();
+        if (!landed) this.applyHeat();
+        // Upright again, then back beside the ring.
+        this.tweens.add({ targets: this.pail, angle: 0, duration: po.tiltMs, ease: 'Sine.easeInOut' });
+        this.tweens.add({ targets: this.pail, x: home.x, y: home.y, delay: po.tiltMs * 0.5, duration: po.moveMs, ease: 'Sine.easeInOut',
+          onComplete: () => { this.pouring = false; if (!this.finished) this.refreshPutOut(); } });
+      },
+    });
+
+    // Carried over, then tipped: the stream starts as it tips.
+    this.tweens.add({ targets: this.pail, x: hover.x, y: hover.y, duration: po.moveMs, ease: 'Sine.easeInOut',
+      onComplete: () => {
+        this.tweens.add({ targets: this.pail, angle: po.tiltDeg, duration: po.tiltMs, ease: 'Sine.easeInOut' });
+        this.time.delayedCall(po.tiltMs * 0.6, pourTween);
+      } });
   }
 
   // The rules moved on by themselves (a hold finished its step): the hold is over, so a fresh press is needed.
