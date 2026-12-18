@@ -32,6 +32,54 @@ export function fireLook(f, cfg) {
   return { tinder: past('tinder'), kindling, ember, emberOn: past('spark'), flame, light: Math.min(1, flame), fuel: f.fuelAdded };
 }
 
+// The flame numbers to play for the ring's settings: flameOrder 'similar' picks the similar order for the loop,
+// 'video' gives null (play FLAME_KEYS), and a list of numbers is used as it is.
+export function flameOrderOf(R) {
+  if (R.flameOrder === 'similar') return R.similarOrder[R.flameLoop] ?? R.similarOrder.forward;
+  return Array.isArray(R.flameOrder) ? R.flameOrder : null;
+}
+
+// The flame keys to play: `order` (flame numbers) or `keys`, then for 'pingpong' the same run back again without
+// repeating either end, so the loop never jumps from the last frame to the first.
+export function flameSequence(keys, order, loop) {
+  const seq = order ? order.map((n) => `flame-${n}`) : [...keys];
+  return loop === 'pingpong' && seq.length > 2 ? [...seq, ...seq.slice(1, -1).reverse()] : seq;
+}
+
+// How far (as a share of the frame's height) the wobble bends a painted flame sideways at height u (0 at the base,
+// 1 at the tip) at `sec` seconds: waves travelling up the flame, growing towards the tip, none at the base.
+export function wobbleShare(u, sec, w) {
+  let x = 0;
+  for (const [period, amp, along] of w.waves) x += amp * Math.sin(2 * Math.PI * (sec / period - u * along));
+  return x * w.strength * Math.pow(Math.max(0, u), w.tipPow);
+}
+
+// How a fire being put out looks at heat h (1 burning, 0 cold; the user's description, 2026-12-17): the flames slow
+// and fade into a small glowing heart, which shrinks to a little glowing centre and goes out at cold.
+//   size        the painted flames' size, as a share of the burning fire's
+//   flameAlpha  the painted flames' opacity, 1 while burning, 0 once only the heart is left
+//   speed       how fast everything flickers and changes (1 burning)
+//   glow        the soft glow round the fire, as a share of its burning brightness (0 at cold)
+//   glowSize    the soft glow's size, as a share of its burning size
+//   heart       the glowing heart's opacity, 0..1 (0 while burning and at cold)
+//   heartSize   the heart's size, as a share of the burning flame's
+export function dyingLook(h, d) {
+  const k = (x) => Math.min(1, Math.max(0, x));
+  const smooth = (x) => { const t = k(x); return t * t * (3 - 2 * t); };
+  if (h <= 0) return { size: 0, flameAlpha: 0, speed: d.minSpeed, glow: 0, glowSize: 0, heart: 0, heartSize: d.heartMin };
+  const flameAlpha = smooth((h - d.flamesGoneAt) / (d.flamesFullAt - d.flamesGoneAt));
+  const out = smooth(h / d.glowOutBelow); // the glow and embers going out at the very end
+  return {
+    size: d.minSize + (1 - d.minSize) * h,
+    flameAlpha,
+    speed: d.minSpeed + (1 - d.minSpeed) * h,
+    glow: out,
+    glowSize: d.minGlowSize + (1 - d.minGlowSize) * h,
+    heart: Math.pow(1 - flameAlpha, d.heartPow) * d.heartAlpha * out,
+    heartSize: d.heartMin + (d.heartMax - d.heartMin) * k(h / d.heartShrinkFrom),
+  };
+}
+
 // The flame frames whose textures loaded, in order, or null to use the stand-in flame.
 export function pickFlames(keys, hasTexture) {
   const ok = keys.filter((k) => hasTexture(k));

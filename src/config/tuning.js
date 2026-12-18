@@ -162,10 +162,44 @@ export const FIRE = {
       // From one painted frame to the next: the next eases in until inEnd of the frame's time, the current eases
       // out from outStart, overlapping in between; the outgoing one stretches up by `stretch` as it goes and the
       // incoming one grows into place, so the shapes seem to flow (the user asked for a softer handover).
-      handover: { inEnd: 0.65, outStart: 0.35, stretch: 0.08 },
+      // Always blending (the user's pick, 2026-12-17, with the order, loop, wobble and 700 ms below): the next frame
+      // eases in evenly over the whole frame time while this one eases out, so no frame is ever held.
+      handover: { inEnd: 1, outStart: 0, stretch: 0.12, linear: true },
+      // The play order, by flame number (null plays FLAME_KEYS, the video-time order). The `similar` orders are the
+      // shapes that overlap most from one to the next (measured 2026-12-17: the video order overlaps 31% on average,
+      // 16% at worst). Dev switches: &order=video|similar|1,3,4,... and &loop=forward|pingpong.
+      flameOrder: 'similar', // 'similar' (for flameLoop), 'video' (FLAME_KEYS), or flame numbers
+      similarOrder: {
+        forward: [1, 3, 4, 6, 8, 5, 2, 9, 7], // 43% average, 30% at worst, round the loop
+        pingpong: [4, 6, 8, 3, 1, 7, 5, 2, 9], // 46% average, 40% at worst, played there and back
+      },
+      flameLoop: 'pingpong', // forward, then back, so the loop never jumps
+      // The wobble: each painted frame bends with slow waves that travel up it, more towards the tip, so the flame
+      // licks upward between frame changes. WebGL only (canvas keeps it still). &wobble=1.5 is stronger, 0 off.
+      // waves: [period in s, sideways share of the frame's height at the tip, waves along the flame].
+      wobble: { on: true, strength: 1, segments: 16, tipPow: 1.6, waves: [[1.3, 0.05, 0.8], [0.7, 0.025, 1.6]] },
+      // Dying down while it's put out (fireLook.js dyingLook; the user's description, 2026-12-17): as the heat falls
+      // the flames slow and fade into a small glowing heart, a flame drawn in code like the old stand-in, which
+      // shrinks to a little glowing centre and goes out at cold. Heat falls in eight equal steps (two rounds of
+      // four), so 0.5 is the first feel.
+      dying: {
+        minSpeed: 0.25, // the flames' motion at the very end, as a share of burning
+        minSize: 0.45, // the flames shrink only this far while they fade
+        flamesFullAt: 0.75, flamesGoneAt: 0.12, // the flames start fading below the first, gone at the second (later: user, 2026-12-17)
+        minGlowSize: 0.35, // the soft glow round the fire shrinks with the heart to this share of its burning size
+        glowOutBelow: 0.15, // the heart and glow go out over the last stretch of heat
+        heartPow: 1.5, // the heart comes in faint and brightens as the flames go (its opacity is (1 - flames)^heartPow)
+        heartAlpha: 0.65, // and never gets brighter than this (user: dimmer, 2026-12-17)
+        heartMax: 0.25, heartMin: 0.05, // the heart's size (share of the burning flame) at heartShrinkFrom, and at cold
+        heartShrinkFrom: 0.5, // it shrinks steadily from the second round on, through the water and stirring
+        heartFlat: 0.65, // and is this much lower than its width would suggest: a low glow, not a tall flame
+      },
+      // The glowing heart: the stand-in teardrop's two layers (edge in the fire colour, heart in the heart colour,
+      // both additive), flickering slowly. waves: [period in s, share of its height]; sway in degrees.
+      heart: { waves: [[1.9, 0.08], [1.1, 0.04]], swayDeg: 2, swaySec: 2.4 },
       layers: [
-        { waves: [[0.9, 0.05], [0.55, 0.025]], swayDeg: 2.5, swaySec: 1.7, frameMs: 450, alpha: 0.95, scale: 1 },
-        { waves: [[0.75, 0.055], [0.45, 0.025]], swayDeg: 3.5, swaySec: 1.3, frameMs: 585, alpha: 0.8, scale: 0.72 },
+        { waves: [[0.9, 0.05], [0.55, 0.025]], swayDeg: 2.5, swaySec: 1.7, frameMs: 700, alpha: 0.95, scale: 1 },
+        { waves: [[0.75, 0.055], [0.45, 0.025]], swayDeg: 3.5, swaySec: 1.3, frameMs: 910, alpha: 0.8, scale: 0.72 },
       ],
       standIn: { texW: 64, texH: 128, edgeAlpha: 0.85, heartAlpha: 0.95, heartW: 0.55, heartH: 0.66 }, // heart layer size vs the edge layer
       // The stand-in's teardrop texture, made like the wisp's: `layers` stacked outlines of `points` points, each

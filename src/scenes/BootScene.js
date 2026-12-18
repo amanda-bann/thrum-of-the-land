@@ -7,6 +7,8 @@
 //   &mode=putOut           with start=Fire: put the fire out instead of building it
 //   &kit=1                 one of each fire item (plus extras with kit=3)
 //   &curios=1              pretend every curiosity was found (for the ending)
+//   &flameMs=300           how long each painted flame frame shows
+//   &order= &loop= &wobble=  flame trials (see below)
 // The navigation engineer owns this file but must keep these shortcuts working.
 import Phaser from 'phaser';
 import { WORLD } from '../data/world.js';
@@ -64,6 +66,19 @@ function applyDevParams(state, p) {
     back.frameMs = flameMs;
     front.frameMs = Math.round(flameMs * 1.3);
   }
+  // Flame trials (tuning.js, FIRE.view.ring), to compare by eye; any mix works:
+  //   &order=similar|video|1,3,4,...   &loop=forward|pingpong   &wobble=1.5 (stronger) or 0 (off)
+  const ring = FIRE.view.ring;
+  const loop = p.get('loop');
+  if (loop === 'forward' || loop === 'pingpong') ring.flameLoop = loop;
+  const order = p.get('order');
+  if (order === 'similar' || order === 'video') ring.flameOrder = order;
+  else if (order) {
+    const nums = order.split(',').map(Number).filter((n) => Number.isInteger(n) && n >= 1 && n <= 9);
+    if (nums.length) ring.flameOrder = nums;
+  }
+  const wobble = p.get('wobble');
+  if (wobble !== null && Number(wobble) >= 0) Object.assign(ring.wobble, { on: Number(wobble) > 0, strength: Number(wobble) });
   const kit = Number(p.get('kit') ?? 0);
   for (const r of FIRE_ROLES) state.satchel[r] = Math.max(state.satchel[r], r === 'flint' ? Math.min(kit, 1) : kit);
   if (p.get('curios')) {

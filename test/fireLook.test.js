@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { RULES, FIRE } from '../src/config/tuning.js';
 import { createFire, tap, holdStart, holdEnd } from '../src/core/fireRules.js';
-import { fireLook, pickFlames } from '../src/core/fireLook.js';
+import { fireLook, pickFlames, flameSequence, flameOrderOf, wobbleShare, dyingLook } from '../src/core/fireLook.js';
 import { FIRE_PIECE_KEYS, FLAME_KEYS, fireArtImages } from '../src/shared/viewArt.js';
 import { PIECES } from '../tools/art/manifest.js';
 
@@ -72,6 +72,67 @@ test('pickFlames uses only the frames that loaded, or the stand-in', () => {
   assert.deepEqual(pickFlames(['flame-1', 'flame-2'], (k) => k === 'flame-2'), ['flame-2']);
   assert.equal(pickFlames(['flame-1'], () => false), null);
   assert.equal(pickFlames([], () => true), null);
+});
+
+test('flameSequence: an order by number, and pingpong plays back without repeating the ends', () => {
+  assert.deepEqual(flameSequence(['flame-1', 'flame-2'], null, 'forward'), ['flame-1', 'flame-2']);
+  assert.deepEqual(flameSequence([], [3, 1, 2], 'forward'), ['flame-3', 'flame-1', 'flame-2']);
+  assert.deepEqual(flameSequence([], [1, 2, 3, 4], 'pingpong'), ['flame-1', 'flame-2', 'flame-3', 'flame-4', 'flame-3', 'flame-2']);
+  assert.deepEqual(flameSequence(['flame-1', 'flame-2'], null, 'pingpong'), ['flame-1', 'flame-2']);
+});
+
+test('the similar flame orders use each of the nine flames once', () => {
+  const R = FIRE.view.ring;
+  for (const order of Object.values(R.similarOrder)) assert.deepEqual([...order].sort(), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
+});
+
+test("the fire's flame defaults are the user's pick (2026-12-17): always blending, similar order there and back, wobble, 700 ms", () => {
+  const R = FIRE.view.ring;
+  assert.deepEqual(flameOrderOf(R), R.similarOrder.pingpong);
+  assert.equal(R.flameLoop, 'pingpong');
+  assert.equal(R.wobble.on, true);
+  assert.equal(R.handover.linear, true);
+  assert.deepEqual([R.handover.inEnd, R.handover.outStart], [1, 0]);
+  assert.equal(R.layers[0].frameMs, 700);
+  assert.equal(flameOrderOf({ ...R, flameOrder: 'video' }), null);
+  assert.deepEqual(flameOrderOf({ ...R, flameOrder: [2, 1] }), [2, 1]);
+  assert.deepEqual(flameOrderOf({ ...R, flameLoop: 'forward' }), R.similarOrder.forward);
+});
+
+test('dyingLook: a burning fire is unchanged', () => {
+  const L = dyingLook(1, FIRE.view.ring.dying);
+  assert.deepEqual({ ...L, heartSize: undefined }, { size: 1, flameAlpha: 1, speed: 1, glow: 1, glowSize: 1, heart: 0, heartSize: undefined });
+});
+
+test('dyingLook: flames slow and fade into a glowing heart, which shrinks to a small centre, then nothing at cold', () => {
+  const d = FIRE.view.ring.dying;
+  const at = (h) => dyingLook(h, d);
+  const hs = [1, 0.875, 0.75, 0.625, 0.5, 0.375, 0.25, 0.125, 0]; // the eight put-out steps
+  for (let i = 1; i < hs.length; i++) {
+    const [a, b] = [at(hs[i - 1]), at(hs[i])];
+    assert.ok(b.speed < a.speed && b.flameAlpha <= a.flameAlpha && b.glowSize <= a.glowSize && b.heartSize <= a.heartSize, `step ${i}`);
+  }
+  assert.ok(at(0.5).flameAlpha > 0 && at(0.5).flameAlpha < 1, 'flames fading by the first feel');
+  assert.ok(at(0.75).flameAlpha === 1 && at(0.75).heart === 0, 'the flames burn on through the first dirt and water');
+  assert.ok(at(0.625).heart < 0.1, 'the heart comes in faint');
+  assert.ok(at(0.5).heart > 0 && at(0.5).flameAlpha > 0.5, 'and blends in while the flames still show');
+  assert.ok(at(0.125).flameAlpha < 0.01, 'only the heart is left by the last feel');
+  assert.ok(at(0.25).heart > 0.4 && at(0.125).heart > 0.4, 'the heart glows near the end');
+  for (const h of hs) assert.ok(at(h).heart <= d.heartAlpha, 'never brighter than heartAlpha');
+  assert.ok(at(0.375).heartSize > at(0.25).heartSize, 'it keeps shrinking through the water and stirring');
+  assert.ok(at(0.125).heartSize < at(0.25).heartSize, 'and shrinks to a small centre');
+  assert.equal(at(0).heart, 0);
+  assert.equal(at(0).glow, 0);
+  assert.ok(at(0.01).glow < 0.05 && at(0.01).heart < 0.05, 'it fades out, rather than snapping off');
+});
+
+test('wobbleShare: still at the base, bends most towards the tip, scales with strength', () => {
+  const w = { ...FIRE.view.ring.wobble, strength: 1 };
+  for (const sec of [0, 0.3, 1.1]) assert.equal(Math.abs(wobbleShare(0, sec, w)), 0);
+  const peak = (u, s) => Math.max(...Array.from({ length: 200 }, (_, i) => Math.abs(wobbleShare(u, i / 40, { ...w, strength: s }))));
+  assert.ok(peak(1, 1) > peak(0.5, 1) && peak(0.5, 1) > 0);
+  assert.ok(Math.abs(peak(1, 2) - 2 * peak(1, 1)) < 1e-9);
+  assert.ok(peak(1, 1) <= w.waves.reduce((s, [, a]) => s + a, 0) + 1e-9);
 });
 
 test('the fire plays the flames in video-time order, in-betweens 7-9 included; 2 and 5 sized down (user, 2026-12-17)', () => {

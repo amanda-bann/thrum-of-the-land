@@ -39,6 +39,8 @@ With `npm run dev`, Boot reads URL parameters to jump anywhere: `?start=Fire&kit
 - `&skills=flame` now means the area 1 fire is **lit and burning**: its clearing has no exits until the fire is put out.
 - `&out=1` (with `skills=flame`): the fire has been put out, so the exits are back.
 - `&flameMs=300`: how long each painted flame frame shows (the front layer gets 1.3x), to compare flame speeds live.
+- **The flames (the user's pick, 2026-12-17; settings in `FIRE.view.ring`):** always blending between frames, the shape-matched order played forward then back, 700 ms frames, and a wobble (each frame bends with waves travelling up it, drawn as a Phaser Rope, WebGL only). Dev switches to compare: `&order=similar|video|1,3,4,...`, `&loop=forward|pingpong`, `&wobble=1.5` (stronger) or `0` (off).
+- **Dying down while it's put out** (`dyingLook` in `src/core/fireLook.js`, settings `FIRE.view.ring.dying`): everything slows to a quarter speed; the painted flames last into round 2 and fade into a small, low, dim glowing heart (the old code-drawn teardrop), which shrinks through the water and stirring and goes out at cold.
 - `&mode=putOut` (with `start=Fire`): put the fire out instead of building it. It's used only when no mode is passed in.
   - With it, `&step=dirt|water|stir|feel` and `&round=2` start partway through, e.g. `?start=Fire&skills=flame&mode=putOut&step=feel&round=2`.
 

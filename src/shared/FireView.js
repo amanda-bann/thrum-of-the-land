@@ -27,7 +27,7 @@
 import Phaser from 'phaser';
 import { FIRE, DEPTH, GLOW_TEXTURE } from '../config/tuning.js';
 import { GREY, ROLE_COLOR, FIRE_COLOR, FIRE_LIGHT } from '../config/palette.js';
-import { pickFlames } from '../core/fireLook.js';
+import { pickFlames, flameSequence, flameOrderOf, wobbleShare, dyingLook } from '../core/fireLook.js';
 import { FLAME_KEYS, FIRE_PIECE } from './viewArt.js';
 import { flickerUntilDestroyed } from './flicker.js';
 import { TEX_GLOW, ensureGlowTexture } from './glowTexture.js';
@@ -74,6 +74,7 @@ export class FireView {
     this.look = { tinder: false, kindling: 0, ember: 0, emberOn: false, flame: 0, light: 0, fuel: 0 };
     this.shown = { flame: 0, light: 0 }; // eased toward the look
     this.heat = { now: 1, target: 1 };
+    this.flameClock = 0; // ms of flame motion: runs slower as the fire dies down (dyingLook speed)
     this.settled = 1; // 1, then eases to 0 once the fire is cold: the steam fades, leaving the painting
     this.destroyed = false;
     this.root = scene.add.container(0, 0).setDepth(opts.depth ?? DEPTH.items);
@@ -155,15 +156,21 @@ export class FireView {
 
   buildFlames() {
     const { scene } = this;
-    this.frames = pickFlames(FLAME_KEYS, (k) => this.has(k));
+    this.frames = pickFlames(flameSequence(FLAME_KEYS, flameOrderOf(R), R.flameLoop), (k) => this.has(k));
+    // With the wobble on (a dev trial, R.wobble), painted frames are drawn as ropes: a strip whose points bend.
+    this.wobble = !!this.frames && R.wobble.on && scene.renderer.type === Phaser.WEBGL;
     this.flameFront = this.add(scene.add.container(0, 0));
     // Each layer is a pair of images so painted frames can crossfade; the stand-in uses one of each pair.
     this.layers = R.layers.map((cfg, li) => {
       const parent = li === 0 ? this.flameBack : this.flameFront;
       const mk = () => {
-        const img = this.frames
-          ? scene.add.image(this.ring.x, this.flameY, this.frames[0]).setOrigin(0.5, 1)
-          : scene.add.image(this.ring.x, this.flameY, TEX_FLAME).setOrigin(0.5, R.teardrop.baseY);
+        // A vertical rope runs its picture top to bottom along its points; drawFrame places them every frame.
+        const ropePoints = () => Array.from({ length: R.wobble.segments + 1 }, (_, i) => ({ x: 0, y: i }));
+        const img = this.wobble
+          ? scene.add.rope(this.ring.x, this.flameY, this.frames[0], null, ropePoints(), false)
+          : this.frames
+            ? scene.add.image(this.ring.x, this.flameY, this.frames[0]).setOrigin(0.5, 1)
+            : scene.add.image(this.ring.x, this.flameY, TEX_FLAME).setOrigin(0.5, R.teardrop.baseY);
         parent.add(img);
         return img.setVisible(false);
       };
@@ -198,6 +205,10 @@ export class FireView {
       this.steam.push({ img, t: i / st.count, x0: 0, seed: Math.random() * TAU });
     }
     this.glowR = (R.glow.radius * s) / tr;
+    // The glowing heart the flames die down into (dyingLook heart): the stand-in teardrop's two additive layers.
+    ensureFlameTexture(scene);
+    this.heart = [FIRE_COLOR, FIRE_LIGHT.heart].map((tint) => this.add(scene.add.image(ring.x, this.flameY, TEX_FLAME)
+      .setOrigin(0.5, R.teardrop.baseY).setTint(tint).setBlendMode(Phaser.BlendModes.ADD).setVisible(false)));
   }
 
   // --- state ---------------------------------------------------------------
@@ -274,7 +285,11 @@ export class FireView {
     const s = this.s;
     const sec = time / 1000;
     const heat = this.heat.now;
-    const flame = this.shown.flame * heat;
+    // Dying down as the heat falls: slower, fading flames, the glow taking over, then embers (all 1s while burning).
+    const dying = dyingLook(heat, R.dying);
+    const flame = this.shown.flame * dying.size;
+    this.flameClock += delta * dying.speed;
+    const fsec = this.flameClock / 1000; // the flames' own slowed time, for their changes, waves and sway
     const em = V.ember;
 
     // The ember: shown from the catch on (at its faintest with no breath), brighter as you breathe, glowing
@@ -298,49 +313,69 @@ export class FireView {
     }
 
     // Flames: two layers, each with its own slow waves and sway.
-    const on = flame > 0.001;
+    const on = flame > 0.001 && dying.flameAlpha > 0.001;
     const fl = R.flame;
     let swell = 1;
-    for (const [period, amp] of R.swell) swell += Math.sin(TAU * sec / period) * amp;
+    for (const [period, amp] of R.swell) swell += Math.sin(TAU * fsec / period) * amp;
     const hPx = fl.fullH * s * flame * swell;
     const wPx = fl.w * s * Math.pow(Math.max(flame, 0), fl.widthPow) * swell;
     for (const L of this.layers) {
       const c = L.cfg;
       let wave = 0;
-      for (const [period, amp] of c.waves) wave += Math.sin(TAU * (sec / period + L.phase)) * amp;
-      const sway = Phaser.Math.DegToRad(c.swayDeg) * Math.sin(TAU * (sec / c.swaySec + L.phase));
+      for (const [period, amp] of c.waves) wave += Math.sin(TAU * (fsec / period + L.phase)) * amp;
+      const sway = Phaser.Math.DegToRad(c.swayDeg) * Math.sin(TAU * (fsec / c.swaySec + L.phase));
+      const alpha = c.alpha * dying.flameAlpha;
       const h = hPx * c.scale * (1 + wave);
       const w = wPx * c.scale * (1 - wave * R.flameNarrow); // a little narrower as it stretches, so it breathes
       if (!on) { L.a.setVisible(false); L.b.setVisible(false); continue; }
       if (this.frames) {
         const n = this.frames.length;
-        const p = time / c.frameMs + L.phase * n;
+        const p = this.flameClock / c.frameMs + L.phase * n;
         const i = Math.floor(p);
         const t = p - i;
         // Soft handover (R.handover): the next frame eases in underneath while this one is still solid, then this
         // one eases out on top, so the fire never goes half see-through. The outgoing frame stretches up as it
         // fades and the incoming one grows into place, so one shape seems to flow into the next. a and b take turns.
         const ho = R.handover;
+        const wsec = fsec + L.phase * R.wobble.waves[0][0]; // each layer's wobble a little behind the last
         const [cur, next] = i % 2 ? [L.b, L.a] : [L.a, L.b];
         L.parent.sendToBack(next);
-        const ease = (x) => { const k = Math.min(1, Math.max(0, x)); return k * k * (3 - 2 * k); }; // smoothstep
+        // smoothstep, or even (linear) when always blending, so no frame is ever held
+        const ease = (x) => { const k = Math.min(1, Math.max(0, x)); return ho.linear ? k : k * k * (3 - 2 * k); };
         const e = ease(t);
         this.drawFrame(cur, this.frames[i % n], w, h * (1 + ho.stretch * e), sway,
-          c.alpha * (1 - ease((t - ho.outStart) / (1 - ho.outStart))));
-        this.drawFrame(next, this.frames[(i + 1) % n], w, h * (1 - ho.stretch * (1 - e)), sway, c.alpha * ease(t / ho.inEnd));
+          alpha * (1 - ease((t - ho.outStart) / (1 - ho.outStart))), wsec);
+        this.drawFrame(next, this.frames[(i + 1) % n], w, h * (1 - ho.stretch * (1 - e)), sway, alpha * ease(t / ho.inEnd), wsec);
       } else {
         const st = R.standIn;
         const front = L === this.layers[1];
         L.a.setVisible(true).setRotation(sway)
           .setScale((w * (front ? st.heartW : 1)) / st.texW, (h * (front ? st.heartH : 1)) / (st.texH * R.teardrop.bodyH))
-          .setAlpha(front ? st.heartAlpha : st.edgeAlpha);
+          .setAlpha((front ? st.heartAlpha : st.edgeAlpha) * dying.flameAlpha);
       }
     }
 
-    // The warm glow follows the flame, with its own soft flicker.
+    // The warm glow follows the fire, with its own soft flicker, shrinking and going out as it dies down.
     const g = R.glow;
-    const gw = Math.sin(TAU * sec / g.flickerSec) * g.flickerScale;
-    this.glow.setVisible(on).setScale(this.glowR * Math.max(flame, 0) * (1 + gw)).setAlpha(g.alpha * (1 - gw));
+    const gw = Math.sin(TAU * fsec / g.flickerSec) * g.flickerScale;
+    const lit = Math.max(this.shown.flame, 0);
+    this.glow.setVisible(lit > 0.001 && dying.glow > 0.001).setScale(this.glowR * lit * dying.glowSize * (1 + gw))
+      .setAlpha(Math.min(1, g.alpha * (1 - gw) * dying.glow));
+
+    // The glowing heart: as the painted flames fade it grows in under them, then shrinks to a small glowing
+    // centre, flickering slowly, and goes out at cold.
+    const H = R.heart, si = R.standIn;
+    const ha = dying.heart * Math.min(1, lit);
+    let hw = 0;
+    for (const [period, amp] of H.waves) hw += Math.sin(TAU * fsec / period) * amp;
+    const hh = fl.fullH * s * lit * dying.heartSize * R.dying.heartFlat * (1 + hw);
+    const hwid = fl.w * s * Math.pow(lit * dying.heartSize, fl.widthPow) * (1 - hw * R.flameNarrow);
+    const hsway = Phaser.Math.DegToRad(H.swayDeg) * Math.sin(TAU * fsec / H.swaySec);
+    this.heart.forEach((img, i) => {
+      const [kw, kh, a] = i ? [si.heartW, si.heartH, si.heartAlpha] : [1, 1, si.edgeAlpha];
+      img.setVisible(ha > 0.001).setRotation(hsway).setAlpha(a * ha)
+        .setScale((hwid * kw) / si.texW, (hh * kh) / (si.texH * R.teardrop.bodyH));
+    });
 
     // A few sparks rise from the flame, fading as they go; fewer and lower as it dies down.
     const sp = R.sparks;
@@ -353,7 +388,7 @@ export class FireView {
       if (!live) continue;
       k.img.setPosition(this.ring.x + k.x0 + Math.sin(k.seed + k.t * TAU) * sp.driftPx * s,
         this.flameY - hPx * sp.startH - k.t * sp.risePx * s * Math.min(1, flame))
-        .setAlpha(sp.alpha * (1 - k.t));
+        .setAlpha(sp.alpha * (1 - k.t) * dying.flameAlpha);
     }
 
     // Steam while it's being put out: strongest halfway, gone when cold.
@@ -371,13 +406,27 @@ export class FireView {
     }
   }
 
-  drawFrame(img, key, w, h, rot, alpha) {
-    if (img.texture.key !== key) img.setTexture(key);
+  drawFrame(img, key, w, h, rot, alpha, sec) {
+    if (img.texture.key !== key) {
+      img.setTexture(key);
+      if (this.wobble) img.updateUVs();
+    }
     // Painted frames are sized by the prep page for a full flame in a 520-wide ring: at flame 1 they show
     // at that size, and their width and height follow the stand-in's (w, h) from there.
     const sx = (w / (R.flame.w * this.s)) * this.artS;
     const sy = (h / (R.flame.fullH * this.s)) * this.artS;
     img.setVisible(alpha > 0.001).setAlpha(alpha).setRotation(rot).setScale(sx, sy);
+    if (this.wobble && alpha > 0.001) {
+      // The rope's points, top to bottom in the frame's own pixels, base at the ring: each bends sideways by the
+      // wobble at its height, so waves travel up the flame (each layer's `sec` is offset, so they bend apart).
+      const fh = img.frame.height, pts = img.points, last = pts.length - 1;
+      for (let i = 0; i <= last; i++) {
+        const u = 1 - i / last;
+        pts[i].y = -fh * u;
+        pts[i].x = wobbleShare(u, sec, R.wobble) * fh;
+      }
+      img.setDirty();
+    }
   }
 
   destroy() {
