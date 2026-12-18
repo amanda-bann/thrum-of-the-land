@@ -418,10 +418,13 @@ export class FireScene extends Phaser.Scene {
 
     // The stirring stick: its tip circles in the ash while you hold (a cut-out stick or a grey one).
     const st = PV.stir;
-    const stirKey = [FIRE_PIECE.kindling1, FIRE_PIECE.stick].find((k) => this.textures.exists(k)); // the kindling stick, made longer and thicker (user, 2026-12-18)
+    // The user's own stirring stick first (2026-12-18), else the kindling stick made longer and thicker.
+    const stirKey = [FIRE_PIECE.stirStick, FIRE_PIECE.kindling1, FIRE_PIECE.stick].find((k) => this.textures.exists(k));
     // Much bigger (user, 2026-12-18): about the ring's half-width long, the cut-out stretched to len x w.
     this.stirStick = stirKey
-      ? this.add.image(0, 0, stirKey).setDisplaySize(st.w * s, st.len * s)
+      ? (stirKey === FIRE_PIECE.stirStick
+        ? this.add.image(0, 0, stirKey).setScale((st.len * s) / this.textures.getFrame(stirKey).height) // its own shape, sized by length
+        : this.add.image(0, 0, stirKey).setDisplaySize(st.w * s, st.len * s))
       : this.add.rectangle(0, 0, st.w * s, st.len * s, ROLE_COLOR.fuel);
     this.stirStick.setOrigin(0.5, 1).setDepth(d + 2).setVisible(false);
     this.stirPhase = 0;

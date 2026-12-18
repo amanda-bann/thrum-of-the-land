@@ -72,7 +72,7 @@ export const PIECES = Object.fromEntries([
   // The kindling: the bigger sticks (IMG_5756, IMG_5742 laid fork down, IMG_5755). The game sizes each to its lean,
   // so height here only sets the detail kept. The stirring stick: the long one in IMG_5763, beads painted out.
   ...[1, 2, 3].map((n) => piece(`kindling-${n}`, 300, true, { upright: true })),
-  piece('stir-stick', 220, true, { upright: true }),
+  piece('stir-stick', 220, true, { upright: true, lift: 0.45 }), // the user's stirring stick, lifted so it reads at night
   // The flint: darker (0.45 -> 0.2), so it reads as a solid dark stone on the creek bank (user, 2026-12-18).
   piece('flint', 40, true, { lift: 0.2 }),
   // The shovel was too small and dark to see (user, 2026-12-18): bigger, and lifted halfway back toward its own colour.
