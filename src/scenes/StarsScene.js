@@ -5,11 +5,16 @@
 // settled a soft swan drawing fades in round it (src/data/swan.js), so it reads as a swan, not a cross.
 // The fire's warm glow stays at the bottom edge. No words. After it settles, a tap starts again from Boot.
 // EndingScene (the stag) is the post-jam ending and is left as it is.
-// Dev only (npm run dev): ?start=Stars, and &settled=1 jumps to the finished sky (headless screenshots).
+// A few trumpeter swans fly over once, a little after the swan appears (SKY.migration; src/core/migration.js for the
+// path, src/shared/migrant.js for the stand-in silhouette).
+// Dev only (npm run dev): ?start=Stars, and &settled=1 jumps to the finished sky (headless screenshots); with it,
+// &flyNow=1 starts the swans' flight at once, and &flyAt=<0..1> holds them at that point along it.
 import Phaser from 'phaser';
 import { SKY, SCREEN, DEPTH, GLOW_TEXTURE, TEA } from '../config/tuning.js';
 import { STAR_COLOR, FIRE_COLOR, NIGHT_GRADE, GREY, WISP_COLOR } from '../config/palette.js';
 import { makeProjection, filterStars, starLook, galacticToEquatorial, swanPoints } from '../core/sky.js';
+import { migrationPath, makeFlock, flockAt } from '../core/migration.js';
+import { drawMigrant } from '../shared/migrant.js';
 import { BRIGHT_STARS, NAMED_STARS } from '../data/brightStars.js';
 import { SWAN } from '../data/swan.js';
 import { TEX_GLOW, ensureGlowTexture } from '../shared/glowTexture.js';
@@ -63,8 +68,12 @@ export class StarsScene extends Phaser.Scene {
     }
 
     this.input.on('pointerdown', () => this.restart());
-    const settled = import.meta.env.DEV && new URLSearchParams(location.search).get('settled');
-    if (settled) this.settleNow();
+    this.top = top;
+    this.flight = null; // the swans' flight, once started (it only ever happens once)
+    const params = import.meta.env.DEV ? new URLSearchParams(location.search) : new URLSearchParams();
+    this.flyNow = params.has('flyNow');
+    this.flyAt = params.has('flyAt') ? Phaser.Math.Clamp(Number(params.get('flyAt')), 0, 1) : null;
+    if (params.get('settled')) this.settleNow();
     else this.time.delayedCall(SKY.holdMs, () => this.startRise());
   }
 
@@ -170,7 +179,10 @@ export class StarsScene extends Phaser.Scene {
     this.tweens.add({ targets: this.crossLines, alpha: 1, duration: SKY.swanFadeMs, ease: 'Sine.easeInOut' });
     this.tweens.add({
       targets: [this.swan, this.line].filter(Boolean), alpha: 1, delay: SKY.swanFadeMs / 2, duration: SKY.swanFadeMs, ease: 'Sine.easeInOut',
-      onComplete: () => this.time.delayedCall(SKY.settleMs, () => { this.canRestart = true; }),
+      onComplete: () => {
+        this.time.delayedCall(SKY.settleMs, () => { this.canRestart = true; });
+        this.time.delayedCall(SKY.migration.delayMs, () => this.startFlight());
+      },
     });
   }
 
@@ -180,6 +192,40 @@ export class StarsScene extends Phaser.Scene {
     this.swan.setAlpha(1);
     this.line?.setAlpha(1);
     this.canRestart = true;
+    if (this.flyNow || this.flyAt !== null) this.startFlight();
+    else this.time.delayedCall(SKY.migration.delayMs, () => this.startFlight());
+  }
+
+  // --- the swans flying over -------------------------------------------------------
+
+  startFlight() {
+    if (this.flight) return;
+    const m = SKY.migration;
+    const [, ra, dec] = BRIGHT_STARS.find((s) => s[0] === NAMED_STARS[m.over]);
+    this.flight = {
+      path: migrationPath(SKY, { ra, dec }),
+      flock: makeFlock(m.count),
+      swans: Array.from({ length: m.count }, (_, i) => drawMigrant(this, i, m, DEPTH.far + 1)),
+      start: null, // set on the first frame
+    };
+  }
+
+  updateFlight(time) {
+    const f = this.flight;
+    if (!f?.swans) return;
+    const m = SKY.migration;
+    f.start ??= time;
+    const progress = this.flyAt ?? (time - f.start) / m.crossMs;
+    if (progress > 1) {
+      for (const s of f.swans) s.destroy();
+      f.swans = null; // flown: never again
+      return;
+    }
+    flockAt(f.path, m, progress, f.flock);
+    for (let i = 0; i < f.swans.length; i++) {
+      const p = f.flock[i];
+      f.swans[i].update(time / 1000, p.x, p.y + this.top, p.heading);
+    }
   }
 
   update(time, delta) {
@@ -190,6 +236,7 @@ export class StarsScene extends Phaser.Scene {
     const fg = SKY.fireGlow;
     const flicker = 1 + fg.flicker * Math.sin(TAU * sec / fg.flickerSec) * Math.sin(TAU * sec / (fg.flickerSec * 2.7));
     this.fireGlow.setAlpha(fg.alpha * this.rise * flicker);
+    this.updateFlight(time);
   }
 
   restart() {
