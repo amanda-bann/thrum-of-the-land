@@ -28,7 +28,7 @@ const HINTS = {
   swing: 'tap to swing the hook over the fire',
   heat: 'wait for the water to heat',
   swingBack: 'tap to swing the hot kettle away from the fire',
-  pour: 'tap to pour the tea',
+  pour: 'tap to pour the hot water over the tea bag',
   drink: 'tap to drink',
   done: '',
 };
