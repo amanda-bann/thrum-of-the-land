@@ -46,6 +46,8 @@ Steps, in the user's words:
 - **The real stars around it**, as the sky looks on an autumn evening near the Canadian border (Lyra with Vega, Aquila with Altair, the Milky Way's band, fainter field stars), from a public-domain star catalogue (credited). No names on screen.
 - The quiet moment: the fire crackling, "ready for the next adventure". The old star ending (the stag) waits for after the jam.
 
+**Stretch (only if everything else is done):** a few **trumpeter swans fly across the sky** during the ending (they migrate at night in the fall). From the user's own video of trumpeter swans flying: cut 6–8 frames of one wingbeat (as was done for the flames), restyle or silhouette them, and send a small line of 3–5 swans slowly across the sky once, dark against the Milky Way, perhaps with a faint call from the same video. Roughly 150k–300k tokens.
+
 ## 6. The walk's items
 - **No text labels.** Things to pick up are shown by being **lighter, or with a slight glow** (the user picks between the two on the phone).
 - **Bigger and easier to see:** sticks, twigs, grass and the rest.
