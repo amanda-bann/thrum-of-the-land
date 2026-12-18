@@ -72,7 +72,7 @@ export const WORLD = {
       { items: [
         // Hidden by place, not by fading (user, 2026-12-18): a solid dark stone off to the right, among the dark stones at the edge.
         item('a1-flint', 'flint', 'glinting flint', 1212, 648, { hidden: true, art: 'flint', size: 0.45 }),
-        item('a1-pebble', 'curiosity', 'quartz crystal', 210, 655, { art: 'quartz' }), // on the gravel bank where the axe was (the user, 2026-12-18)
+        item('a1-pebble', 'curiosity', 'quartz crystal', 210, 655, { art: 'quartz', size: 0.25 }), // on the gravel bank where the axe was (the user, 2026-12-18)
         // The Swedish torch's hatchet (design 2026-12-18, section 3): a tool, kept in the satchel, never used up.
         // The axe isn't found on the walk: it lies by the fire ring with the log (the user, 2026-12-18).
         // item('a1-hatchet', 'hatchet', 'axe', 210, 655, { art: 'hatchet' }),
