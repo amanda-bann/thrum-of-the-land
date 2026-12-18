@@ -126,8 +126,8 @@ export function renderView(scene, spec) {
     }
   }
 
-  // The view's name in the corner: a greybox aid, shown only while developing (not in the shipped game).
-  if (import.meta.env?.DEV) {
+  // The view's name in the corner: a greybox aid, off unless asked for in dev with &labels=1 (the user, 2026-12-18).
+  if (import.meta.env?.DEV && new URLSearchParams(location.search).get('labels') === '1') {
     const vl = LAYOUT.viewLabel;
     addExit(scene.add.text(vl.x, vl.y, spec.view.label ?? spec.view.id, {
       fontSize: `${vl.fontSize}px`, color: GREY.dimText,
