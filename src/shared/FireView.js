@@ -117,6 +117,19 @@ export function roundLogTexture(scene, srcKey, topH) {
   c.clip();
   // Four pieces across the front (the user, 2026-12-18): the quarter laid four times, alternately mirrored; the
   // outer two narrower, turning away round the log; a dark seam between each.
+  // The end grain's colour: the average of the cut-out's top rows (its own cut end), a little lighter inside.
+  const probe = document.createElement('canvas');
+  probe.width = half; probe.height = Math.max(1, Math.round(ch * 0.06));
+  const pc = probe.getContext('2d');
+  pc.drawImage(orig, 0, 0, half, probe.height, 0, 0, half, probe.height); // the photo's own cut end
+  const d = pc.getImageData(0, 0, half, probe.height).data;
+  let r = 0, gg = 0, b = 0, n = 0;
+  for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) { r += d[i]; gg += d[i + 1]; b += d[i + 2]; n++; }
+  const avg = n ? [r / n, gg / n, b / n] : [120, 95, 70];
+  const hexOf = (k) => (Math.round(Math.min(255, avg[0] * k)) << 16) | (Math.round(Math.min(255, avg[1] * k)) << 8) | Math.round(Math.min(255, avg[2] * k));
+  // A bark-brown base under the pieces, so any gaps along the picture's edges show wood, not ground (the user, 2026-12-18).
+  c.fillStyle = `#${hexOf(0.45).toString(16).padStart(6, '0')}`;
+  c.fillRect(0, 0, cw, ch + ry);
   const strips = [0.2, 0.3, 0.3, 0.2];
   let x = 0;
   strips.forEach((share, i) => {
@@ -138,16 +151,6 @@ export function roundLogTexture(scene, srcKey, topH) {
   c.fillStyle = g;
   c.fillRect(0, 0, cw, ch + ry);
   c.restore();
-  // The end grain's colour: the average of the cut-out's top rows (its own cut end), a little lighter inside.
-  const probe = document.createElement('canvas');
-  probe.width = half; probe.height = Math.max(1, Math.round(ch * 0.06));
-  const pc = probe.getContext('2d');
-  pc.drawImage(orig, 0, 0, half, probe.height, 0, 0, half, probe.height); // the photo's own cut end
-  const d = pc.getImageData(0, 0, half, probe.height).data;
-  let r = 0, gg = 0, b = 0, n = 0;
-  for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) { r += d[i]; gg += d[i + 1]; b += d[i + 2]; n++; }
-  const avg = n ? [r / n, gg / n, b / n] : [120, 95, 70];
-  const hexOf = (k) => (Math.round(Math.min(255, avg[0] * k)) << 16) | (Math.round(Math.min(255, avg[1] * k)) << 8) | Math.round(Math.min(255, avg[2] * k));
   tex.refresh();
   // The round top: the photo's own yellowish cut end (its top rows, middle part), stretched into an ellipse, with a few
   // faint growth rings and a darker rim (the user, 2026-12-18).
@@ -156,8 +159,8 @@ export function roundLogTexture(scene, srcKey, topH) {
   const t = top.getContext();
   t.save();
   t.beginPath(); t.ellipse(tw / 2, th / 2, tw / 2, th / 2, 0, 0, Math.PI * 2); t.clip();
+  // Just the end-grain colour and its rings: that's how a log's end looks (the user, 2026-12-18).
   t.fillStyle = `#${hexOf(0.9).toString(16).padStart(6, '0')}`; t.fillRect(0, 0, tw, th);
-  t.drawImage(orig, half * 0.15, 0, half * 0.7, Math.max(2, cut * 0.9), 0, 0, tw, th);
   t.lineWidth = Math.max(1, tw * 0.012);
   for (const k of [0.22, 0.42, 0.62, 0.82]) {
     t.strokeStyle = 'rgba(70,45,20,0.28)';
