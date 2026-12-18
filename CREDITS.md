@@ -44,7 +44,7 @@ For anything not made by me: art, photos, music, sounds or fonts. Record the sou
 
 | Asset | Creator | Source (link) | Licence | Used in | Added |
 |---|---|---|---|---|---|
-| Star positions and magnitudes (`src/data/brightStars.js`: 806 stars to magnitude 5.5 near Cygnus) | Yale Bright Star Catalogue, 5th revised edition, D. Hoffleit and W. H. Warren Jr. (1991), Yale University Observatory / NASA Astronomical Data Center; JSON conversion by Bretton Wade | Catalogue: http://tdc-www.harvard.edu/catalogs/bsc5.html ; JSON used: https://github.com/brettonw/YaleBrightStarCatalog (`bsc5-short.json`) | Catalogue data: public domain (a NASA-distributed scientific catalogue). The JSON repository's code is MIT; only the catalogue's numbers were taken (HR number, RA, Dec, V magnitude) | The jam ending's night sky | 2026-12-18 |
+| Star positions and magnitudes (`src/data/brightStars.js`: 806 stars to magnitude 5.5 near Cygnus; `src/data/skyShapes.js`: the Big Dipper's seven stars) | Yale Bright Star Catalogue, 5th revised edition, D. Hoffleit and W. H. Warren Jr. (1991), Yale University Observatory / NASA Astronomical Data Center; JSON conversion by Bretton Wade | Catalogue: http://tdc-www.harvard.edu/catalogs/bsc5.html ; JSON used: https://github.com/brettonw/YaleBrightStarCatalog (`bsc5-short.json`) | Catalogue data: public domain (a NASA-distributed scientific catalogue). The JSON repository's code is MIT; only the catalogue's numbers were taken (HR number, RA, Dec, V magnitude) | The jam ending's night sky; the Big Dipper in the root hollow | 2026-12-18 |
 | *(none yet)* | | | | | |
 
 ## Code libraries
