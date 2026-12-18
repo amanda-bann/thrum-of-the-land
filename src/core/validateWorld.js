@@ -3,12 +3,12 @@
 
 import { DIRS, FIRE_ROLES } from './state.js';
 import { CONSTELLATION_IDS } from '../data/constellations.js';
-import { SCREEN } from '../config/tuning.js';
+import { SCREEN, RULES } from '../config/tuning.js';
 
 const WONDER_TYPES = ['stag', 'starMark', 'fireflies', 'wispPause'];
 const ROLES = [...FIRE_ROLES, 'branch', 'curiosity'];
 
-export function validateWorld(world, { viewsPerArea = [5, 7], deadEnds = [1, 2], totalViews = [22, 28] } = {}) {
+export function validateWorld(world, { viewsPerArea = [5, 7], deadEnds = [1, 2], totalViews = [22, 28], rules = RULES } = {}) {
   const errs = [];
   const views = world.views;
   const ids = Object.keys(views);
@@ -87,6 +87,16 @@ export function validateWorld(world, { viewsPerArea = [5, 7], deadEnds = [1, 2],
     }
   }
   for (const r of FIRE_ROLES) if (!roleCount[r]) errs.push(`no ${r} in the world`);
+  // Enough of each role for all three fires: what each uses up, plus the most any one needs of a kept tool.
+  const want = {};
+  for (const type of rules.fireOrder ?? []) {
+    for (const [role, n] of Object.entries(rules.fireNeeds[type])) {
+      want[role] = (rules.keptRoles ?? []).includes(role) ? Math.max(want[role] ?? 0, n) : (want[role] ?? 0) + n;
+    }
+  }
+  for (const [role, n] of Object.entries(want)) {
+    if ((roleCount[role] ?? 0) < n) errs.push(`only ${roleCount[role] ?? 0} ${role} in the world: the fires need ${n}`);
+  }
   if (!roleCount.curiosity) errs.push('no curiosities');
   const flints = ids.flatMap((id) => views[id].items).filter((it) => it.role === 'flint');
   if (flints.some((f) => !f.hidden)) errs.push('flint must be hidden');

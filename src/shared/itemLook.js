@@ -2,7 +2,7 @@
 // the look that makes a cut-out stand out without text. See docs/superpowers/specs/2026-12-18-jam-fires-tea-design.md, section 6.
 
 // Pieces prepared upright (tools/art/manifest.js `upright`); on the ground they lie on their side.
-const UPRIGHT = /^(stick|twig|kindling-\d+|stir-stick)$/;
+const UPRIGHT = /^(stick|twig|kindling-\d+|stir-stick|cabin-stick)$/;
 export const isUprightKey = (key) => UPRIGHT.test(key);
 
 // A fixed, slightly different lean for each item, from its id: about 90 degrees, +-12, either way round.

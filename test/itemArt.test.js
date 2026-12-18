@@ -9,7 +9,8 @@ const allItems = () => Object.values(WORLD.views).flatMap((v) => v.items);
 const byId = (id) => allItems().find((it) => it.id === id);
 
 test('walk items carry the cut-out they show; the rest stay grey', () => {
-  const want = { 'a1-twigs': 'twig', 'a1-cone': 'cone', 'a1-flint': 'flint', 'a1-stick1': ['kindling-1', 'stick'], 'a1-stick2': ['kindling-2', 'stick'], 'a1-stick3': ['kindling-3', 'stick'], 'a1-pebble': 'quartz' };
+  const want = { 'a1-twigs': 'twig', 'a1-cone': 'cone', 'a1-flint': 'flint', 'a1-stick1': ['kindling-1', 'stick'], 'a1-stick2': ['kindling-2', 'stick'], 'a1-stick3': ['kindling-3', 'stick'], 'a1-pebble': 'quartz',
+    'a1-hatchet': 'hatchet', ...Object.fromEntries([1, 2, 3].map((n) => [`a1-straight${n}`, ['cabin-stick', 'stick']])) };
   for (const it of allItems()) assert.deepEqual(it.art, want[it.id], it.id);
 });
 

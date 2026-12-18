@@ -85,8 +85,19 @@ export const LAYOUT = {
 };
 
 export const RULES = {
-  requiredFireRoles: ['tinder', 'kindling', 'fuel', 'flint'],
+  requiredFireRoles: ['tinder', 'kindling', 'fuel', 'flint'], // the first fire's (the teepee's) needs, as roles
   minPerRole: 1,
+  // The three fires, always built in this order in the same ring (design 2026-12-18): each needs its own materials
+  // (how many of each role must be in the satchel), and building it uses them up, except the kept tools
+  // (keptRoles: the flint is struck, the hatchet swung; neither is spent). Extras carry over to the next fire.
+  // The Swedish torch's log lies ready beside the ring (it's no satchel item), so it needs only tinder and the tools.
+  fireOrder: ['teepee', 'cabin', 'torch'],
+  fireNeeds: {
+    teepee: { tinder: 1, kindling: 1, fuel: 1, flint: 1 },
+    cabin: { tinder: 1, kindling: 1, cabin: 3, flint: 1 }, // cabin: the long straight sticks from the root hollow
+    torch: { tinder: 1, hatchet: 1, flint: 1 },
+  },
+  keptRoles: ['flint', 'hatchet'],
   extrasCap: 2, // each bonus counts at most 2 extras (SPEC.md)
   flintHintPasses: 2, // pass the flint this many times and the wisp hovers near it
 };
@@ -104,8 +115,28 @@ export const FIRE = {
   // Each fire's steps, in order (src/core/fireRules.js; a step's kind is stepKind(id)). The teepee is the user's
   // order (2026-12-18): tinder, kindling, spark, blow, bigger sticks, blow more. The log cabin and Swedish torch
   // will list their own.
+  // Each type may override kindlingTaps, spark (windowBase, windowPerExtraTinder) and breath (fillPerSec, catchAt,
+  // rounds: how many catches its first breath needs before it takes). For the user to try on the phone.
   types: {
     teepee: { steps: ['tinder', 'kindling', 'spark', 'breath', 'feed', 'breathMore'] },
+    // The log cabin (design section 2): a quick tinder and kindling core (one tap each), the straight sticks stacked
+    // in crossing layers (stack: one tap per slot in FIRE.view.cabin), a shorter spark, then breaths that struggle
+    // to get air in: several catches before it takes. No feed: the stacked sticks are its fuel.
+    cabin: {
+      steps: ['tinder', 'kindling', 'stack', 'spark', 'breath'],
+      kindlingTaps: 1,
+      spark: { windowBase: 0.13, windowPerExtraTinder: 0.04 },
+      breath: { rounds: 3, fillPerSec: 0.4, catchAt: 0.72 },
+    },
+    // The Swedish torch (design section 3): the hatchet, then cuts down into the log standing in the ring (split: a
+    // tap on the hatchet, then one tap on the log per cut), tinder into the crack at the top, a very short spark, one
+    // good breath, and it burns by itself: no feed. Never put out.
+    torch: {
+      steps: ['split', 'tinder', 'spark', 'breath'],
+      cuts: 3,
+      spark: { windowBase: 0.08, windowPerExtraTinder: 0.02 },
+      breath: { rounds: 1, fillPerSec: 0.4, catchAt: 0.75 },
+    },
   },
   kindlingTaps: 3,
   spark: {
@@ -178,6 +209,37 @@ export const FIRE = {
       settleMs: 1600, // once it's cold, the steam fades away, leaving the painting's own grey ash (shorter than holdOutMs)
     },
     hint: { y: 685, fontSize: 18 },
+    safetyHint: { y: 655, fontSize: 16 }, // the hatchet's one-line safety hint, just above the step hint
+    // The log cabin's straight sticks (ring units from the bed's centre): one slot per stack tap, in order, laid in
+    // crossing layers with gaps for air. 'across' lies left to right; 'cross' points away from you, so it's the
+    // same stick turned 90 degrees and shortened by `foreshorten` (the ring is seen from above at a slant).
+    // back: drawn behind the tinder and kindling core. len is the stick's length, w the grey stand-in's thickness;
+    // each layer sits layerLift higher than the one below. The waiting sticks lie beside the ring like the feed sticks.
+    cabin: {
+      // The back and front sticks sit as far apart as a crossways stick reaches (len x foreshorten), less a little
+      // overhang, so the corners meet: a square cabin seen at the ring's slant.
+      len: 170, w: 13, layerLift: 16, foreshorten: 0.45,
+      slots: [
+        { layer: 0, dir: 'across', dy: -30, back: true }, { layer: 0, dir: 'across', dy: 30 },
+        { layer: 1, dir: 'cross', dx: -70 }, { layer: 1, dir: 'cross', dx: 70 },
+        { layer: 2, dir: 'across', dy: -30, back: true }, { layer: 2, dir: 'across', dy: 30 },
+      ],
+      waiting: { dx: 240, dy: 110, gap: 22, len: 140 }, // a little longer than the waiting bigger sticks
+      coreScale: 0.6, // the quick core: the tinder pile and kindling drawn smaller inside the cabin
+    },
+    // The Swedish torch: the log standing on end in the middle of the ring (w, h in ring units; its foot sits dy
+    // below the ring's centre), the grey stand-in's top ellipse (topH share of w), and the cuts: one per hatchet
+    // tap, each a line from the top down `depth` of the log at its own offset (share of the half-width), crossing
+    // the top through its centre. tinder is the tuft tucked into the crack (scale of the tinder pile's cut-out, or
+    // grey w x h). flameDy places the flame and ember on the log's top.
+    // The hatchet waits right of the ring; while cutting it moves up beside the log top (swing: a quick chop).
+    torch: {
+      w: 46, h: 96, dy: 24, topH: 0.32, flameDy: 2,
+      cuts: [0, -0.42, 0.42], depth: 0.75, cutW: 3, // each cut's offset across the log's front (share of the half-width)
+      tinder: { scale: 0.22, w: 34, h: 10, dy: -2 },
+      hatchet: { dx: 215, dy: 20, w: 74, h: 20, headW: 22, headH: 30, hit: { w: 130, h: 110 } },
+      chop: { dx: 40, dy: -16, ms: 180, deg: -35 },
+    },
     // The shared fire drawing (src/shared/FireView.js), in today's 280-wide ring units (scaled by ring.w / layout.ring.w)
     // unless named px. Cut-outs are sized by the prep page for a 520-wide ring, so they scale by ring.w / artRingW.
     ring: {
@@ -248,6 +310,7 @@ export const FIRE = {
   // What the fire looks like for its state (src/core/fireLook.js): the flame's size from the catch to the finished fire.
   look: {
     catchFlame: 0.25, // the flame's size when the ember catches
+    puffFlame: 0.6, // a breath of several rounds (the log cabin): the flicker after the last catch before it takes, as a share of catchFlame
     fedFlame: 0.55, // with every bigger stick on, before the second breath (a fire with no second breath goes to 1)
     breathLift: 0.35, // while you blow the second time, the flame rises this share of the way to full (back down if you stop short)
     perExtraFuel: 0.15, // a finished fire is this much bigger per extra fuel (visual only)

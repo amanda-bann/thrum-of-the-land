@@ -11,12 +11,15 @@ test('the maze matches SPEC.md (loops, dead ends, items, wonders)', () => {
   assert.deepEqual(validateWorld(WORLD), []);
 });
 
-test('following the wisp alone finishes the whole journey', () => {
+// After the jam the stub areas 2-4 follow the fires; with the teepee as the only fire, the wisp still walks the whole
+// maze to the end. (Through all three fires, which end at the tea: test/jamFires.test.js.)
+test('following the wisp alone finishes the whole journey (one fire, then the stub areas)', () => {
+  const RULES1 = { ...RULES, fireOrder: ['teepee'] };
   const s = S.createGameState(WORLD);
   const skillOf = (a) => WORLD.areas[a].skill;
   let putOut = false;
   for (let steps = 0; steps < 500; steps++) {
-    const g = S.guide(s, WORLD, RULES);
+    const g = S.guide(s, WORLD, RULES1);
     const area = S.areaOf(s, WORLD);
     if (g === null) {
       assert.equal(area.next, null, `wisp gave up in ${s.viewId}`);

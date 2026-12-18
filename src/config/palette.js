@@ -23,6 +23,10 @@ export const GREY = {
   tool: 0x8a8a8a, // the pail (stand-in until the pail cut-out)
   shovel: 0xa8a8a8, // the stand-in shovel, lighter than the pail so it reads at night (until the shovel cut-out)
   water: 0x9fb4c8, // water poured from the pail (stand-in until art)
+  log: 0x5a4632, // the Swedish torch's log (stand-in until the torch-log cut-out)
+  logTop: 0x8a7458, // its cut end, lighter
+  cut: 0x1a120c, // the hatchet's cuts in the log (stand-in look: the user decides the cut-line look)
+  hatchetHead: 0xb8bcc2, // the stand-in hatchet's head (its handle is GREY.tool)
 };
 
 // Per-area tint added to the sky so you can tell areas apart in grey.
@@ -33,6 +37,8 @@ export const ROLE_COLOR = {
   kindling: 0xa07040,
   fuel: 0x6b4a2b,
   flint: 0x9fb4c8,
+  cabin: 0xb89060, // the log cabin's long straight sticks (greybox stand-in)
+  hatchet: 0x9a9ea4, // the hatchet (greybox stand-in)
   branch: 0x7a6a55,
   curiosity: 0xb7a7d0,
 };

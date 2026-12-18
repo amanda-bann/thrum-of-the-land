@@ -7,7 +7,7 @@ import { TITLE_COLOR } from '../config/palette.js';
 import { WORLD } from '../data/world.js';
 import {
   viewOf, areaOf, exitsOf, lockedExit, move, visibleItems, gather,
-  missingFireRoles, markWonder, guide, flintHint, fireStateOf,
+  missingFireRoles, markWonder, guide, flintHint, fireStateOf, nextFire,
 } from '../core/state.js';
 import { getGame, changed } from '../shared/gameState.js';
 import { Wisp } from '../shared/Wisp.js';
@@ -80,8 +80,9 @@ class AreaScene extends Phaser.Scene {
       exits: exitsOf(s, WORLD),
       locked: lockedExit(s, WORLD),
       items: visibleItems(s, WORLD),
-      clearingDone: this.skillDone(area),
-      fire: this.areaId === 1 ? fireStateOf(s) : 'none',
+      clearingDone: this.clearingDone(area),
+      fire: this.areaId === 1 ? this.ringFire() : 'none',
+      fireType: s.fireType,
       fireExtraFuel: s.fireExtraFuel,
       onItem: (it, nodes) => this.onItemTap(it, nodes),
       onExit: (dir) => this.onExitTap(dir),
@@ -144,6 +145,18 @@ class AreaScene extends Phaser.Scene {
 
   skillDone(area) {
     return area.skill ? !!this.state.skills[area.skill] : !!this.state.starSongDone;
+  }
+
+  // Area 1's clearing is done once all three fires are built (RULES.fireOrder); the other clearings once their
+  // skill is learned.
+  clearingDone(area) {
+    return area.id === 1 ? !nextFire(this.state, RULES) : this.skillDone(area);
+  }
+
+  // The ring as the walking scene draws it: a put-out fire with another still to build is a cold ring, ready.
+  ringFire() {
+    const fire = fireStateOf(this.state);
+    return fire === 'out' && nextFire(this.state, RULES) ? 'none' : fire;
   }
 
   // --- Input ---------------------------------------------------------------
@@ -234,7 +247,7 @@ class AreaScene extends Phaser.Scene {
     let p = null;
     if (g?.dir) p = exitCentre(WORLD.views[this.state.viewId], g.dir);
     else if (g?.item) p = { x: g.item.x, y: g.item.y };
-    else if (g?.clearing || g?.putOut) p = clearingCentre(WORLD.views[this.state.viewId]); // the ring: build, or put out
+    else if (g?.clearing || g?.putOut || g?.tea) p = clearingCentre(WORLD.views[this.state.viewId]); // the ring: build, put out, or the tea
     if (p) this.wisp.pointToward(p.x, p.y, { avoid: this.fireAvoid() });
     else this.wisp.pulse?.(); // "gentle pulse in place" (optional on the Wisp)
   }
@@ -250,9 +263,13 @@ class AreaScene extends Phaser.Scene {
     if (this.fading) return;
     const s = this.state;
     const area = areaOf(s, WORLD);
-    // Area 1's burning fire: tap it to put it out (the only way on). Once out, the ring isn't tappable.
-    const putOut = area.id === 1 && fireStateOf(s) === 'burning';
-    if (this.skillDone(area) && !putOut) return;
+    // Area 1's burning fire: tap it to put it out (the only way on). The Swedish torch isn't put out: tap it for
+    // the tea, if the game has that scene. A put-out ring offers the next fire; once all three are built it isn't
+    // tappable.
+    const burning = area.id === 1 && fireStateOf(s) === 'burning';
+    if (burning && s.fireType === 'torch') { this.toTea(); return; }
+    const putOut = burning;
+    if (this.clearingDone(area) && !putOut) return;
     if (area.id === 1 && !putOut) {
       const missing = missingFireRoles(s, RULES);
       if (missing.length) {
@@ -263,10 +280,20 @@ class AreaScene extends Phaser.Scene {
       }
     }
     this.fading = true;
-    const start = () => this.scene.start(area.miniGame, { areaId: area.id, mode: putOut ? 'putOut' : 'build' });
+    const type = area.id === 1 ? (putOut ? s.fireType : nextFire(s, RULES)) : undefined;
+    const start = () => this.scene.start(area.miniGame, { areaId: area.id, mode: putOut ? 'putOut' : 'build', type });
     // The fire scene draws the same painting at the same place, so on painted art only the wisp, exits
     // and ring hint fade out, and the fire starts with no camera fade: it reads as staying in the clearing.
     if (this.view.art && area.miniGame === 'Fire') this.fadeChrome(0, FADE.viewOutMs, start);
+    else this.fadeOut(FADE.sceneMs, start);
+  }
+
+  // The tea by the Swedish torch (TeaScene, built separately): nothing to do here until the game has it.
+  toTea() {
+    if (!this.scene.get('Tea')) { this.wisp.pulse?.(); return; }
+    this.fading = true;
+    const start = () => this.scene.start('Tea', { areaId: this.areaId });
+    if (this.view.art) this.fadeChrome(0, FADE.viewOutMs, start);
     else this.fadeOut(FADE.sceneMs, start);
   }
 

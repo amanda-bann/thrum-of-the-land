@@ -45,6 +45,11 @@ export const PIECES = Object.fromEntries([
   // The shovel was too small and dark to see (user, 2026-12-18): bigger, and lifted halfway back toward its own colour.
   piece('shovel', 240, true, { lift: 0.5 }),
   piece('pail', 110),
+  // The later fires (design 2026-12-18, sections 2-3), first guesses at size: the log cabin's long straight stick
+  // (drawn about 190 long across the ring), the Swedish torch's log standing on end, and the hatchet beside the ring.
+  piece('cabin-stick', 360, true, { upright: true, lift: 0.45 }),
+  piece('torch-log', 240, true, { upright: true, lift: 0.3 }),
+  piece('hatchet', 140, true, { lift: 0.3 }),
   // 2 and 5 are paler and wider than the rest: the user brought them back a little smaller (2026-12-17).
   // 7, 8 and 9 are in-betweens (2.5, 3.5 and 4.5 s) for smoother changes.
   ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => piece(`flame-${n}`, n === 2 || n === 5 ? 220 : 260, false)),
