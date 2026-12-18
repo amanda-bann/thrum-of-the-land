@@ -172,8 +172,8 @@ export const FIRE = {
     ring: { x: 640, y: 500, w: 280, h: 120 }, // the greybox ring; on painted art the ring is the clearing's art target
     // The step UI stays clear of the ring (the painted ring spans x 390-910, y 350-580): the spark bar above it,
     // the breath meter at the right edge.
-    sparkBar: { x: 340, y: 150, w: 600, h: 30, markerW: 10 },
-    meter: { x: 1190, y: 230, w: 50, h: 300 },
+    sparkBar: { x: 340, y: 160, w: 600, h: 10, markerW: 5 }, // thinner (the user, 2026-12-18)
+    meter: { x: 1214, y: 230, w: 14, h: 300 }, // thinner (the user, 2026-12-18)
   },
   // Putting the fire out: the shovel in the painted dirt up and left of the ring, and the pail right of it, in today's
   // 280-wide ring units from the ring's centre (FireView.at), so they sit beside the painted ring too.
@@ -196,12 +196,14 @@ export const FIRE = {
     // ring units (FireView.at); on the Swedish torch, resting on the log top by the tuft. A soft wisp-blue outline
     // (glow: outer strength, distance) makes it stand out. Each strike throws sparks off its top (strike).
     flint: { dx: 4, dy: 12, w: 70, h: 44, torch: { dx: 15, dy: -73 }, glow: { outer: 3, distance: 14, pulse: 0.35, pulseMs: 1400 } },
-    strike: { count: 9, radius: 3, riseMs: 520, upPx: 55, sidePx: 40, catchCount: 4 }, // sparks off the flint's top; on a catch, catchCount land in the tinder
-    sparkGlow: { radius: 24, alpha: 0.35 },
+    strike: { count: 10, radius: 5, riseMs: 950, upPx: 55, sidePx: 40, catchCount: 4 }, // sparks off the flint's top; on a catch, catchCount land in the tinder
+    sparkGlow: { radius: 11, alpha: 0.3 },
     fizzle: { count: 7, radius: 4, spreadPx: 60, riseMs: 550 },
-    ember: { dy: -6, radius: 12, minAlpha: 0.25, glowRadius: 48, glowAlpha: 0.35, glowGrow: 0.6, dimAlpha: 0.15, dimMs: 700 },
+    // The ember while you blow: hidden (show: false). The filled disc, then a thin ring, were too much, and the second
+    // breath never had one (the user, 2026-12-18); the breath meter and the flame carry it. ringW: the ring's line width.
+    ember: { show: false, dy: -6, radius: 12, ringW: 2, minAlpha: 0.25, glowRadius: 40, glowAlpha: 0.1, glowGrow: 0.5, dimAlpha: 0.15, dimMs: 700 },
     caughtFlashMs: 350,
-    caughtFlashScale: 1.6, // the ember glow pops to this size when the spark catches
+    caughtFlashScale: 1.3, // the ember glow pops to this size when the spark catches
     // The waiting bigger sticks beside the ring, stacked upward, in ring units; a cut-out is drawn len long (its
     // own size was a hairline on the phone), w and h size the grey stand-in.
     feedSticks: { dx: 240, dy: 110, w: 100, h: 14, gap: 24, len: 110 },

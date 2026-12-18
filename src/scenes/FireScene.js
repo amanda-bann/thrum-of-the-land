@@ -204,7 +204,7 @@ export class FireScene extends Phaser.Scene {
       this.tweens.add({ targets: g, outerStrength: fl.glow.outer * (1 - fl.glow.pulse), duration: fl.glow.pulseMs, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     }
     const b = FIRE.layout.sparkBar;
-    this.sparkUi = this.add.container(0, 0).setDepth(DEPTH.overlay);
+    this.sparkUi = this.add.container(0, 0).setDepth(DEPTH.overlay).setAlpha(FIRE_UI.alpha);
     this.sparkUi.add(this.add.rectangle(b.x, b.y, b.w, b.h, FIRE_UI.bar).setOrigin(0));
     const win = this.f.sparkWindow;
     this.sparkUi.add(this.add.rectangle(b.x + (FIRE.spark.target - win / 2) * b.w, b.y, win * b.w, b.h, FIRE_UI.zone).setOrigin(0));
@@ -214,7 +214,7 @@ export class FireScene extends Phaser.Scene {
 
     // Step 4: the breath meter with its catch band (the ember itself is in the fire drawing).
     const m = FIRE.layout.meter;
-    this.meterUi = this.add.container(0, 0).setDepth(DEPTH.overlay);
+    this.meterUi = this.add.container(0, 0).setDepth(DEPTH.overlay).setAlpha(FIRE_UI.alpha);
     this.meterUi.add(this.add.rectangle(m.x, m.y, m.w, m.h, FIRE_UI.meterBack).setOrigin(0));
     this.meterCatch = this.add.rectangle(m.x, m.y, m.w, (1 - this.f.catchAt) * m.h, FIRE_UI.meterCatch).setOrigin(0);
     this.meterUi.add(this.meterCatch); // each breath has its own catch band (refresh sizes it)

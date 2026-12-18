@@ -71,14 +71,17 @@ export const MINT_LEAF = 0x4f8f5e; // the little mint leaf drawn on the tag, and
 export const MINT_TEA = 0x5a7a40; // the tea, poured and in the cup: much darker than first tried (user, 2026-12-18)
 export const MINT_TEA_DEEP = 0x2b3d22; // the tea's depth, seen through its surface in the held mug
 export const FIRE_COLOR = 0xd25a2a; // SPEC.md, palette v2 (F3 deep red-orange)
+// The spark bar and breath meter, calmer than first drawn (less garish: the user, 2026-12-18): a dark track, a soft
+// sage catch zone, a warm pale marker and a muted ember-orange fill.
 export const FIRE_UI = {
   ring: 0x444444,
-  bar: 0x333333,
-  zone: 0x3f7f5f,
-  marker: 0xffe28a,
-  meterBack: 0x333333,
-  meterFill: 0xff9a3c,
-  meterCatch: 0x3f7f5f,
+  bar: 0x262b2a,
+  zone: 0x5f8a6c,
+  marker: 0xf0d9a6,
+  meterBack: 0x262b2a,
+  meterFill: 0xd2955a,
+  meterCatch: 0x5f8a6c,
+  alpha: 0.8, // the whole bar and meter, so they sit quietly over the painting
 };
 
 // Night grade for painted art (art-process.md, "Night grade mock-up", approved 2026-12-16):

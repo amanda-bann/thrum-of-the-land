@@ -209,7 +209,7 @@ export class FireView {
     // The ember glows in the tinder, under the flames.
     const em = V.ember;
     this.emberGlow = this.add(scene.add.circle(ring.x, this.emberY, em.glowRadius * s, FIRE_COLOR, em.glowAlpha));
-    this.ember = this.add(scene.add.circle(ring.x, this.emberY, em.radius * s, FIRE_COLOR));
+    this.ember = this.add(scene.add.circle(ring.x, this.emberY, em.radius * s).setStrokeStyle(em.ringW * s, FIRE_COLOR, 1));
     this.emberGlowScale = 1; // the catch flash multiplies this
     this.emberDim = 1; // the overblown dim multiplies the ember's alpha
 
@@ -499,8 +499,8 @@ export class FireView {
     const emberOn = (this.look.emberOn || this.look.ember > 0) && heat > 0;
     // The ember and its hard-edged glow hand over to the flame and its soft glow as the flame grows from the catch.
     const handover = 1 - Math.min(1, this.shown.flame / FIRE.look.catchFlame);
-    this.ember.setVisible(emberOn && handover > 0).setAlpha((em.minAlpha + (1 - em.minAlpha) * ember) * this.emberDim * handover);
-    this.emberGlow.setVisible(emberOn && handover > 0).setAlpha(em.glowAlpha * handover)
+    this.ember.setVisible(em.show && emberOn && handover > 0).setAlpha((em.minAlpha + (1 - em.minAlpha) * ember) * this.emberDim * handover);
+    this.emberGlow.setVisible(em.show && emberOn && handover > 0).setAlpha(em.glowAlpha * handover)
       .setScale((1 + ember * em.glowGrow) * this.emberGlowScale);
 
     // The pieces burn down as the heat falls (only once putting out has begun), gone by the time it's cold.
