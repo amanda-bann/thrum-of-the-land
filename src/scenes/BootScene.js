@@ -15,7 +15,7 @@
 // The navigation engineer owns this file but must keep these shortcuts working.
 import Phaser from 'phaser';
 import { WORLD } from '../data/world.js';
-import { LAYOUT, FIRE, WALK, RULES, HUD_ON } from '../config/tuning.js';
+import { LAYOUT, FIRE, WALK, RULES, HUD_ON, SIGNOFF } from '../config/tuning.js';
 import { applyWalkParams } from '../core/walkMotion.js';
 import { createGameState, FIRE_ROLES, markFireLit, markFireOut } from '../core/state.js';
 import { STATE_KEY } from '../shared/gameState.js';
@@ -38,7 +38,8 @@ export class BootScene extends Phaser.Scene {
   create() {
     const t = LAYOUT.title;
     const wait = new Promise((ok) => setTimeout(ok, t.fontWaitMs));
-    Promise.race([document.fonts?.load(`${t.fontSize}px '${t.fontFamily}'`), wait]).catch(() => {}).then(() => this.begin());
+    const fonts = Promise.all([document.fonts?.load(`${t.fontSize}px '${t.fontFamily}'`), document.fonts?.load(`32px '${SIGNOFF.fontFamily}'`)]);
+    Promise.race([fonts, wait]).catch(() => {}).then(() => this.begin());
   }
 
   begin() {

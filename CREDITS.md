@@ -39,6 +39,7 @@ Status: started 2026-12-16. Painted art, the title font and the first sounds are
 | Font | Made by | Licence | Used for |
 |---|---|---|---|
 | Josefin Sans (regular, Latin subset; `public/fonts/josefin-sans-400-latin.woff2`), from Google Fonts: https://fonts.google.com/specimen/Josefin+Sans | Santiago Orozco (The Josefin Sans Project Authors) | SIL Open Font License 1.1 (`public/fonts/OFL-JosefinSans.txt`, shipped with the game) | The game's title |
+| Allura (regular, Latin subset; `public/fonts/allura-latin-400-normal.woff2`), from Google Fonts: https://fonts.google.com/specimen/Allura | Robert Leuschke (The Allura Project Authors) | SIL Open Font License 1.1 (`public/fonts/OFL-Allura.txt`, shipped with the game) | The Chalantify studio sign-off on the opening |
 
 ## Third-party assets (public domain or licensed)
 
