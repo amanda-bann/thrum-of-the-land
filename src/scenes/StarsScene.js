@@ -20,6 +20,7 @@ import { SWAN } from '../data/swan.js';
 import { TEX_GLOW, ensureGlowTexture } from '../shared/glowTexture.js';
 import { drawTorch, Crane, makeKettle } from '../shared/teaPieces.js';
 import { drawClearing } from './TeaScene.js';
+import { addHeldMug } from '../shared/heldMug.js';
 
 const TAU = Math.PI * 2;
 const TEX_DOT = 'sky-star-dot';
@@ -39,10 +40,10 @@ export class StarsScene extends Phaser.Scene {
     ensureGlowTexture(this);
     this.makeTextures();
 
-    // Below: the clearing as the tea left it (the torch burning, the hook over it, the kettle set down by the cup).
+    // Below: the clearing as the tea left it (the torch burning, the hook swung back, the kettle set down by the cup).
     const { ring, painted } = drawClearing(this);
     this.torch = drawTorch(this, ring, DEPTH.items, { painted });
-    new Crane(this, DEPTH.items + 3).setAngle(TEA.hook.overDeg);
+    new Crane(this, DEPTH.items + 3).setAngle(TEA.hook.backDeg);
     const kettle = makeKettle(this, DEPTH.items + 4);
     const k = kettle.besideCup();
     kettle.root.setPosition(k.x, k.y);
@@ -61,6 +62,9 @@ export class StarsScene extends Phaser.Scene {
     // The fire's glow along the bottom edge, staying with the view as it rises.
     this.fireGlow = this.add.image(0, H, TEX_FIRE_GLOW).setOrigin(0, 1).setScrollFactor(0).setDepth(DEPTH.overlay)
       .setTint(FIRE_COLOR).setBlendMode(Phaser.BlendModes.ADD).setAlpha(0);
+
+    // The mug still held at the bottom of the view, steaming (src/shared/heldMug.js), just above the fire's glow.
+    addHeldMug(this, { depth: DEPTH.overlay + 1 });
 
     if (STARS_LINE) {
       this.line = this.add.text(W / 2, H - 40, STARS_LINE, { fontSize: '18px', color: GREY.dimText })

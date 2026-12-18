@@ -3,9 +3,11 @@
 //   hang  - tap: the kettle (a tea bag already in it, its tag hanging out) goes on the black wire hook
 //   swing - tap: the hook swings over the torch
 //   heat  - wait TEA.heatSec; steam starts rising part way through (taps do nothing)
-//   pour  - tap: pour into the cup
+//   swingBack - tap: the hook swings back round its post, away from the fire, with the hot kettle on it (the user's
+//           rule, 2026-12-18: the kettle is hot, so it's swung away from the fire before it's taken off the hook)
+//   pour  - tap: the kettle comes off the hook only now, and pours into the cup
 //   drink - tap: drink; then it's done and the view rises to the stars
-export const TEA_STEPS = ['hang', 'swing', 'heat', 'pour', 'drink'];
+export const TEA_STEPS = ['hang', 'swing', 'heat', 'swingBack', 'pour', 'drink'];
 
 export const createTea = () => ({ step: 'hang', heat: 0, done: false });
 
@@ -22,7 +24,7 @@ export function teaTap(t) {
 export function teaTick(t, cfg, dt) {
   if (t.step !== 'heat') return;
   t.heat = Math.min(1, t.heat + dt / cfg.heatSec);
-  if (t.heat >= 1) t.step = 'pour';
+  if (t.heat >= 1) t.step = 'swingBack';
 }
 
 // How much steam rises from the kettle, 0..1: none until steamFrom of the wait, full when hot, and it stays full

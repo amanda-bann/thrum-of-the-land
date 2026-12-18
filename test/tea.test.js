@@ -5,17 +5,31 @@ import { createTea, teaTap, teaTick, steamOf, TEA_STEPS } from '../src/core/teaR
 
 const wait = (t, sec, dt = 0.05) => { for (let s = 0; s < sec - 1e-9; s += dt) teaTick(t, TEA, dt); };
 
-test('the tea goes hang, swing, heat, pour, drink, in that order', () => {
-  assert.deepEqual(TEA_STEPS, ['hang', 'swing', 'heat', 'pour', 'drink']);
+test('the tea goes hang, swing, heat, swing back, pour, drink, in that order', () => {
+  assert.deepEqual(TEA_STEPS, ['hang', 'swing', 'heat', 'swingBack', 'pour', 'drink']);
   const t = createTea();
   const seen = [t.step];
   assert.equal(teaTap(t), true); seen.push(t.step);
   assert.equal(teaTap(t), true); seen.push(t.step);
   wait(t, TEA.heatSec + 0.1); seen.push(t.step);
   assert.equal(teaTap(t), true); seen.push(t.step);
+  assert.equal(teaTap(t), true); seen.push(t.step);
   assert.equal(teaTap(t), true);
-  assert.deepEqual(seen, ['hang', 'swing', 'heat', 'pour', 'drink']);
+  assert.deepEqual(seen, ['hang', 'swing', 'heat', 'swingBack', 'pour', 'drink']);
   assert.equal(t.done, true);
+});
+
+test('the hot kettle must swing back from the fire before it can be poured', () => {
+  const t = createTea();
+  teaTap(t); teaTap(t);
+  wait(t, TEA.heatSec * 2); // hot, still over the fire
+  assert.equal(t.step, 'swingBack');
+  assert.notEqual(t.step, 'pour');
+  teaTap(t); // swing it back
+  assert.equal(t.step, 'pour');
+  wait(t, TEA.heatSec); // time alone never moves it on
+  assert.equal(t.step, 'pour');
+  assert.equal(steamOf(t, TEA), 1); // still hot and steaming once swung back
 });
 
 test('taps while the water heats do nothing; only time moves it on', () => {
@@ -27,7 +41,7 @@ test('taps while the water heats do nothing; only time moves it on', () => {
   wait(t, TEA.heatSec / 2);
   assert.equal(t.step, 'heat');
   wait(t, TEA.heatSec / 2 + 0.1);
-  assert.equal(t.step, 'pour');
+  assert.equal(t.step, 'swingBack');
 });
 
 test('the water only heats on the hook over the fire', () => {
@@ -50,12 +64,12 @@ test('steam starts part way through the wait, and never boils over', () => {
   wait(t, TEA.heatSec * 10); // left on the hook for ages
   assert.equal(t.heat, 1);
   assert.equal(steamOf(t, TEA), 1);
-  assert.equal(t.step, 'pour');
+  assert.equal(t.step, 'swingBack');
 });
 
 test('done is the end: more taps change nothing', () => {
   const t = createTea();
-  teaTap(t); teaTap(t); wait(t, TEA.heatSec + 1); teaTap(t); teaTap(t);
+  teaTap(t); teaTap(t); wait(t, TEA.heatSec + 1); teaTap(t); teaTap(t); teaTap(t);
   assert.equal(t.done, true);
   assert.equal(teaTap(t), false);
   assert.equal(t.done, true);

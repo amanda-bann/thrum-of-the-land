@@ -26,6 +26,9 @@ export const GREY = {
   log: 0x5a4632, // the Swedish torch's log (stand-in until the torch-log cut-out)
   logTop: 0x8a7458, // its cut end, lighter
   cut: 0x1a120c, // the hatchet's cuts in the log (stand-in look: the user decides the cut-line look)
+  mug: 0x343d41, // the held mug's side (stand-in until the user's mug photo)
+  mugRim: 0x7a8387, // its rim, lighter so it reads at night
+  mugInside: 0x1f2629, // its inner wall, above the tea
   hatchetHead: 0xb8bcc2, // the stand-in hatchet's head (its handle is GREY.tool)
 };
 
@@ -51,6 +54,11 @@ export const WISP_COLOR = 0x6fb8f0; // SPEC.md, palette v2 ("deeper ghost blue")
 export const STAR_COLOR = 0xa5d4f1; // SPEC.md, palette v2 (Dusk blue)
 export const WAY_ON_COLOR = 0x8fcb7e; // SPEC.md, "Art direction": Aspen leaf, the glow on the way on (user's pick, 2026-12-17)
 export const TITLE_COLOR = '#8fcb7e'; // the game's title on arrival: the same Aspen leaf green (user's pick, 2026-12-17)
+// Mint tea (user's pick 2026-12-18): the tea bag's tag is light mint green with a little mint leaf on it, and the tea
+// pours light green. Soft, slightly muted values so they sit in the night scene.
+export const MINT_TAG = 0xbfe0c6; // the tag: light mint green
+export const MINT_LEAF = 0x4f8f5e; // the little mint leaf drawn on the tag, and its vein a shade darker
+export const MINT_TEA = 0xa9cf8e; // the tea, poured and in the cup
 export const FIRE_COLOR = 0xd25a2a; // SPEC.md, palette v2 (F3 deep red-orange)
 export const FIRE_UI = {
   ring: 0x444444,

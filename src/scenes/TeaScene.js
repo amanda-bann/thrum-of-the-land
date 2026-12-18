@@ -1,25 +1,28 @@
 // The tea over the Swedish torch (design docs/superpowers/specs/2026-12-18-jam-fires-tea-design.md, "4. The tea"),
 // driven by src/core/teaRules.js. Calm and can't fail: tap to hang the kettle on the black wire hook, tap to swing
-// the hook over the torch, wait while the water heats and the steam rises, tap to pour, tap to drink. Then the
-// view rises to the stars (StarsScene). Taps count anywhere, as in the fire scene; a tap while something is
+// the hook over the torch, wait while the water heats and the steam rises, tap to swing the hot kettle back away from
+// the fire, tap to pour (the kettle comes off the hook only then), tap to drink: the mug comes up to you and stays at
+// the bottom of the view (src/shared/heldMug.js). Then the view rises to the stars (StarsScene), the mug still held. Taps count anywhere, as in the fire scene; a tap while something is
 // still moving waits for it.
 //
 // It's drawn in the painted first clearing, firelit, at the same place as the fire scene. The Swedish torch is a
 // Not yet in the game's flow (the lead connects it once the torch exists): start it with ?start=Tea.
-// Dev only (npm run dev): &step=swing|heat|pour|drink|done starts there (heat starts hot enough to steam).
+// Dev only (npm run dev): &step=swing|heat|swingBack|pour|drink|done starts there (heat starts hot enough to steam).
 import Phaser from 'phaser';
 import { TEA, FIRE, SCREEN, LAYOUT, DEPTH, FADE } from '../config/tuning.js';
-import { GREY, AREA_TINT, FIRE_UI, ROLE_COLOR } from '../config/palette.js';
+import { GREY, AREA_TINT, FIRE_UI, MINT_TEA } from '../config/palette.js';
 import { createTea, teaTap, teaTick, steamOf, TEA_STEPS } from '../core/teaRules.js';
 import { WORLD } from '../data/world.js';
 import { resolveViewArt, clearingRect } from '../shared/viewArt.js';
 import { drawTorch, Crane, makeKettle, makeCup, Steam } from '../shared/teaPieces.js';
+import { addHeldMug } from '../shared/heldMug.js';
 
 // Hint lines in the fire scene's style (plain, short). Wording for the user to check.
 const HINTS = {
   hang: 'tap the kettle to hang it on the hook',
   swing: 'tap to swing the hook over the fire',
   heat: 'wait for the water to heat',
+  swingBack: 'tap to swing the hot kettle away from the fire',
   pour: 'tap to pour the tea',
   drink: 'tap to drink',
   done: '',
@@ -60,6 +63,7 @@ export class TeaScene extends Phaser.Scene {
     this.steam = new Steam(this, d + 5);
     this.cupSteam = new Steam(this, d + 5);
     this.stream = this.add.graphics().setDepth(d + 4);
+    this.heldMug = addHeldMug(this, { depth: DEPTH.overlay + 1, rise: true });
     const foot = this.kettle.standAt(TEA.kettle.x, TEA.kettle.y);
     this.kettle.root.setPosition(foot.x, foot.y);
     this.cupSteamAmount = 0;
@@ -88,6 +92,7 @@ export class TeaScene extends Phaser.Scene {
     const done = () => { this.busy = false; this.refreshHint(); };
     if (from === 'hang') this.hang(done);
     else if (from === 'swing') this.swing(done);
+    else if (from === 'swingBack') this.swingBack(done);
     else if (from === 'pour') this.pour(done);
     else if (from === 'drink') this.drink();
   }
@@ -100,11 +105,15 @@ export class TeaScene extends Phaser.Scene {
   }
 
   // The arm swings round the post until the kettle hangs over the torch; the kettle follows the hook.
-  swing(done) {
-    const h = TEA.hook;
-    const arm = { a: h.restDeg };
+  swing(done) { this.swingArm(TEA.hook.restDeg, TEA.hook.overDeg, done); }
+
+  // Once the water is hot, the arm swings back round the post, away from the fire, the hot kettle still on the hook.
+  swingBack(done) { this.swingArm(TEA.hook.overDeg, TEA.hook.backDeg, done); }
+
+  swingArm(fromDeg, toDeg, done) {
+    const arm = { a: fromDeg };
     this.tweens.add({
-      targets: arm, a: h.overDeg, duration: h.swingMs, ease: 'Sine.easeInOut',
+      targets: arm, a: toDeg, duration: TEA.hook.swingMs, ease: 'Sine.easeInOut',
       onUpdate: () => { this.crane.setAngle(arm.a); this.hangOnHook(); },
       onComplete: done,
     });
@@ -112,7 +121,7 @@ export class TeaScene extends Phaser.Scene {
 
   hangOnHook() { const k = this.crane.hookPoint(); this.kettle.root.setPosition(k.x, k.y); }
 
-  // Lift the kettle from the hook to above the cup, tip it, pour, and set it down beside the cup.
+  // Take the kettle off the hook (now it's swung away from the fire), lift it to above the cup, tip it, pour, and set it down beside the cup.
   pour(done) {
     const P = TEA.pour, u = TEA.cup, kr = this.kettle.root;
     const above = { x: u.x - this.kettle.spout().x - 6, y: u.y - u.h - P.liftAboveCup };
@@ -133,14 +142,16 @@ export class TeaScene extends Phaser.Scene {
     });
   }
 
-  // Lift the cup toward you and drink; then the view rises to the stars.
+  // Pick the cup up: it lifts and fades from the rock as the held mug comes up from below into your view, where it
+  // stays, steaming; then the view rises to the stars (which draws the same held mug in the same place).
   drink() {
     const D = TEA.drink, c = this.cup.root;
     this.tweens.add({
       targets: c, y: c.y - D.rise, scale: D.scale, alpha: 0, duration: D.ms, ease: 'Sine.easeInOut',
     });
     this.tweens.add({ targets: this, cupSteamAmount: 0, duration: D.ms });
-    this.finish(D.ms);
+    this.heldMug.raise(TEA.heldMug.riseMs);
+    this.finish(Math.max(D.ms, TEA.heldMug.riseMs));
   }
 
   finish(afterMs) {
@@ -171,7 +182,7 @@ export class TeaScene extends Phaser.Scene {
     this.stream.clear();
     if (this.pourShare > 0 && this.pourShare < 1) {
       const endY = sy + (top.y - sy) * Math.min(1, this.pourShare * 4);
-      this.stream.lineStyle(4, ROLE_COLOR.kindling, 0.9).beginPath();
+      this.stream.lineStyle(4, MINT_TEA, 0.9).beginPath();
       this.stream.moveTo(sx, sy);
       this.stream.lineTo(sx + (top.x - sx) * 0.6, (sy + endY) / 2);
       this.stream.lineTo(top.x, endY);
@@ -181,7 +192,7 @@ export class TeaScene extends Phaser.Scene {
 
   // --- dev ------------------------------------------------------------------------
 
-  // &step=swing|heat|pour|drink|done: start there, everything already in place.
+  // &step=swing|heat|swingBack|pour|drink|done: start there, everything already in place.
   applyDevStep(want) {
     if (!want || (!TEA_STEPS.includes(want) && want !== 'done')) return;
     const t = this.t, h = TEA.hook;
@@ -194,12 +205,13 @@ export class TeaScene extends Phaser.Scene {
     if (want === 'heat') t.heat = 0.6;
     if (at() >= 1) this.hangOnHook();
     if (at() >= 2) { this.crane.setAngle(h.overDeg); this.hangOnHook(); }
-    if (at() >= 4) {
+    if (at() >= 4) { this.crane.setAngle(h.backDeg); this.hangOnHook(); }
+    if (at() >= 5) {
       const k = this.kettle.besideCup();
       this.kettle.root.setPosition(k.x, k.y);
       this.cup.setFill(1);
       this.cupSteamAmount = 1;
     }
-    if (t.done) { this.cup.root.setAlpha(0); this.cupSteamAmount = 0; this.finish(0); }
+    if (t.done) { this.cup.root.setAlpha(0); this.cupSteamAmount = 0; this.heldMug.place(); this.finish(0); }
   }
 }
