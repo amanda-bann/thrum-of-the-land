@@ -28,14 +28,14 @@ Steps, in the user's words:
 - It uses up only the straight sticks; leftovers carry over (SPEC).
 
 ## 3. The Swedish torch
-- The log stands on end in the ring. Tap the hatchet, then the log: 2–3 cuts, each about three-quarters down (the log stays one piece).
+- The log stands on end in the ring. Tap the hatchet, then the log: 2–3 cuts, each about three-quarters down (the log stays one piece). *(Superseded below.)*
 - **Tinder goes into the crack at the top** of the split log.
 - **A very short spark window:** you're lighting a tiny bit of tinder.
 - **A good blow**, then it burns by itself: no feed step.
 - Not put out: the game ends beside it.
 - The **hatchet** is found at the **dry stream bed** (a dead end). It's a tool: it stays in the satchel and is never used up. Safe use is a hint line, not a step.
 
-**Changed 2026-12-18 (user):** the log is split into **four even-ish pieces**: two cuts that cross in the middle of the top (a cross), each about three-quarters down. Then the pieces are **bound together with twine** (a step: tap to tie it; drawn twine until the user's photo of a spool of twine arrives, `twine.png`).
+**Changed 2026-12-18 (user):** the log is split into **four even-ish pieces**: two cuts that cross in the middle of the top (a cross), **split all the way down** into four separate pieces. Then the pieces are **bound back together with twine**, one wide bundle round the middle in a natural, not-yellow jute colour (a step: tap to tie it; drawn twine until the user's photo of a spool of twine arrives, `twine.png`).
 
 ## 4. The tea
 - A kettle (or teapot) with **a tea bag already in it, its tag hanging out**. Plain water; nothing to gather.

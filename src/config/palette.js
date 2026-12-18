@@ -48,7 +48,8 @@ export const ROLE_COLOR = {
 
 // The twine round the Swedish torch (stand-in until the spool cut-out): the tinder's straw and the cabin sticks' tan,
 // the two strands of each band, so it reads as wound twice.
-export const TWINE_COLOR = { light: ROLE_COLOR.tinder, shade: ROLE_COLOR.cabin };
+// Natural jute twine, less yellow than straw (the user, 2026-12-18): a muted grey-brown and its shade.
+export const TWINE_COLOR = { light: 0xb3a084, shade: 0x86745c };
 
 export const WISP_COLOR = 0x6fb8f0; // SPEC.md, palette v2 ("deeper ghost blue")
 export const STAR_COLOR = 0xa5d4f1; // SPEC.md, palette v2 (Dusk blue)

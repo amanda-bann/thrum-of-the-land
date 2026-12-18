@@ -241,10 +241,10 @@ export const FIRE = {
     // The hatchet waits right of the ring; while cutting it moves up beside the log top (swing: a quick chop).
     torch: {
       w: 46, h: 96, dy: 24, topH: 0.32, flameDy: 2,
-      cuts: [{ deg: 58 }, { deg: -29 }], depth: 0.75, cutW: 3,
+      cuts: [{ deg: 58 }, { deg: -29 }], depth: 1, cutW: 3, // split all the way down: four separate pieces (the user, 2026-12-18)
       twine: {
-        bands: [0.5], w: 3.2, // one bundle round the middle (the user, 2026-12-18)
-        strand: 2.6, knotDx: 0.34, knotR: 2.6, tail: 9,
+        bands: [0.5], w: 5.5, // one wide bundle round the middle (the user, 2026-12-18)
+        strand: 4.5, knotDx: 0.34, knotR: 2.6, tail: 9,
         spool: { dx: 200, dy: 40, w: 30, h: 34, hit: { w: 120, h: 110 } },
       },
       tinder: { scale: 0.22, w: 34, h: 10, dy: -2 },
