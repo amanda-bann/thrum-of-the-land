@@ -175,7 +175,7 @@ export class FireView {
         // Stand-in: the back layer in the fire's edge colour, the front one its heart, smaller, both additive.
         a.setTint(li === 0 ? FIRE_COLOR : FIRE_LIGHT.heart).setBlendMode(Phaser.BlendModes.ADD);
       }
-      return { cfg, a, b, phase: li * R.layerPhase };
+      return { cfg, a, b, parent, phase: li * R.layerPhase };
     });
   }
 
@@ -300,8 +300,10 @@ export class FireView {
     // Flames: two layers, each with its own slow waves and sway.
     const on = flame > 0.001;
     const fl = R.flame;
-    const hPx = fl.fullH * s * flame;
-    const wPx = fl.w * s * Math.pow(Math.max(flame, 0), fl.widthPow);
+    let swell = 1;
+    for (const [period, amp] of R.swell) swell += Math.sin(TAU * sec / period) * amp;
+    const hPx = fl.fullH * s * flame * swell;
+    const wPx = fl.w * s * Math.pow(Math.max(flame, 0), fl.widthPow) * swell;
     for (const L of this.layers) {
       const c = L.cfg;
       let wave = 0;
@@ -315,8 +317,13 @@ export class FireView {
         const p = time / c.frameMs + L.phase * n;
         const i = Math.floor(p);
         const t = p - i;
-        this.drawFrame(L.a, this.frames[i % n], w, h, sway, c.alpha * (1 - t));
-        this.drawFrame(L.b, this.frames[(i + 1) % n], w, h, sway, c.alpha * t);
+        // Smooth handover: in the first half the next frame eases in underneath, in the second half this one
+        // eases out on top, so the fire never goes half see-through between frames. a and b take turns.
+        const [cur, next] = i % 2 ? [L.b, L.a] : [L.a, L.b];
+        L.parent.sendToBack(next);
+        const ease = (x) => { const k = Math.min(1, Math.max(0, x)); return k * k * (3 - 2 * k); }; // smoothstep
+        this.drawFrame(cur, this.frames[i % n], w, h, sway, c.alpha * (1 - ease(2 * t - 1)));
+        this.drawFrame(next, this.frames[(i + 1) % n], w, h, sway, c.alpha * ease(2 * t));
       } else {
         const st = R.standIn;
         const front = L === this.layers[1];
