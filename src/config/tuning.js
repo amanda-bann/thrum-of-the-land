@@ -231,9 +231,26 @@ export const FIRE = {
     putOut: {
       shovel: { len: 91, w: 8, bladeW: 29, bladeH: 34, angle: 12 }, // the stand-in, standing in the dirt: its handle leans angle degrees right
       pailHandle: { r: 0.55, w: 3 }, // r: the handle's radius as a share of the pail's width
-      scoop: { ms: 650, arcPx: 120, radius: 14, landDy: 4 }, // a clump of dirt arcs arcPx above the line from pile to ring
-      pour: { ms: 900, tiltDeg: -55, drops: 9, dropRadius: 5, dropMs: 520, arcPx: 60, spreadPx: 50 }, // the pail tips and drops arc onto the fire
-      stir: { len: 150, periodSec: 1.1, rx: 34, ry: 10, lean: 0.35, w: 8, restAlpha: 0.7 }, // the stick's tip circles (rx, ry) in the ash; lean: its top's sideways share of len
+      // A shovelful of dirt (user, 2026-12-18: real dirt, not a round blob): `chunks` crumbs cut from the painting's own
+      // bare dirt (patch: a rect of the firelit clearing, 1280x720 px) leave the blade together, spread a little in
+      // the air (each arc arcPx +- arcJitter, delayed up to staggerMs) and land across spreadPx of the ash, slide a
+      // few px (bouncePx) and fade (fadeMs). size: each crumb's width range; lift: brightens the sample so it reads at night.
+      scoop: { ms: 650, arcPx: 120, arcJitter: 0.22, staggerMs: 45, landDy: 4, chunks: 18, size: [6, 15], spreadPx: 46, spreadY: 10, // bladeDy: where on the blade they start
+        bouncePx: 7, fadeMs: 520, spinDeg: 240, lift: 0.17, bladeDy: -14,
+        patch: { x: 440, y: 228, w: 120, h: 66 }, crumb: { sides: 7, jag: 0.45, squash: 0.75, texPx: 40, kinds: 8 } },
+      // The pail is carried over the fire (hover, from the ring's centre, eased over moveMs), tips (tiltDeg over
+      // tiltMs) and pours a thin stream (user, 2026-12-18: a stream, not round blobs) for pourMs, then goes back.
+      // stream: its width at the lip (w) thinning by taper, wobble px sideways in `waves` ripples moving at waveHz,
+      // span timings as shares of pourMs (putOutLook.streamSpan); alpha its body; glint: firelight down its fire side.
+      // drops: elongated droplets slipping off the stream's edges (perSec, len x w, lifeMs); splash: droplets
+      // kicked up where it lands. The steam is the fire's own (FireView).
+      pour: { tiltDeg: -62, moveMs: 380, tiltMs: 260, pourMs: 1100, hover: { dx: 70, dy: -118 }, land: { dx: 14, dy: 0 }, lip: { inX: 0.1, inY: 0.05 }, // lip: in from the pail's top corner, as shares of its size
+        stream: { w: 6, taper: 0.45, wobble: 3, waves: 1.6, waveHz: 2.2, startAt: 0.05, stopAt: 0.78, fall: 0.17, alpha: 0.42, coreAlpha: 0.3, glint: 0.4 },
+        drops: { perSec: 40, len: 9, w: 3, lifeMs: 300, alpha: 0.75 },
+        splash: { perSec: 50, len: 6, w: 2.4, upPx: 30, sidePx: 26, lifeMs: 340, alpha: 0.7 } },
+      // The stirring stick (user, 2026-12-18: much bigger): len x w (ring units) as drawn, the cut-out stretched to
+      // it; its tip circles (rx, ry) in the ash; lean: its top's sideways share of len.
+      stir: { len: 165, periodSec: 1.1, rx: 34, ry: 10, lean: 0.35, w: 11, restAlpha: 0.75 },
       nudge: { scale: 1.12, ms: 160 }, // a tap away from the dirt or pail nudges the one to tap
       holdOutMs: 2200, // how long the cold ring holds before going back to the clearing
       settleMs: 1600, // once it's cold, the steam fades away, leaving the painting's own grey ash (shorter than holdOutMs)
