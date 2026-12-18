@@ -2,6 +2,8 @@
 // handles walking between views, gathering, the wisp, wonders and the clearing.
 import Phaser from 'phaser';
 import { SCREEN, LAYOUT, FADE, RULES, WISP, DEPTH, WALK, HUD_ON, GAME_TITLE, PACK_TITLE } from '../config/tuning.js';
+import { setFire } from '../shared/audio.js';
+import { fireLevelOf } from '../core/audioRules.js';
 import { walkKind, walkCamera, arriveCamera } from '../core/walkMotion.js';
 import { TITLE_COLOR } from '../config/palette.js';
 import { WORLD } from '../data/world.js';
@@ -65,6 +67,7 @@ class AreaScene extends Phaser.Scene {
     this.wisp?.update(time, delta);
     this.wonder?.update(time, delta);
     this.view?.fireView?.update(time, delta);
+    setFire(fireLevelOf(this.view?.fireView)); // the clearing's burning fire crackles; elsewhere silent
   }
 
   // --- Drawing -------------------------------------------------------------

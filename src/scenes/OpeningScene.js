@@ -7,13 +7,15 @@ import Phaser from 'phaser';
 import { SCREEN, WISP, FADE, HUD_ON } from '../config/tuning.js';
 import { WORLD } from '../data/world.js';
 import { Wisp } from '../shared/Wisp.js';
-import { getGame } from '../shared/gameState.js';
+import { getGame, STATE_KEY } from '../shared/gameState.js';
+import { startAudio, setFire, isMuted } from '../shared/audio.js';
 
 export class OpeningScene extends Phaser.Scene {
   constructor() { super('Opening'); }
 
   create() {
     this.leaving = false;
+    setFire(0); // back at the opening after the ending: no fire
     this.cameras.main.setBackgroundColor(0x000000).fadeIn(FADE.openingInMs);
     const key = WORLD.views[WORLD.startView].art?.key;
     this.art = key && this.textures.exists(key) ? this.add.image(0, 0, key).setOrigin(0).setAlpha(0) : null;
@@ -30,6 +32,11 @@ export class OpeningScene extends Phaser.Scene {
     this.leaving = true;
     const state = getGame(this);
     if (state) state.started = true;
+    // The first tap is the browser's audio unlock: the chord bed fades in from here. Muting (the M key) is kept in
+    // the game state too.
+    const game = this.game;
+    startAudio({ muted: !!state?.muted, onMuteChange: (m) => { const s = game.registry.get(STATE_KEY); if (s) s.muted = m; } });
+    if (state) state.muted = isMuted();
     const go = (data) => {
       if (HUD_ON && !this.scene.isActive('Hud')) this.scene.launch('Hud');
       this.scene.start('Area1', { showTitle: true, ...data });

@@ -16,6 +16,8 @@ import { WORLD } from '../data/world.js';
 import { resolveViewArt, clearingRect } from '../shared/viewArt.js';
 import { drawTorch, Crane, makeKettle, makeCup, Steam } from '../shared/teaPieces.js';
 import { addHeldMug } from '../shared/heldMug.js';
+import { setFire } from '../shared/audio.js';
+import { fireLevelOf } from '../core/audioRules.js';
 
 // Hint lines in the fire scene's style (plain, short). Wording for the user to check.
 const HINTS = {
@@ -168,6 +170,7 @@ export class TeaScene extends Phaser.Scene {
     teaTick(this.t, TEA, dt);
     if (wasHeat && this.t.step !== 'heat') this.refreshHint();
     this.torch.fireView.update(time, delta);
+    setFire(fireLevelOf(this.torch.fireView)); // the Swedish torch burning
     this.kettle.update(time);
 
     // Steam from the kettle's spout, wherever the kettle is.

@@ -13,6 +13,7 @@ The first pack of *Thrum of the Land*, made in five days, in the browser, with [
 - **Building a fire:** lay the tinder, lean the kindling, strike the flint as the glow crosses the green, then **press and hold** to blow and let go in the green. Some fires take more than one breath.
 - **Putting a fire out:** dirt from the shovel, water from the pail, stir with a stick, then feel for heat with the back of your hand. Repeat until it's cold.
 - There's no way to fail and no timer. Take your time.
+- **M** turns the sound off and on.
 
 Best played in a desktop browser, in landscape, with sound on.
 

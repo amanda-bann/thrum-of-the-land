@@ -47,6 +47,8 @@ import { getGame, changed } from '../shared/gameState.js';
 import { FireView } from '../shared/FireView.js';
 import { resolveViewArt, clearingRect, FIRE_PIECE } from '../shared/viewArt.js';
 import { addRingMarker } from '../shared/ringMarker.js';
+import { setFire } from '../shared/audio.js';
+import { fireLevelOf } from '../core/audioRules.js';
 
 const V = FIRE.view;
 const PV = V.putOut;
@@ -683,6 +685,7 @@ export class FireScene extends Phaser.Scene {
     if (this.putOut) this.updatePutOut(time, delta);
     else this.updateBuild(time, delta);
     this.fireView.update(time, delta);
+    setFire(fireLevelOf(this.fireView)); // the crackle rises from the catch with the flame, and falls with the heat
     // The firelit painting follows the fire's light: in with the building fire, out as it's put out.
     const light = this.fireView.light;
     for (const img of this.lit) img.setAlpha(light);
