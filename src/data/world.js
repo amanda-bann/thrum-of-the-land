@@ -47,7 +47,7 @@ export const WORLD = {
       [T('far', 200, 30), T('far', 760, 30), T('mid', 250, 50), T('mid', 460, 45), T('mid', 800, 55), T('near', 960, 70)],
       { items: [
         // Only the lichen is found here (user, 2026-12-18): the bark went to the hollow, the flower to the path.
-        item('a1-lichen', 'tinder', "old man's beard", 490, 610, { art: 'lichen' }),
+        item('a1-lichen', 'tinder', "old man's beard", 490, 610, { art: 'lichen', size: 0.33 }),
       ],
         // Painted art (2026-12-18): looking up into the tree, so there's no ground. Forward is the gap by the pale
         // birch trunks, left the dark foliage, right the open gap. The lichen hangs in the strands below the
