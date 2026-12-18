@@ -20,17 +20,17 @@ export const WORLD = {
     4: { id: 4, name: 'Heart of the forest', startView: 'a4-start', clearingView: 'a4-heart', miniGame: 'StarSongStub', skill: null, next: null },
   },
   views: {
-    // ---------- Area 1: dark edge. Loop edge-path-glade-fir. Dead ends: stream (flint), hollow. ----------
-    'a1-edge': view('a1-edge', 1, 'forest edge', { forward: 'a1-path', left: 'a1-fir' },
+    // ---------- Area 1: dark edge. Loop path-fir-glade. Dead ends: stream (flint), hollow. ----------
+    'a1-edge': view('a1-edge', 1, 'forest edge', { forward: 'a1-path' },
       [T('far', 160, 50), T('far', 880, 60), T('mid', 330, 90), T('mid', 900, 110), B('mid', 740, 140, 60), B('near', 150, 220, 90)],
       { items: [item('a1-grass', 'tinder', 'dry grass', 360, 590)],
         // Painted art: the style-key forest edge. The way forward sits on the painted path, right of centre,
         // and the wisp waits on it, at the top of the exit (the user's call, 2026-12-17).
         art: { key: 'a1-edge', exits: { forward: { x: 860, y: 400, w: 150, h: 200 } }, wisp: { x: 935, y: 430 } } }),
-    'a1-path': view('a1-path', 1, 'worn path', { back: 'a1-edge', forward: 'a1-clearing', right: 'a1-glade' },
+    'a1-path': view('a1-path', 1, 'worn path', { back: 'a1-edge', forward: 'a1-clearing', right: 'a1-glade', left: 'a1-fir' },
       [T('far', 200, 40), T('far', 420, 40), T('far', 780, 50), T('mid', 250, 100), T('mid', 800, 90), L('near', 180, 260, 50)],
       { items: [item('a1-twigs', 'kindling', 'twigs', 330, 560), item('a1-stick1', 'fuel', 'fallen stick', 930, 600)] }),
-    'a1-fir': view('a1-fir', 1, 'lichen-hung fir', { right: 'a1-edge', forward: 'a1-glade', left: 'a1-hollow' },
+    'a1-fir': view('a1-fir', 1, 'lichen-hung fir', { right: 'a1-path', forward: 'a1-glade', left: 'a1-hollow' },
       [T('far', 200, 30), T('far', 760, 30), T('mid', 250, 50), T('mid', 460, 45), T('mid', 800, 55), T('near', 960, 70)],
       { items: [
         item('a1-bark', 'tinder', 'juniper bark', 300, 580),

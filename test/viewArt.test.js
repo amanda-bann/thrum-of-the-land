@@ -63,9 +63,9 @@ test('the wisp waits at the painting\'s own spot, else the usual rest', () => {
   assert.deepEqual(wispRest({}), { x: WISP.restX, y: WISP.restY });
 });
 
-test('exits on painted views draw nothing but the way on glow; greybox views keep their boxes', () => {
+test('exits on painted views glow faintly, the way on strongly; greybox views keep their boxes', () => {
   assert.equal(exitLook(true, 'forward', 'forward'), 'glow');
-  assert.equal(exitLook(true, 'back', 'forward'), 'none');
-  assert.equal(exitLook(true, 'left', null), 'none');
+  assert.equal(exitLook(true, 'back', 'forward'), 'faint');
+  assert.equal(exitLook(true, 'left', null), 'faint');
   assert.equal(exitLook(false, 'left', null), 'box');
 });

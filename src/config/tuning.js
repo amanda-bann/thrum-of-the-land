@@ -48,6 +48,7 @@ export const LAYOUT = {
   // The way on, on painted views: a breathing Aspen leaf glow at the exit's centre in place of its grey box, sized
   // like the user's preview (notes/way-on-greens.html, option 2).
   wayOn: { radius: 170, alpha: 0.6, pulseScale: 0.1, pulsePeriodSec: 3.2 },
+  exitGlow: { radius: 130, alpha: 0.25, pulseScale: 0.1, pulsePeriodSec: 3.2 }, // every other exit on a painted view: faint (user, 2026-12-17)
   clearingTarget: { x: 640, y: 500, w: 260, h: 110 }, // the tappable centre of a clearing
   hud: { x: 20, y: 20, size: 40, gap: 12, hitPad: 8, labelGap: 3 }, // hitPad makes 56px finger targets
   satchel: { cols: 6, cell: 110, gap: 16, top: 160 },

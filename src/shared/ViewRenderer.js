@@ -63,8 +63,8 @@ export function renderView(scene, spec) {
   const exitLayer = add(scene.add.container(0, 0));
   chrome.push(exitLayer);
   const addExit = (obj) => { exitLayer.add(obj); return obj; };
-  // On painted views no grey boxes: the way on glows green and the other exits are invisible tap areas
-  // (exitLook). The tap areas are the same as on greybox views.
+  // On painted views no grey boxes: the way on glows green and the other exits glow faintly (exitLook).
+  // The tap areas are the same as on greybox views.
   const onward = art ? onwardDir(spec.view, spec.exits) : null;
   for (const [dir, to] of Object.entries(spec.exits)) {
     const e = exitRect(spec.view, dir);
@@ -74,7 +74,7 @@ export function renderView(scene, spec) {
       ? addExit(scene.add.rectangle(e.x, e.y, e.w, e.h, GREY.exit, LAYOUT.exitAlpha).setOrigin(0))
       : addExit(scene.add.zone(e.x, e.y, e.w, e.h).setOrigin(0));
     box.setInteractive({ useHandCursor: true }).on('pointerdown', () => spec.onExit(dir));
-    if (look === 'glow') addWayOnGlow(scene, addExit, e);
+    if (look !== 'box') addExitGlow(scene, addExit, e, look === 'glow' ? LAYOUT.wayOn : LAYOUT.exitGlow);
   }
 
   // A locked exit: the black barrier on greybox views; nothing on painted ones (it doesn't belong on the painting).
@@ -148,8 +148,7 @@ function drawClearing(scene, root, add, spec, art, chrome) {
 const fireStateOfSpec = (spec) => spec.fire ?? (spec.clearingDone ? 'burning' : 'none');
 
 // The way on: a slow-breathing Aspen leaf glow at the exit's centre.
-function addWayOnGlow(scene, add, e) {
-  const w = LAYOUT.wayOn;
+function addExitGlow(scene, add, e, w) {
   ensureGlowTexture(scene);
   const s = w.radius / GLOW_TEXTURE.r;
   const img = add(scene.add.image(e.x + e.w / 2, e.y + e.h / 2, TEX_GLOW).setTint(WAY_ON_COLOR).setAlpha(w.alpha)
