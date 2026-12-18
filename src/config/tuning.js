@@ -509,4 +509,23 @@ export const SKY = {
   swanFadeMs: 3500,
   fireGlow: { h: 220, alpha: 0.4, flickerSec: 0.9, flicker: 0.12 }, // the fire's warm glow along the bottom edge
   settleMs: 1000, // after the swan, a tap restarts
+  // A few trumpeter swans fly over once, after the swan has faded in (src/core/migration.js, src/shared/migrant.js).
+  // True to the sky: in autumn they migrate north-west to south-east. The path is the great circle from `from`
+  // (a compass point: az from north through east, alt above the horizon) through the `over` star, measured in degrees
+  // along it from that star (negative: the NW side). Facing south-west, NW is on the right, so they cross right to left
+  // with a slight descent. direction: 'rightToLeft' (the real sky) or 'leftToRight' (the screen read as a map: the
+  // same track mirrored about the over star, so it still crosses the swan).
+  migration: {
+    from: { az: 315, alt: 20 }, over: 'sadr', fromDeg: -50, toDeg: 50, direction: 'rightToLeft',
+    delayMs: 4000, // after the swan has faded in
+    crossMs: 16000, // the whole flight: from the leader coming on at the right to the last swan leaving at the left
+    count: 4,
+    gapDeg: 6.5, // each swan this far behind the one ahead, along the path...
+    gapJitter: [0, 0.8, -0.6, 1, -0.3], // ...give or take this (degrees), so it isn't a perfect line
+    side: [0, 26, -14, 40, 10], // px to the side of the path (+: to the leader's right)
+    wingspanPx: 72,
+    beatSec: 1.4, beatJitter: [0, 0.09, -0.07, 0.13, -0.04], phase: [0, 0.31, 0.62, 0.17, 0.83], // the wingbeat, out of phase
+    wingDeg: [-25, 45], // the wing's angle from level at the bottom and top of the beat (seen from below, so the span shortens)
+    color: 'far', alpha: 0.92, // a GREY key: dark silhouettes against the Milky Way, hiding the stars they pass
+  },
 };

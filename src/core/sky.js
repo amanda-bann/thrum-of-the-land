@@ -58,9 +58,9 @@ export function horizonVector(altDeg, azDeg) {
   return [Math.cos(a) * Math.sin(z), Math.cos(a) * Math.cos(z), Math.sin(a)];
 }
 
-const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-const norm = (a) => { const l = Math.hypot(a[0], a[1], a[2]); return [a[0] / l, a[1] / l, a[2] / l]; };
+export const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+export const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+export const norm = (a) => { const l = Math.hypot(a[0], a[1], a[2]); return [a[0] / l, a[1] / l, a[2] / l]; };
 
 // Angular distance between two (RA, Dec) points, in degrees.
 export function angularDistance(ra1, dec1, ra2, dec2) {
@@ -83,14 +83,22 @@ export function makeProjection(obs, centre, view) {
   const right = norm(cross(f, zenith));
   const up = cross(right, f);
   const k = view.pxPerDeg * DEG; // px per radian at the centre: stereographic r = 2 tan(theta / 2), ~theta there
-  return (ra, dec) => {
-    const h = toHorizontal(ra, dec, obs.latDeg, lst);
-    const v = horizonVector(h.alt, h.az);
+  const place = (v, alt) => {
     const d = dot(v, f);
     if (d <= -0.99) return null;
     const s = (2 * k) / (1 + d);
-    return { x: view.x + dot(v, right) * s, y: view.y - dot(v, up) * s, alt: h.alt };
+    return { x: view.x + dot(v, right) * s, y: view.y - dot(v, up) * s, alt };
   };
+  const project = (ra, dec) => {
+    const h = toHorizontal(ra, dec, obs.latDeg, lst);
+    return place(horizonVector(h.alt, h.az), h.alt);
+  };
+  // The same projection for a compass direction (altitude, azimuth from north through east), or an [east, north, up]
+  // unit vector: for things that aren't stars, like the migrating swans.
+  project.horizon = (altDeg, azDeg) => place(horizonVector(altDeg, azDeg), altDeg);
+  project.vector = (v) => place(v, Math.asin(Math.max(-1, Math.min(1, v[2]))) * DEG);
+  project.lst = lst;
+  return project;
 }
 
 // Galactic (l, b) to J2000 (RA, Dec), for the Milky Way's band.
