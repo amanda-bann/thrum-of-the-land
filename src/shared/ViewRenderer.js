@@ -223,15 +223,21 @@ export function drawMissingOutlines(scene, roles) {
   const { w, h } = LAYOUT.itemSize;
   const t = LAYOUT.clearingTarget;
   const gap = LAYOUT.outlineGap;
-  const total = roles.length * w + (roles.length - 1) * gap;
+  // Each slot is as wide as its box or its label, whichever is wider, so long labels ("straight sticks") never run
+  // into their neighbours (QA, 2026-12-18).
+  const labels = roles.map((role) => scene.add.text(0, 0, ROLE_LABEL[role] ?? role, {
+    fontSize: `${LAYOUT.labelFontSize}px`, color: GREY.dimText,
+  }).setOrigin(0.5, 1));
+  const slots = labels.map((l) => Math.max(w, l.width));
+  const total = slots.reduce((a, b) => a + b, 0) + (roles.length - 1) * gap;
   // In the open sky above the locked exit, so they never sit on the barrier or the ring.
   const y = LAYOUT.missingOutlineY;
+  let left = t.x - total / 2;
   roles.forEach((role, i) => {
-    const x = t.x - total / 2 + w / 2 + i * (w + gap);
+    const x = left + slots[i] / 2;
+    left += slots[i] + gap;
     root.add(scene.add.rectangle(x, y, w, h).setStrokeStyle(LAYOUT.outlineStroke, GREY.outline));
-    root.add(scene.add.text(x, y - h / 2 - LAYOUT.outlineLabelGap, ROLE_LABEL[role] ?? role, {
-      fontSize: `${LAYOUT.labelFontSize}px`, color: GREY.dimText,
-    }).setOrigin(0.5, 1));
+    root.add(labels[i].setPosition(x, y - h / 2 - LAYOUT.outlineLabelGap));
   });
   return root;
 }
