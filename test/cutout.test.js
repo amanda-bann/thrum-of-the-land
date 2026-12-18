@@ -26,7 +26,7 @@ test('fitHeight keeps the aspect', () => {
 });
 
 test('every piece has a cut-out source, a height and a grade flag', () => {
-  const keys = ['tinder-bed', 'twig', 'cone', 'stick', 'flint', 'shovel', 'pail', ...[1, 2, 3, 4, 5, 6].map((n) => `flame-${n}`)];
+  const keys = ['tinder-bed', 'twig', 'cone', 'stick', 'flint', 'shovel', 'pail', ...[1, 3, 4, 6].map((n) => `flame-${n}`)];
   for (const k of keys) {
     const p = PIECES[k];
     assert.ok(p, k);

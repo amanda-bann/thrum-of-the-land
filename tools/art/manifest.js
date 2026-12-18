@@ -31,7 +31,7 @@ export const PIECES = Object.fromEntries([
   piece('flint', 40),
   piece('shovel', 120),
   piece('pail', 110),
-  ...[1, 2, 3, 4, 5, 6].map((n) => piece(`flame-${n}`, 260, false)),
+  ...[1, 3, 4, 6].map((n) => piece(`flame-${n}`, 260, false)), // 2 and 5 dropped by the user (too pale and wide)
 ]);
 
 // The user's fire video. Only the first `maxSec` seconds show the fire alone; later frames show a person and a

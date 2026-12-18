@@ -157,8 +157,8 @@ export const FIRE = {
       flameNarrow: 0.5, // a flame gets this share of its height wave narrower, so it breathes
       layerPhase: 0.37, // each flame layer's waves start this far (in cycles) after the one before
       layers: [
-        { waves: [[0.53, 0.06], [0.23, 0.035]], swayDeg: 2.5, swaySec: 1.7, frameMs: 260, alpha: 0.95, scale: 1 },
-        { waves: [[0.41, 0.07], [0.17, 0.03]], swayDeg: 3.5, swaySec: 1.3, frameMs: 340, alpha: 0.8, scale: 0.72 },
+        { waves: [[0.53, 0.06], [0.23, 0.035]], swayDeg: 2.5, swaySec: 1.7, frameMs: 170, alpha: 0.95, scale: 1 },
+        { waves: [[0.41, 0.07], [0.17, 0.03]], swayDeg: 3.5, swaySec: 1.3, frameMs: 220, alpha: 0.8, scale: 0.72 },
       ],
       standIn: { texW: 64, texH: 128, edgeAlpha: 0.85, heartAlpha: 0.95, heartW: 0.55, heartH: 0.66 }, // heart layer size vs the edge layer
       // The stand-in's teardrop texture, made like the wisp's: `layers` stacked outlines of `points` points, each
