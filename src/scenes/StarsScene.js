@@ -21,6 +21,8 @@ import { TEX_GLOW, ensureGlowTexture } from '../shared/glowTexture.js';
 import { drawTorch, Crane, makeKettle } from '../shared/teaPieces.js';
 import { drawClearing } from './TeaScene.js';
 import { addHeldMug } from '../shared/heldMug.js';
+import { setFire } from '../shared/audio.js';
+import { fireLevelOf, starsFireLevel } from '../core/audioRules.js';
 
 const TAU = Math.PI * 2;
 const TEX_DOT = 'sky-star-dot';
@@ -234,6 +236,7 @@ export class StarsScene extends Phaser.Scene {
 
   update(time, delta) {
     this.torch.fireView.update(time, delta);
+    setFire(starsFireLevel(fireLevelOf(this.torch.fireView), this.rise)); // quieter as the view rises, never silent
     this.cameras.main.scrollY = -SKY.riseDistance * this.rise;
     const sec = time / 1000, tw = SKY.twinkle;
     for (const s of this.stars) s.img.setAlpha(s.alpha * (1 - tw.amount * (0.5 + 0.5 * Math.sin(TAU * sec / s.period + s.phase))));

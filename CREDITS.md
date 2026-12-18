@@ -2,7 +2,7 @@
 
 Everything in *Thrum of the Land: Campfire Pack* is listed here: who made it, where it came from, its licence, and whether AI was involved. Add a line **whenever** an asset, library or tool goes into the game, not at the end.
 
-Status: started 2026-12-16. Painted art and the title font are in; no sound files yet.
+Status: started 2026-12-16. Painted art, the title font and the first sounds are in.
 
 ## Made by
 
@@ -30,7 +30,9 @@ Status: started 2026-12-16. Painted art and the title font are in; no sound file
 
 | Asset | Made by | How | Licence | Used in |
 |---|---|---|---|---|
-| *(none yet)* | | Written by me / made with a tool (name it) / public domain / licensed | | |
+| The chord bed (D major: Dmaj9, Gmaj7#11, Bm7) | Made in code (Web Audio, live in the browser), chords and settings picked by Chalantify Games | Written with Claude Code (`src/shared/audio.js`) | Part of the game's code | Everywhere, from the first tap |
+| Fire crackle (`public/assets/audio/fire-crackle.m4a`), a stand-in until my own recording | "Fireplace Sound loop" by PagDev, https://opengameart.org/content/fireplace-sound-loop (`fire.wav`) | Mixed to mono, its ends crossfaded (1.5 s) so it loops, normalised, converted to AAC 64 kbps | CC0 (public domain), per the file's page, checked 2026-12-18 | Every fire, rising and falling with it |
+| Fire crackle, backup made in code (only if the recording can't play) | Made in code | Written with Claude Code (`src/shared/audio.js`) | Part of the game's code | Every fire |
 
 ## Fonts
 
@@ -44,6 +46,7 @@ For anything not made by me: art, photos, music, sounds or fonts. Record the sou
 
 | Asset | Creator | Source (link) | Licence | Used in | Added |
 |---|---|---|---|---|---|
+| Fire crackle recording (`fire.wav`, edited into `public/assets/audio/fire-crackle.m4a`) | PagDev | https://opengameart.org/content/fireplace-sound-loop | CC0 ("Credit is not required, but it is always appreciated") | Every fire | 2026-12-18 |
 | Star positions and magnitudes (`src/data/brightStars.js`: 806 stars to magnitude 5.5 near Cygnus; `src/data/skyShapes.js`: the Big Dipper's seven stars) | Yale Bright Star Catalogue, 5th revised edition, D. Hoffleit and W. H. Warren Jr. (1991), Yale University Observatory / NASA Astronomical Data Center; JSON conversion by Bretton Wade | Catalogue: http://tdc-www.harvard.edu/catalogs/bsc5.html ; JSON used: https://github.com/brettonw/YaleBrightStarCatalog (`bsc5-short.json`) | Catalogue data: public domain (a NASA-distributed scientific catalogue). The JSON repository's code is MIT; only the catalogue's numbers were taken (HR number, RA, Dec, V magnitude) | The jam ending's night sky; the Big Dipper in the root hollow | 2026-12-18 |
 | *(none yet)* | | | | | |
 
@@ -60,7 +63,7 @@ itch.io asks each project to disclose generative AI by type on its edit page. Ke
 
 - **Graphics:** yes. My own photos restyled with Adobe Firefly using Google Gemini 3.1 (Nano Banana 2). Before release, check that Firefly's and Google's terms allow commercial use of images made with partner models.
 - **Code:** yes. Written with Claude Code.
-- **Sound:** none in the Campfire Pack yet (no sound files).
+- **Sound:** yes, in part. The chord bed and the backup crackle are made in code, written with Claude Code (the chords and settings chosen by me). The fire crackle recording is a human-made CC0 recording (PagDev, OpenGameArt), not AI.
 - **Text and dialogue:** yes. The game has only a few short hint lines; they were drafted with Claude Code and approved by Chalantify Games.
 
 ## Inspiration only (nothing used in the game)
