@@ -164,8 +164,8 @@ export const FIRE = {
       // incoming one grows into place, so the shapes seem to flow (the user asked for a softer handover).
       handover: { inEnd: 0.65, outStart: 0.35, stretch: 0.08 },
       layers: [
-        { waves: [[0.9, 0.05], [0.55, 0.025]], swayDeg: 2.5, swaySec: 1.7, frameMs: 300, alpha: 0.95, scale: 1 },
-        { waves: [[0.75, 0.055], [0.45, 0.025]], swayDeg: 3.5, swaySec: 1.3, frameMs: 390, alpha: 0.8, scale: 0.72 },
+        { waves: [[0.9, 0.05], [0.55, 0.025]], swayDeg: 2.5, swaySec: 1.7, frameMs: 450, alpha: 0.95, scale: 1 },
+        { waves: [[0.75, 0.055], [0.45, 0.025]], swayDeg: 3.5, swaySec: 1.3, frameMs: 585, alpha: 0.8, scale: 0.72 },
       ],
       standIn: { texW: 64, texH: 128, edgeAlpha: 0.85, heartAlpha: 0.95, heartW: 0.55, heartH: 0.66 }, // heart layer size vs the edge layer
       // The stand-in's teardrop texture, made like the wisp's: `layers` stacked outlines of `points` points, each

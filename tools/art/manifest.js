@@ -32,7 +32,8 @@ export const PIECES = Object.fromEntries([
   piece('shovel', 120),
   piece('pail', 110),
   // 2 and 5 are paler and wider than the rest: the user brought them back a little smaller (2026-12-17).
-  ...[1, 2, 3, 4, 5, 6].map((n) => piece(`flame-${n}`, n === 2 || n === 5 ? 220 : 260, false)),
+  // 7, 8 and 9 are in-betweens (2.5, 3.5 and 4.5 s) for smoother changes.
+  ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => piece(`flame-${n}`, n === 2 || n === 5 ? 220 : 260, false)),
 ]);
 
 // The user's fire video. Only the first `maxSec` seconds show the fire alone; later frames show a person and a

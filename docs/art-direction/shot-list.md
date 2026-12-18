@@ -37,6 +37,7 @@ Keep the originals in `raw-art/`. Git ignores that folder, so nothing in it goes
 | [ ] | A shovel, standing up, blade down | `shovel.png` | Stands in the painting's dirt for putting the fire out (no dirt pile needed) |
 | [ ] | A pail of water | `pail.png` | Putting the fire out |
 | [x] | Your 6 flame frames, restyled | `flame-1.png` … `flame-6.png` | Which frame is which: `art-process.md`, "Flame frames" |
+| [ ] | 3 in-between flames (2.5, 3.5, 4.5 s), restyled | `flame-7.png` `flame-8.png` `flame-9.png` | Copies ready in `raw-art/flame-picks/`. Smoother changes between flames |
 
 ## 2. Things you gather on the walk
 
