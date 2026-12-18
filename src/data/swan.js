@@ -29,31 +29,27 @@ export const SWAN = {
         ['sadr', -0.15, 0.14], ['sadr', 0.06, 0.15], ['sadr', 0.17, 0.07],
       ],
     },
-    { // the left wing's leading edge, over Gienah to the tip past Zeta: a smooth arch
-      points: [
-        ['sadr', 0.06, -0.13], ['sadr', 0.16, -0.3], ['sadr', 0.17, -0.5], ['sadr', 0.1, -0.72], ['zeta', 0.06, -0.03],
-        ['zeta', -0.06, -0.16],
-      ],
+    { // the left wing's leading edge: a gentle arch from the shoulder, flowing into the outermost flight feather
+      points: [['sadr', 0.06, -0.13], ['sadr', 0.11, -0.3], ['sadr', 0.11, -0.5], ['sadr', 0.07, -0.72], ['sadr', 0.0, -0.92], ['sadr', -0.14, -1.07], ['sadr', -0.32, -1.22]],
     },
-    { // the left wing's trailing edge: four long, slender flight feathers like fingers, splayed outward from the tip (the outermost most) (longer: the user, 2026-12-18), drawn straight so they end in points (sharp)
+    { // its four flight feathers, long and pointed like fingers, splayed outward; drawn straight (sharp) so they end
+      // in points. Their bases sit on one smooth curve that carries on into the inner edge (the user, 2026-12-18).
       sharp: true,
-      points: [['sadr', -0.12, -1.04], ['sadr', -0.3, -1.24], ['sadr', -0.24, -0.98], ['sadr', -0.47, -1.12], ['sadr', -0.3, -0.91], ['sadr', -0.57, -0.97], ['sadr', -0.34, -0.83], ['sadr', -0.53, -0.8], ['sadr', -0.35, -0.66]],
+      points: [['sadr', -0.32, -1.22], ['sadr', -0.19, -1.0], ['sadr', -0.46, -1.1], ['sadr', -0.27, -0.9], ['sadr', -0.55, -0.96], ['sadr', -0.33, -0.8], ['sadr', -0.5, -0.8], ['sadr', -0.36, -0.69]],
     },
-    { // then the inner feathers, a smooth edge back to the body (no scallops: the user, 2026-12-18)
-      points: [['sadr', -0.35, -0.66], ['sadr', -0.38, -0.55], ['sadr', -0.36, -0.42], ['sadr', -0.29, -0.3], ['sadr', -0.12, -0.15]],
+    { // the inner trailing edge, a smooth, nearly straight line back to the body
+      points: [['sadr', -0.36, -0.69], ['sadr', -0.355, -0.53], ['sadr', -0.31, -0.38], ['sadr', -0.23, -0.25], ['sadr', -0.12, -0.15]],
     },
-    { // the right wing's leading edge, over Delta and Iota to the tip past Kappa
-      points: [
-        ['sadr', 0.06, 0.13], ['sadr', 0.17, 0.3], ['sadr', 0.18, 0.52], ['sadr', 0.08, 0.78], ['kappa', 0.13, -0.08],
-        ['kappa', -0.03, 0.08],
-      ],
+    { // the right wing's leading edge: a gentle arch from the shoulder, flowing into the outermost flight feather
+      points: [['sadr', 0.05, 0.14], ['sadr', 0.086, 0.324], ['sadr', 0.07, 0.54], ['sadr', 0.012, 0.778], ['sadr', -0.074, 0.994], ['sadr', -0.226, 1.156], ['sadr', -0.418, 1.318]],
     },
-    { // the right wing's trailing edge: four long, slender flight feathers like fingers, splayed outward from the tip (the outermost most) (longer: the user, 2026-12-18), drawn straight so they end in points (sharp)
+    { // its four flight feathers, long and pointed like fingers, splayed outward; drawn straight (sharp) so they end
+      // in points. Their bases sit on one smooth curve that carries on into the inner edge (the user, 2026-12-18).
       sharp: true,
-      points: [['sadr', -0.21, 1.14], ['sadr', -0.38, 1.34], ['sadr', -0.31, 1.07], ['sadr', -0.55, 1.22], ['sadr', -0.36, 0.99], ['sadr', -0.64, 1.05], ['sadr', -0.39, 0.9], ['sadr', -0.6, 0.86], ['sadr', -0.39, 0.69]],
+      points: [['sadr', -0.418, 1.318], ['sadr', -0.27, 1.08], ['sadr', -0.548, 1.188], ['sadr', -0.342, 0.972], ['sadr', -0.627, 1.037], ['sadr', -0.394, 0.864], ['sadr', -0.564, 0.864], ['sadr', -0.415, 0.745]],
     },
-    { // then the inner feathers, a smooth edge back to the body (no scallops: the user, 2026-12-18)
-      points: [['sadr', -0.39, 0.69], ['sadr', -0.41, 0.57], ['sadr', -0.38, 0.44], ['sadr', -0.3, 0.31], ['sadr', -0.12, 0.16]],
+    { // the inner trailing edge, a smooth, nearly straight line back to the body
+      points: [['sadr', -0.415, 0.745], ['sadr', -0.397, 0.572], ['sadr', -0.34, 0.41], ['sadr', -0.25, 0.27], ['sadr', -0.132, 0.162]],
     },
   ],
 };
