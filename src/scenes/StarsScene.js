@@ -20,7 +20,7 @@ import { SWAN } from '../data/swan.js';
 import { TEX_GLOW, ensureGlowTexture } from '../shared/glowTexture.js';
 import { drawTorch, Crane, makeKettle } from '../shared/teaPieces.js';
 import { drawClearing } from './TeaScene.js';
-import { addSignoff } from '../shared/signoff.js';
+import { addSignoff, addClosing } from '../shared/signoff.js';
 import { addHeldMug } from '../shared/heldMug.js';
 import { setFire } from '../shared/audio.js';
 import { fireLevelOf, starsFireLevel } from '../core/audioRules.js';
@@ -226,7 +226,10 @@ export class StarsScene extends Phaser.Scene {
     if (progress > 1) {
       for (const s of f.swans) s.destroy();
       f.swans = null; // flown: never again
-      if (!this.signoff) this.signoff = addSignoff(this, { stay: true, delayMs: SIGNOFF.endDelayMs, depth: DEPTH.overlay + 2 }); // the sign-off, to close
+      if (!this.signoff) {
+        this.signoff = addSignoff(this, { stay: true, delayMs: SIGNOFF.endDelayMs, depth: DEPTH.overlay + 2 }); // the sign-off, to close
+        this.closing = addClosing(this, { delayMs: SIGNOFF.endDelayMs, depth: DEPTH.overlay + 2 }); // and the thank-you, with it
+      }
       return;
     }
     flockAt(f.path, m, progress, f.flock);

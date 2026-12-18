@@ -2,8 +2,8 @@
 // the wisp's blue, in the bottom-left corner (the user, 2026-12-18). Shown on the opening (it fades in, stays a little,
 // then fades out by itself) and again at the very end, after the swans have flown over (it stays). Settings: SIGNOFF.
 //   addSignoff(scene, { stay, delayMs, depth }) -> the container (fixed to the screen)
-import { SIGNOFF } from '../config/tuning.js';
-import { WISP_COLOR } from '../config/palette.js';
+import { SIGNOFF, CLOSING, LAYOUT } from '../config/tuning.js';
+import { WISP_COLOR, TITLE_COLOR } from '../config/palette.js';
 
 // A heart outline about `size` px across, centred on (cx, cy) (the classic heart curve, as in Boopity Booper).
 export function heartPoints(cx, cy, size, steps = 40) {
@@ -38,5 +38,21 @@ export function addSignoff(scene, { stay = false, delayMs = SIGNOFF.delayMs, dep
     targets: c, alpha: S.alpha, delay: delayMs, duration: S.inMs, ease: 'Sine.easeInOut',
     onComplete: () => { if (!stay) scene.tweens.add({ targets: c, alpha: 0, delay: S.holdMs, duration: S.outMs, ease: 'Sine.easeInOut' }); },
   });
+  return c;
+}
+
+// The closing words at the very end, bottom right, in the title's font and glowing green (the user, 2026-12-18):
+// "Thank you for sitting by the fire." with "Shelter Pack · coming soon" smaller beneath. They fade in with the
+// closing sign-off (same delay and fade) and stay.
+export function addClosing(scene, { delayMs = SIGNOFF.endDelayMs, depth = 0 } = {}) {
+  const C = CLOSING, t = LAYOUT.title;
+  const style = (size, spacing) => ({ fontFamily: `'${t.fontFamily}', sans-serif`, fontSize: `${size}px`, color: TITLE_COLOR });
+  const small = scene.add.text(C.right, C.bottom, C.lines[1], style(C.sizes[1])).setOrigin(1, 1).setLetterSpacing(C.spacing[1])
+    .setShadow(0, 0, TITLE_COLOR, C.glowBlur, false, true).setAlpha(C.smallAlpha);
+  const big = scene.add.text(C.right, C.bottom - small.height - C.gap, C.lines[0], style(C.sizes[0])).setOrigin(1, 1).setLetterSpacing(C.spacing[0])
+    .setShadow(0, 0, TITLE_COLOR, C.glowBlur, false, true);
+  for (const o of [small, big]) o.setScrollFactor(0);
+  const c = scene.add.container(0, 0, [big, small]).setAlpha(0).setScrollFactor(0).setDepth(depth);
+  scene.tweens.add({ targets: c, alpha: 1, delay: delayMs, duration: SIGNOFF.inMs, ease: 'Sine.easeInOut' });
   return c;
 }

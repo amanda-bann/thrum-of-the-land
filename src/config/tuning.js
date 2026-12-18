@@ -47,6 +47,10 @@ export const SIGNOFF = { lines: ['Chalantify! -we care-', 'lofi games for the ev
   holdMs: 3500, outMs: 2000, endDelayMs: 2500,
   heart: { size: 13, gap: 6, line: 1.6 } }; // the little heart after "everyday" // the opening: fades out after holdMs; the ending: in endDelayMs after the swans
 
+// The closing words, bottom right at the very end (src/shared/signoff.js addClosing; the user's pick, 2026-12-18).
+export const CLOSING = { lines: ['Thank you for sitting by the fire.', 'Shelter Pack · coming soon'], sizes: [24, 16],
+  spacing: [2, 3], right: 1240, bottom: 690, gap: 4, glowBlur: 14, smallAlpha: 0.85 };
+
 // The game's name and this pack's (the jam game is the first pack: the user, 2026-12-18).
 export const GAME_TITLE = 'Thrum of the Land';
 export const PACK_TITLE = 'Campfire Pack';
