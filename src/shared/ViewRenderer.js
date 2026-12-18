@@ -59,12 +59,15 @@ export function renderView(scene, spec) {
     const extras = []; // things that go with the item and vanish when it's picked up
     let shape;
     if (key) {
-      const box = LAYOUT.itemArtBox;
+      // `size` draws an item smaller (the tucked-away flint: the user, 2026-12-18); its tap area stays finger-sized.
+      const full = LAYOUT.itemArtBox, k = it.size ?? 1;
+      const box = { w: full.w * k, h: full.h * k };
       shape = add(scene.add.image(it.x, it.y, key));
       const deg = isUprightKey(key) ? itemTilt(it.id) : 0;
       const fit = turnedFit(shape.width, shape.height, deg, box);
       shape.setScale(fit.scale).setAngle(deg);
-      const zone = add(scene.add.zone(it.x, it.y, box.w, box.h));
+      const tap = LAYOUT.itemMinTap;
+      const zone = add(scene.add.zone(it.x, it.y, Math.max(box.w, tap.w), Math.max(box.h, tap.h)));
       zone.setInteractive({ useHandCursor: true });
       extras.push(zone);
       shape.once('destroy', () => { if (zone.scene) zone.destroy(); });

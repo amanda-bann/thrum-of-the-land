@@ -69,3 +69,13 @@ test('the user walkthrough (2026-12-18): only the lichen at the fir, bark in the
   assert.ok(r.x + r.w === 1280 && r.y + r.h === 720 && r.w >= 150 && r.h >= 120);
   assert.ok(r.x >= b.x + b.w);
 });
+
+test('an item size must be a number in (0, 1.5]; the flint is drawn small and tucked away', async () => {
+  const { validateWorld } = await import('../src/core/validateWorld.js');
+  const { WORLD } = await import('../src/data/world.js');
+  const flint = WORLD.views['a1-stream'].items.find((i) => i.id === 'a1-flint');
+  assert.ok(flint.size > 0 && flint.size < 1, 'the flint is smaller than other items');
+  const bad = structuredClone(WORLD);
+  bad.views['a1-stream'].items.find((i) => i.id === 'a1-flint').size = 3;
+  assert.ok(validateWorld(bad).some((e) => e.includes('size')));
+});

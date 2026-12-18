@@ -84,7 +84,7 @@ test('exit glows are ovals, wider than tall, and breathe in both directions toge
   assert.deepEqual(exitGlowScale({ radius: 50 }, 100), { x: 0.5, y: 0.5 });
 });
 
-test('exit glows are a little darker than the 2026-12-17 values, the way on still the stronger', () => {
-  assert.ok(LAYOUT.wayOn.alpha < 0.6 && LAYOUT.exitGlow.alpha < 0.25);
+test('exit glows are clearly visible on a phone (the dimmer try was invisible: user, 2026-12-18), the way on the stronger', () => {
+  assert.ok(LAYOUT.exitGlow.alpha >= 0.3, `faint exits ${LAYOUT.exitGlow.alpha}`);
   assert.ok(LAYOUT.wayOn.alpha > LAYOUT.exitGlow.alpha);
 });

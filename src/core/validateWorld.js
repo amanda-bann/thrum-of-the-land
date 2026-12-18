@@ -100,6 +100,9 @@ export function validateWorld(world, { viewsPerArea = [5, 7], deadEnds = [1, 2],
   if (!roleCount.curiosity) errs.push('no curiosities');
   const flints = ids.flatMap((id) => views[id].items).filter((it) => it.role === 'flint');
   if (flints.some((f) => !f.hidden)) errs.push('flint must be hidden');
+  for (const v of Object.values(world.views)) for (const it of v.items) {
+    if (it.size !== undefined && !(typeof it.size === 'number' && it.size > 0 && it.size <= 1.5)) errs.push(`${it.id}: size must be a number in (0, 1.5]`);
+  }
   for (const t of WONDER_TYPES) if (!wonderTypes.has(t)) errs.push(`no ${t} wonder`);
   return errs;
 }

@@ -70,7 +70,7 @@ export const WORLD = {
       [T('far', 240, 50), T('far', 960, 50), T('mid', 400, 80), R('mid', 740, 200, 70), R('near', 840, 260, 100), B('far', 140, 160, 40)],
       { items: [
         // Hidden by place, not by fading (user, 2026-12-18): a solid dark stone off to the right, among the dark stones at the edge.
-        item('a1-flint', 'flint', 'glinting flint', 1160, 590, { hidden: true, art: 'flint' }),
+        item('a1-flint', 'flint', 'glinting flint', 1212, 648, { hidden: true, art: 'flint', size: 0.45 }),
         item('a1-pebble', 'curiosity', 'quartz crystal', 430, 440, { art: 'quartz' }),
         // The Swedish torch's hatchet (design 2026-12-18, section 3): a tool, kept in the satchel, never used up.
         item('a1-hatchet', 'hatchet', 'hatchet', 210, 655, { art: 'hatchet' }),
