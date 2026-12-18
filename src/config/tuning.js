@@ -150,7 +150,7 @@ export const FIRE = {
     cabin: {
       steps: ['tinder', 'kindling', 'stack', 'spark', 'breath'],
       kindlingTaps: 1,
-      spark: { windowBase: 0.13, windowPerExtraTinder: 0.04 },
+      spark: { windowBase: 0.16, windowPerExtraTinder: 0.04 }, // wider: the narrow one was too hard (playtest, 2026-12-18)
       breath: { rounds: 3, fillPerSec: 0.4, catchAt: 0.72 },
     },
     // The Swedish torch (design section 3, changed by the user 2026-12-18): the log lies beside the ring and a tap on
@@ -162,7 +162,7 @@ export const FIRE = {
     torch: {
       steps: ['stand', 'split', 'twine', 'tinder', 'spark', 'breath'],
       cuts: 2,
-      spark: { windowBase: 0.08, windowPerExtraTinder: 0.02 },
+      spark: { windowBase: 0.13, windowPerExtraTinder: 0.03 }, // still the trickiest, but catchable (playtest, 2026-12-18)
       breath: { rounds: 3, fillPerSec: 0.4, catchAt: 0.75, roundFlames: [0.25, 0.45] },
     },
   },
