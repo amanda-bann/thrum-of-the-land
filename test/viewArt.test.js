@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { resolveViewArt, exitRect, clearingRect, artImages, FIRE_PIECE, FIRE_PIECE_KEYS, fireArtImages, onwardDir, wispRest } from '../src/shared/viewArt.js';
+import { resolveViewArt, exitRect, clearingRect, artImages, FIRE_PIECE, FIRE_PIECE_KEYS, fireArtImages, onwardDir, wispRest, exitLook } from '../src/shared/viewArt.js';
 import { LAYOUT, WISP } from '../src/config/tuning.js';
 import { WORLD } from '../src/data/world.js';
 
@@ -61,4 +61,11 @@ test('the wisp waits at the painting\'s own spot, else the usual rest', () => {
   assert.deepEqual(wispRest({ art: { key: 'k', wisp: { x: 900, y: 420 } } }), { x: 900, y: 420 });
   assert.deepEqual(wispRest({ art: { key: 'k' } }), { x: WISP.restX, y: WISP.restY });
   assert.deepEqual(wispRest({}), { x: WISP.restX, y: WISP.restY });
+});
+
+test('exits on painted views draw nothing but the way on glow; greybox views keep their boxes', () => {
+  assert.equal(exitLook(true, 'forward', 'forward'), 'glow');
+  assert.equal(exitLook(true, 'back', 'forward'), 'none');
+  assert.equal(exitLook(true, 'left', null), 'none');
+  assert.equal(exitLook(false, 'left', null), 'box');
 });

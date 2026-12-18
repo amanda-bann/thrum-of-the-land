@@ -4,7 +4,7 @@
 import Phaser from 'phaser';
 import { SCREEN, LAYOUT, DEPTH, FIRE, GLOW_TEXTURE } from '../config/tuning.js';
 import { GREY, AREA_TINT, ROLE_COLOR, WAY_ON_COLOR } from '../config/palette.js';
-import { resolveViewArt, exitRect, clearingRect, onwardDir } from './viewArt.js';
+import { resolveViewArt, exitRect, clearingRect, onwardDir, exitLook } from './viewArt.js';
 import { flickerUntilDestroyed } from './flicker.js';
 import { TEX_GLOW, ensureGlowTexture } from './glowTexture.js';
 import { addRingMarker } from './ringMarker.js';
@@ -63,16 +63,18 @@ export function renderView(scene, spec) {
   const exitLayer = add(scene.add.container(0, 0));
   chrome.push(exitLayer);
   const addExit = (obj) => { exitLayer.add(obj); return obj; };
-  // On painted views the way on glows green instead of showing a grey box (the tap area stays the same).
+  // On painted views no grey boxes: the way on glows green and the other exits are invisible tap areas
+  // (exitLook). The tap areas are the same as on greybox views.
   const onward = art ? onwardDir(spec.view, spec.exits) : null;
   for (const [dir, to] of Object.entries(spec.exits)) {
     const e = exitRect(spec.view, dir);
     if (!to || !e) continue;
-    const box = dir === onward
-      ? addExit(scene.add.zone(e.x, e.y, e.w, e.h).setOrigin(0))
-      : addExit(scene.add.rectangle(e.x, e.y, e.w, e.h, GREY.exit, LAYOUT.exitAlpha).setOrigin(0));
+    const look = exitLook(!!art, dir, onward);
+    const box = look === 'box'
+      ? addExit(scene.add.rectangle(e.x, e.y, e.w, e.h, GREY.exit, LAYOUT.exitAlpha).setOrigin(0))
+      : addExit(scene.add.zone(e.x, e.y, e.w, e.h).setOrigin(0));
     box.setInteractive({ useHandCursor: true }).on('pointerdown', () => spec.onExit(dir));
-    if (dir === onward) addWayOnGlow(scene, addExit, e);
+    if (look === 'glow') addWayOnGlow(scene, addExit, e);
   }
 
   // A locked exit: the black barrier on greybox views; nothing on painted ones (it doesn't belong on the painting).

@@ -25,8 +25,8 @@ export const WORLD = {
       [T('far', 160, 50), T('far', 880, 60), T('mid', 330, 90), T('mid', 900, 110), B('mid', 740, 140, 60), B('near', 150, 220, 90)],
       { items: [item('a1-grass', 'tinder', 'dry grass', 360, 590)],
         // Painted art: the style-key forest edge. The way forward sits on the painted path, right of centre,
-        // and the wisp waits just above it, at tree height (the user's call, 2026-12-17).
-        art: { key: 'a1-edge', exits: { forward: { x: 860, y: 400, w: 150, h: 200 } }, wisp: { x: 935, y: 350 } } }),
+        // and the wisp waits on it, at the top of the exit (the user's call, 2026-12-17).
+        art: { key: 'a1-edge', exits: { forward: { x: 860, y: 400, w: 150, h: 200 } }, wisp: { x: 935, y: 430 } } }),
     'a1-path': view('a1-path', 1, 'worn path', { back: 'a1-edge', forward: 'a1-clearing', right: 'a1-glade' },
       [T('far', 200, 40), T('far', 420, 40), T('far', 780, 50), T('mid', 250, 100), T('mid', 800, 90), L('near', 180, 260, 50)],
       { items: [item('a1-twigs', 'kindling', 'twigs', 330, 560), item('a1-stick1', 'fuel', 'fallen stick', 930, 600)] }),

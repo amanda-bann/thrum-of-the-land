@@ -25,6 +25,10 @@ export function resolveViewArt(view, hasTexture, lit = false) {
 // Where the wisp waits in a view: the painting's own spot, else the usual rest above the forward path.
 export const wispRest = (view) => view.art?.wisp ?? { x: WISP.restX, y: WISP.restY };
 
+// How an open exit is drawn: on painted views, the way on glows and every other exit is an invisible tap area
+// (the user's call, 2026-12-17: you tap the path in the painting); greybox views keep their grey boxes.
+export const exitLook = (painted, dir, onward) => (!painted ? 'box' : dir === onward ? 'glow' : 'none');
+
 export const exitRect = (view, dir) => view.art?.exits?.[dir] ?? LAYOUT.exits[dir];
 export const clearingRect = (view) => view.art?.target ?? LAYOUT.clearingTarget;
 
