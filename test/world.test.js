@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { WORLD } from '../src/data/world.js';
+const WORLD_PACK = WORLD;
 import { validateWorld } from '../src/core/validateWorld.js';
 import { RULES } from '../src/config/tuning.js';
 import * as S from '../src/core/state.js';
@@ -13,7 +14,8 @@ test('the maze matches SPEC.md (loops, dead ends, items, wonders)', () => {
 
 // After the jam the stub areas 2-4 follow the fires; with the teepee as the only fire, the wisp still walks the whole
 // maze to the end. (Through all three fires, which end at the tea: test/jamFires.test.js.)
-test('following the wisp alone finishes the whole journey (one fire, then the stub areas)', () => {
+test('following the wisp alone finishes the whole journey (one fire, then the stub areas; full game, oneForest off)', () => {
+  const WORLD = { ...WORLD_PACK, oneForest: false };
   const RULES1 = { ...RULES, fireOrder: ['teepee'] };
   const s = S.createGameState(WORLD);
   const skillOf = (a) => WORLD.areas[a].skill;
@@ -78,4 +80,14 @@ test('an item size must be a number in (0, 1.5]; the flint is drawn small and tu
   const bad = structuredClone(WORLD);
   bad.views['a1-stream'].items.find((i) => i.id === 'a1-flint').size = 3;
   assert.ok(validateWorld(bad).some((e) => e.includes('size')));
+});
+
+test('the Campfire Pack stays in the first forest: the way into the next area never opens', () => {
+  const s = S.createGameState(WORLD);
+  S.markFireLit(s, 0, 'teepee', RULES);
+  S.markFireOut(s);
+  s.viewId = 'a1-clearing';
+  assert.equal(S.exitsOf(s, WORLD).forward, undefined);
+  assert.equal(S.lockedExit(s, WORLD), null, 'no barrier drawn either');
+  assert.equal(S.exitsOf(s, { ...WORLD, oneForest: false }).forward, 'a2-start', 'the full game opens it');
 });

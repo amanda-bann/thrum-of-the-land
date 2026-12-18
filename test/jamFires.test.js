@@ -274,7 +274,7 @@ test('lighting the teepee learns the flame skill (area unlocking unchanged)', ()
   assert.equal(s.skills.flame, true);
   S.markFireOut(s);
   s.viewId = 'a1-clearing';
-  assert.equal(S.exitsOf(s, WORLD).forward, 'a2-start', 'the way to area 2 opens once the teepee is out, as before');
+  assert.equal(S.exitsOf({ ...s }, { ...WORLD, oneForest: false }).forward, 'a2-start', 'in the full game the way to area 2 opens once the teepee is out');
 });
 
 test('a burning torch holds the clearing and the wisp points to the tea; it is never put out', () => {

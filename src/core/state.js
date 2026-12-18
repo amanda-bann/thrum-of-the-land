@@ -59,13 +59,16 @@ export function exitsOf(state, world, id = state.viewId) {
   if (fireHoldsView(state, world, id)) return {};
   const v = world.views[id];
   const out = { ...v.exits };
-  if (v.unlock && state.skills[v.unlock.requires]) out[v.unlock.dir] = v.unlock.to;
+  if (v.unlock && state.skills[v.unlock.requires] && !leavesTheForest(world, v)) out[v.unlock.dir] = v.unlock.to;
   return out;
 }
 
+// With world.oneForest (the Campfire Pack), an unlock into another area never opens and shows no barrier either.
+const leavesTheForest = (world, v) => !!world.oneForest && world.views[v.unlock.to]?.area !== v.area;
+
 export function lockedExit(state, world, id = state.viewId) {
   const v = world.views[id];
-  if (v.unlock && !state.skills[v.unlock.requires]) return v.unlock;
+  if (v.unlock && !state.skills[v.unlock.requires] && !leavesTheForest(world, v)) return v.unlock;
   return null;
 }
 

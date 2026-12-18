@@ -12,6 +12,9 @@ const item = (id, role, name, x, y, extra = {}) => ({ id, role, name, x, y, ...e
 const view = (id, area, label, exits, layers, extra = {}) => ({ id, area, label, layers, exits, items: [], ...extra });
 
 export const WORLD = {
+  // The Campfire Pack (the jam game) stays in the first forest: the way on into the next area never opens (the user,
+  // 2026-12-18: the shelter area isn't part of this pack). Set false to walk the later areas (the full game's stubs).
+  oneForest: true,
   startView: 'a1-edge',
   areas: {
     1: { id: 1, name: 'Dark edge of the forest', startView: 'a1-edge', clearingView: 'a1-clearing', miniGame: 'Fire', skill: 'flame', next: 2 },
@@ -54,7 +57,7 @@ export const WORLD = {
     'a1-glade': view('a1-glade', 1, 'pine glade', { left: 'a1-path', back: 'a1-fir', forward: 'a1-stream' },
       [T('far', 180, 60), T('far', 900, 55), T('mid', 330, 130), T('mid', 760, 120), B('mid', 1000, 130, 70), R('near', 160, 200, 80)],
       { items: [
-        item('a1-cone', 'tinder', 'old pine cone', 1010, 590, { art: 'cone' }),
+        item('a1-cone', 'tinder', 'old pine cone', 1010, 590, { art: 'cone', size: 0.6 }),
         item('a1-stick2', 'kindling', 'long stick', 420, 650, { art: ['kindling-2', 'stick'] }),
         item('a1-stick3', 'fuel', 'stout branch', 95, 670, { art: ['kindling-3', 'stick'] }),
       ],
