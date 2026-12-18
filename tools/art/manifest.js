@@ -82,7 +82,7 @@ export const PIECES = Object.fromEntries([
   // (drawn about 190 long across the ring), the Swedish torch's log standing on end, and the hatchet beside the ring.
   piece('cabin-stick', 360, true, { upright: true, lift: 0.45 }),
   piece('torch-log', 240, true, { upright: true, lift: 0.3 }),
-  piece('hatchet', 114, true, { lift: 0.3 }), // the user's axe (axe.png, copied to hatchet.png); their pick: 20% up from 95 (2026-12-18)
+  piece('hatchet', 137, true, { lift: 0.3 }), // the user's axe (axe.png, copied to hatchet.png); their pick: 95 + 20% + 20% (2026-12-18)
   // Walk finds still to come from the user (2026-12-18): drop the cut-out in raw-art/cutouts/ and prepare it.
   piece('bark', 50), piece('lichen', 50), piece('bones', 50), piece('quartz', 44),
   // The spool of twine (the user's photo to come): beside the ring, and a strip of it for the bands round the log.
