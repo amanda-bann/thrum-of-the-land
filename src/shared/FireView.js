@@ -92,7 +92,7 @@ function ensureFlameTexture(scene) {
 // faces. Drawn four times across (alternately mirrored, the outer two narrower), the seams are the splits; shading darkens both
 // sides like a round trunk, and the top and bottom are cut to ellipses. Built once per texture; returns its key and
 // the end grain's colours, sampled from the cut-out's top.
-function roundLogTexture(scene, srcKey, topH) {
+export function roundLogTexture(scene, srcKey, topH) {
   const key = `${srcKey}-round`;
   if (scene.textures.exists(key)) return scene.textures.get(key).customData;
   const orig = scene.textures.get(srcKey).getSourceImage();
@@ -122,8 +122,9 @@ function roundLogTexture(scene, srcKey, topH) {
   strips.forEach((share, i) => {
     const sw = share * cw;
     c.save();
-    if (i % 2) { c.translate(x + sw, 0); c.scale(-1, 1); c.drawImage(src, 0, 0, half, ch, 0, ry * 0.5, sw, ch); }
-    else c.drawImage(src, 0, 0, half, ch, x, ry * 0.5, sw, ch);
+    // stretched a little so the grain reaches right down into the bottom curve (no grey gaps: the user, 2026-12-18)
+    if (i % 2) { c.translate(x + sw, 0); c.scale(-1, 1); c.drawImage(src, 0, 0, half, ch, 0, ry * 0.5, sw, ch + ry * 0.5); }
+    else c.drawImage(src, 0, 0, half, ch, x, ry * 0.5, sw, ch + ry * 0.5);
     c.restore();
     x += sw;
   });
@@ -148,7 +149,25 @@ function roundLogTexture(scene, srcKey, topH) {
   const avg = n ? [r / n, gg / n, b / n] : [120, 95, 70];
   const hexOf = (k) => (Math.round(Math.min(255, avg[0] * k)) << 16) | (Math.round(Math.min(255, avg[1] * k)) << 8) | Math.round(Math.min(255, avg[2] * k));
   tex.refresh();
-  tex.customData = { key, endGrain: hexOf(0.85), endGrainInner: hexOf(1.05) };
+  // The round top: the photo's own yellowish cut end (its top rows, middle part), stretched into an ellipse, with a few
+  // faint growth rings and a darker rim (the user, 2026-12-18).
+  const topKey = `${key}-top`, tw = cw, th = Math.max(8, Math.round(ry * 2));
+  const top = scene.textures.createCanvas(topKey, tw, th);
+  const t = top.getContext();
+  t.save();
+  t.beginPath(); t.ellipse(tw / 2, th / 2, tw / 2, th / 2, 0, 0, Math.PI * 2); t.clip();
+  t.fillStyle = `#${hexOf(0.9).toString(16).padStart(6, '0')}`; t.fillRect(0, 0, tw, th);
+  t.drawImage(orig, half * 0.15, 0, half * 0.7, Math.max(2, cut * 0.9), 0, 0, tw, th);
+  t.lineWidth = Math.max(1, tw * 0.012);
+  for (const k of [0.22, 0.42, 0.62, 0.82]) {
+    t.strokeStyle = 'rgba(70,45,20,0.28)';
+    t.beginPath(); t.ellipse(tw / 2, th / 2, (tw / 2) * k, (th / 2) * k, 0, 0, Math.PI * 2); t.stroke();
+  }
+  t.lineWidth = Math.max(2, tw * 0.04); t.strokeStyle = 'rgba(40,25,12,0.7)';
+  t.beginPath(); t.ellipse(tw / 2, th / 2, tw / 2, th / 2, 0, 0, Math.PI * 2); t.stroke();
+  t.restore();
+  top.refresh();
+  tex.customData = { key, topKey, endGrain: hexOf(0.85), endGrainInner: hexOf(1.05) };
   return tex.customData;
 }
 
@@ -370,8 +389,7 @@ export class FireView {
       const img = scene.add.image(ring.x, this.logFoot, round.key).setOrigin(0.5, 1).setDisplaySize(w, h + (w * TOR.topH) / 2);
       this.logParts.push(this.add(img));
       const top = w * TOR.topH;
-      this.logParts.push(this.add(scene.add.ellipse(ring.x, this.logTop, w, top, round.endGrain)));
-      this.logParts.push(this.add(scene.add.ellipse(ring.x, this.logTop, w * 0.72, top * 0.72, round.endGrainInner)));
+      this.logParts.push(this.add(scene.add.image(ring.x, this.logTop, round.topKey).setDisplaySize(w, top)));
     } else {
       const top = w * TOR.topH;
       this.logParts.push(this.add(scene.add.ellipse(ring.x, this.logFoot, w, top, GREY.log)));

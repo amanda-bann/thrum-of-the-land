@@ -46,7 +46,7 @@ import { fireLook } from '../core/fireLook.js';
 import { markFireLit, markFireOut, nextFire } from '../core/state.js';
 import { WORLD } from '../data/world.js';
 import { getGame, changed } from '../shared/gameState.js';
-import { FireView } from '../shared/FireView.js';
+import { FireView, roundLogTexture } from '../shared/FireView.js';
 import { resolveViewArt, clearingRect, FIRE_PIECE } from '../shared/viewArt.js';
 import { addRingMarker } from '../shared/ringMarker.js';
 import { setFire } from '../shared/audio.js';
@@ -279,8 +279,12 @@ export class FireScene extends Phaser.Scene {
     const p = fv.at(Ly.dx, Ly.dy);
     const len = TV.h * s, w = TV.w * s;
     if (this.textures.exists(FIRE_PIECE.torchLog)) {
-      const img = this.add.image(p.x, p.y, FIRE_PIECE.torchLog);
-      this.lyingLog = img.setScale(len / img.height).setRotation(Math.PI / 2).setDepth(d);
+      // The same round, four-piece log as it stands in the ring, on its side, its end grain toward the ring.
+      const round = roundLogTexture(this, FIRE_PIECE.torchLog, TV.topH);
+      const top = w * TV.topH;
+      const body = this.add.image(0, 0, round.key).setDisplaySize(w, len + top / 2).setRotation(Math.PI / 2);
+      const end = this.add.image(len / 2, 0, round.topKey).setDisplaySize(w, top).setRotation(Math.PI / 2);
+      this.lyingLog = this.add.container(p.x, p.y, [body, end]).setDepth(d);
     } else {
       const g = this.add.graphics();
       g.fillStyle(GREY.log, 1).fillRect(-len / 2, -w * 0.35, len, w * 0.7).fillEllipse(-len / 2, 0, w * 0.32, w * 0.7);
