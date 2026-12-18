@@ -4,8 +4,8 @@
 // rising, and Area1 fades in only its wisp, exits and title over the same painting (fromOpening). Without the
 // painting (it failed to load), the old camera fade through black is kept.
 import Phaser from 'phaser';
-import { SCREEN, WISP, FADE, HUD_ON, SIGNOFF } from '../config/tuning.js';
-import { WISP_COLOR } from '../config/palette.js';
+import { SCREEN, WISP, FADE, HUD_ON } from '../config/tuning.js';
+import { addSignoff } from '../shared/signoff.js';
 import { WORLD } from '../data/world.js';
 import { Wisp } from '../shared/Wisp.js';
 import { getGame, STATE_KEY } from '../shared/gameState.js';
@@ -26,23 +26,9 @@ export class OpeningScene extends Phaser.Scene {
     this.wisp = new Wisp(this, SCREEN.width / 2, SCREEN.height / 2, { radius: WISP.openingRadius, size: WISP.openingScale });
     this.wisp.onTap(() => this.begin());
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.wisp?.destroy());
-    this.addSignoff();
+    this.signoff = addSignoff(this); // fades in, stays a little, fades out by itself (or on the tap)
   }
 
-  // "Chalantify! -we care-" in the bottom-left corner, glowing the wisp's blue.
-  addSignoff() {
-    const S = SIGNOFF, css = `#${WISP_COLOR.toString(16).padStart(6, '0')}`;
-    let bottom = S.bottom;
-    const lines = [...S.lines].reverse().map((text, i) => {
-      const size = S.sizes[S.lines.length - 1 - i];
-      const t = this.add.text(S.left, bottom, text, { fontFamily: `'${S.fontFamily}', cursive`, fontSize: `${size}px`, color: css, padding: { x: 8, y: 6 } })
-        .setOrigin(0, 1).setShadow(0, 0, css, S.glowBlur, false, true);
-      bottom -= t.height - 12 + S.gap;
-      return t;
-    });
-    this.signoff = this.add.container(0, 0, lines).setAlpha(0);
-    this.tweens.add({ targets: this.signoff, alpha: S.alpha, delay: S.delayMs, duration: S.inMs, ease: 'Sine.easeInOut' });
-  }
 
   begin() {
     if (this.leaving) return;

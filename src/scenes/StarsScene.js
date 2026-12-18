@@ -10,7 +10,7 @@
 // Dev only (npm run dev): ?start=Stars, and &settled=1 jumps to the finished sky (headless screenshots); with it,
 // &flyNow=1 starts the swans' flight at once, and &flyAt=<0..1> holds them at that point along it.
 import Phaser from 'phaser';
-import { SKY, SCREEN, DEPTH, GLOW_TEXTURE, TEA } from '../config/tuning.js';
+import { SKY, SCREEN, DEPTH, GLOW_TEXTURE, TEA, SIGNOFF } from '../config/tuning.js';
 import { STAR_COLOR, FIRE_COLOR, NIGHT_GRADE, GREY, WISP_COLOR } from '../config/palette.js';
 import { makeProjection, filterStars, starLook, galacticToEquatorial, swanPoints } from '../core/sky.js';
 import { migrationPath, makeFlock, flockAt } from '../core/migration.js';
@@ -20,6 +20,7 @@ import { SWAN } from '../data/swan.js';
 import { TEX_GLOW, ensureGlowTexture } from '../shared/glowTexture.js';
 import { drawTorch, Crane, makeKettle } from '../shared/teaPieces.js';
 import { drawClearing } from './TeaScene.js';
+import { addSignoff } from '../shared/signoff.js';
 import { addHeldMug } from '../shared/heldMug.js';
 import { setFire } from '../shared/audio.js';
 import { fireLevelOf, starsFireLevel } from '../core/audioRules.js';
@@ -225,6 +226,7 @@ export class StarsScene extends Phaser.Scene {
     if (progress > 1) {
       for (const s of f.swans) s.destroy();
       f.swans = null; // flown: never again
+      if (!this.signoff) this.signoff = addSignoff(this, { stay: true, delayMs: SIGNOFF.endDelayMs, depth: DEPTH.overlay + 2 }); // the sign-off, to close
       return;
     }
     flockAt(f.path, m, progress, f.flock);

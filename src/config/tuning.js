@@ -43,7 +43,9 @@ export const HUD_ON = false;
 // bottom-left, with "lofi games for the everyday" small beneath (the user, 2026-12-18). It fades in with the opening and out on the first tap.
 export const SIGNOFF = { lines: ['Chalantify! -we care-', 'lofi games for the everyday'], fontFamily: 'Allura',
   sizes: [22, 22], left: 40, // both small: a side note (the user, 2026-12-18)
-  bottom: 690, gap: 4, alpha: 0.85, glowBlur: 14, inMs: 2500, delayMs: 800 };
+  bottom: 690, gap: 4, alpha: 0.85, glowBlur: 14, inMs: 2500, delayMs: 800,
+  holdMs: 3500, outMs: 2000, endDelayMs: 2500,
+  heart: { size: 13, gap: 6, line: 1.6 } }; // the little heart after "everyday" // the opening: fades out after holdMs; the ending: in endDelayMs after the swans
 
 // The game's name and this pack's (the jam game is the first pack: the user, 2026-12-18).
 export const GAME_TITLE = 'Thrum of the Land';

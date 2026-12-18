@@ -27,6 +27,9 @@ These ideas were deliberately left out to fit the 5-day jam. Revisit them after 
 - The pine needles (a third tinder) and the flower on the worn path: dropped so the jam game ships; bring them back with their cut-outs.
 - Phone polish: the jam build targets desktop browsers first.
 
+## Studio
+- Add the Chalantify website address to the closing sign-off once the site exists (the user, 2026-12-18).
+
 ## Art tools
 - **An art workshop** (the user's idea, 2026-12-18): one place to bring a photo in, restyle it, cut it out, size and place it, and see it in the game, so new art doesn't take a slog of steps across Firefly, cut-out tools and code. Build it after the jam game is finished.
 
