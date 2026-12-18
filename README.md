@@ -1,8 +1,10 @@
-# Thrum of the Land
+# Thrum of the Land: Campfire Pack
+
+By Chalantify Games. Made for the Multiverse School game jam.
 
 A quiet, no-stress, first-person walk through a Rocky Mountain forest at night. Follow a small blue wisp, gather what you find, and learn to build three real campfires: a teepee, a log cabin and a Swedish torch. Then make a cup of mint tea and look up at the autumn sky.
 
-Made for a five-day game jam, in the browser, with [Phaser 3](https://phaser.io). Every painting comes from the maker's own photos, restyled as gouache.
+The first pack of *Thrum of the Land*, made in five days, in the browser, with [Phaser 3](https://phaser.io). Every painting comes from the maker's own photos, restyled as gouache.
 
 ## How to play
 

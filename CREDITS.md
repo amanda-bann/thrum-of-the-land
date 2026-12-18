@@ -1,28 +1,28 @@
 # Credits
 
-Everything in *Thrum of the Land* is listed here: who made it, where it came from, its licence, and whether AI was involved. Add a line **whenever** an asset, library or tool goes into the game, not at the end.
+Everything in *Thrum of the Land: Campfire Pack* is listed here: who made it, where it came from, its licence, and whether AI was involved. Add a line **whenever** an asset, library or tool goes into the game, not at the end.
 
 Status: started 2026-12-16. Painted art and the title font are in; no sound files yet.
 
 ## Made by
 
-- **Design, photography and direction:** [your name or handle]
-- **Code:** written with [Claude Code](https://claude.com/claude-code) (Anthropic's AI coding assistant), directed and playtested by [your name or handle]
+- **Design, photography and direction:** Chalantify Games
+- **Code:** written with [Claude Code](https://claude.com/claude-code) (Anthropic's AI coding assistant), directed and playtested by Chalantify Games
 
 ## Art
 
 | Asset | Made by | How | Licence | Used in |
 |---|---|---|---|---|
-| Scene art (backgrounds and cut-out layers) | [your name] (original photos) | Restyled as gouache with AI: Adobe Firefly using the partner model Google Gemini 3.1 (Nano Banana 2) | My own work | All areas |
-| First clearing (`public/assets/art/a1-clearing*.jpg`) | [your name] (original photo of a campfire ring) | Restyled with Firefly + Gemini 3.1 (matching the forest-edge style key), fire removed with the same model, then cropped, night-graded and firelit in code (`dev/art.html`) | My own work | Area 1, first clearing |
-| Forest edge (`public/assets/art/a1-edge.jpg`) | [your name] (original photo of an autumn forest edge) | Restyled with Firefly + Gemini 3.1 (this is the style key), then cropped and night-graded in code (`dev/art.html`) | My own work | Area 1, where the walk starts |
-| Worn path (`public/assets/art/a1-path.jpg`) | [your name] (original photo IMG_2085, a path through ponderosa pines) | Restyled with Firefly + Gemini 3.1 by me, then cropped and night-graded in code (`dev/art.html`) | My own work | Area 1, worn path |
-| Lichen-hung fir (`public/assets/art/a1-fir.jpg`) | [your name] (original photo IMG_1240, looking up into a lichen-hung fir) | Restyled with Firefly + Gemini 3.1 by me, then cropped and night-graded in code (`dev/art.html`) | My own work | Area 1, lichen-hung fir |
-| Pine glade (`public/assets/art/a1-glade.jpg`) | [your name] (original photo IMG_0711, a pine glade with cones on the ground) | Restyled with Firefly + Gemini 3.1 by me, then cropped and night-graded in code (`dev/art.html`) | My own work | Area 1, pine glade |
-| Stream bed (`public/assets/art/a1-stream.jpg`) | [your name] (original photo IMG_4903, a stream bed) | Restyled with Firefly + Gemini 3.1 by me, then cropped and night-graded in code (`dev/art.html`) | My own work | Area 1, the creek (was the dry stream bed) |
-| Root hollow (`public/assets/art/a1-hollow.jpg`) | [your name] (original photo IMG_2921, boulders and fallen logs) | Restyled with Firefly + Gemini 3.1 by me, then cropped and night-graded in code (`dev/art.html`) | My own work | Area 1, root hollow |
-| Flames (`public/assets/art/flame-1.png` … `flame-9.png`) | [your name] (frames from my own campfire video, first 10 seconds only) | Restyled with Firefly + Gemini 3.1, cut out by me, then trimmed and sized in code (`dev/art.html`; not night-graded) | My own work | The fire, everywhere it burns |
-| First fire pieces (`public/assets/art/tinder-bed.png`, `twig.png`, `cone.png`, `stick.png`, `flint.png`, `shovel.png`, `pail.png`) | [your name] (my own phone photos of each item) | Restyled with Firefly + Gemini 3.1 (stickers painted out of the shovel, logo out of the pail), cut out by me, then trimmed, turned upright (twig, stick), sized and night-graded in code (`dev/art.html`) | My own work | The first fire |
+| Scene art (backgrounds and cut-out layers) | Chalantify Games (original photos) | Restyled as gouache with AI: Adobe Firefly using the partner model Google Gemini 3.1 (Nano Banana 2) | My own work | All areas |
+| First clearing (`public/assets/art/a1-clearing*.jpg`) | Chalantify Games (original photo of a campfire ring) | Restyled with Firefly + Gemini 3.1 (matching the forest-edge style key), fire removed with the same model, then cropped, night-graded and firelit in code (`dev/art.html`) | My own work | Area 1, first clearing |
+| Forest edge (`public/assets/art/a1-edge.jpg`) | Chalantify Games (original photo of an autumn forest edge) | Restyled with Firefly + Gemini 3.1 (this is the style key), then cropped and night-graded in code (`dev/art.html`) | My own work | Area 1, where the walk starts |
+| Worn path (`public/assets/art/a1-path.jpg`) | Chalantify Games (original photo IMG_2085, a path through ponderosa pines) | Restyled with Firefly + Gemini 3.1 by me, then cropped and night-graded in code (`dev/art.html`) | My own work | Area 1, worn path |
+| Lichen-hung fir (`public/assets/art/a1-fir.jpg`) | Chalantify Games (original photo IMG_1240, looking up into a lichen-hung fir) | Restyled with Firefly + Gemini 3.1 by me, then cropped and night-graded in code (`dev/art.html`) | My own work | Area 1, lichen-hung fir |
+| Pine glade (`public/assets/art/a1-glade.jpg`) | Chalantify Games (original photo IMG_0711, a pine glade with cones on the ground) | Restyled with Firefly + Gemini 3.1 by me, then cropped and night-graded in code (`dev/art.html`) | My own work | Area 1, pine glade |
+| Stream bed (`public/assets/art/a1-stream.jpg`) | Chalantify Games (original photo IMG_4903, a stream bed) | Restyled with Firefly + Gemini 3.1 by me, then cropped and night-graded in code (`dev/art.html`) | My own work | Area 1, the creek (was the dry stream bed) |
+| Root hollow (`public/assets/art/a1-hollow.jpg`) | Chalantify Games (original photo IMG_2921, boulders and fallen logs) | Restyled with Firefly + Gemini 3.1 by me, then cropped and night-graded in code (`dev/art.html`) | My own work | Area 1, root hollow |
+| Flames (`public/assets/art/flame-1.png` … `flame-9.png`) | Chalantify Games (frames from my own campfire video, first 10 seconds only) | Restyled with Firefly + Gemini 3.1, cut out by me, then trimmed and sized in code (`dev/art.html`; not night-graded) | My own work | The fire, everywhere it burns |
+| First fire pieces (`public/assets/art/tinder-bed.png`, `twig.png`, `cone.png`, `stick.png`, `flint.png`, `shovel.png`, `pail.png`) | Chalantify Games (my own phone photos of each item) | Restyled with Firefly + Gemini 3.1 (stickers painted out of the shovel, logo out of the pail), cut out by me, then trimmed, turned upright (twig, stick), sized and night-graded in code (`dev/art.html`) | My own work | The first fire |
 | Sky, stars, mist, wisp, fire, fireflies | Made in code | No images | Part of the game's code | Everywhere |
 | The tea's wire crane, stand-in kettle, cup and tea bag tag, the stand-in Swedish torch, the swan's line drawing over Cygnus | Made in code (the swan is a stand-in until the user draws or picks one) | No images | Part of the game's code | The tea and the jam ending |
 
@@ -60,8 +60,8 @@ itch.io asks each project to disclose generative AI by type on its edit page. Ke
 
 - **Graphics:** yes. My own photos restyled with Adobe Firefly using Google Gemini 3.1 (Nano Banana 2). Before release, check that Firefly's and Google's terms allow commercial use of images made with partner models.
 - **Code:** yes. Written with Claude Code.
-- **Sound:** *(decide once the music and sounds are chosen)*
-- **Text and dialogue:** *(decide; the game has very little text)*
+- **Sound:** none in the Campfire Pack yet (no sound files).
+- **Text and dialogue:** yes. The game has only a few short hint lines; they were drafted with Claude Code and approved by Chalantify Games.
 
 ## Inspiration only (nothing used in the game)
 

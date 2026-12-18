@@ -1,7 +1,7 @@
 // One scene class for all four areas: draws the current view from data and
 // handles walking between views, gathering, the wisp, wonders and the clearing.
 import Phaser from 'phaser';
-import { SCREEN, LAYOUT, FADE, RULES, WISP, DEPTH, WALK, HUD_ON } from '../config/tuning.js';
+import { SCREEN, LAYOUT, FADE, RULES, WISP, DEPTH, WALK, HUD_ON, GAME_TITLE, PACK_TITLE } from '../config/tuning.js';
 import { walkKind, walkCamera, arriveCamera } from '../core/walkMotion.js';
 import { TITLE_COLOR } from '../config/palette.js';
 import { WORLD } from '../data/world.js';
@@ -125,9 +125,15 @@ class AreaScene extends Phaser.Scene {
 
   showTitle() {
     const t = LAYOUT.title;
-    this.title = this.add.text(SCREEN.width / 2, t.y, 'Thrum of the Land', {
-      fontSize: `${t.fontSize}px`, fontFamily: `'${t.fontFamily}', sans-serif`, color: TITLE_COLOR,
-    }).setLetterSpacing(t.letterSpacing).setShadow(0, 0, TITLE_COLOR, t.glowBlur, false, true).setOrigin(0.5).setAlpha(0).setDepth(DEPTH.wonders);
+    // The title, and beneath it the pack's name (the jam game is the Campfire Pack: the user, 2026-12-18).
+    const line = (text, y, size, spacing) => this.add.text(SCREEN.width / 2, y, text, {
+      fontSize: `${size}px`, fontFamily: `'${t.fontFamily}', sans-serif`, color: TITLE_COLOR,
+    }).setLetterSpacing(spacing).setShadow(0, 0, TITLE_COLOR, t.glowBlur, false, true).setOrigin(0.5);
+    const s = t.subtitle;
+    this.title = this.add.container(0, 0, [
+      line(GAME_TITLE, t.y, t.fontSize, t.letterSpacing),
+      line(PACK_TITLE, t.y + s.dy, s.fontSize, s.letterSpacing).setAlpha(s.alpha),
+    ]).setAlpha(0).setDepth(DEPTH.wonders);
     this.tweens.add({ targets: this.title, alpha: t.alpha, duration: t.inMs });
     this.time.delayedCall(FADE.openingTitleHoldMs, () => this.fadeTitle());
   }

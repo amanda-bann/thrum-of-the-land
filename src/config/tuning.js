@@ -39,6 +39,10 @@ export const WALK = { zoom: 0.08, ms: 900, fadeShare: 0.45, arriveZoom: 0.03, ar
 // sound yet; it only confused players (the user, 2026-12-18). Turn on again once those exist.
 export const HUD_ON = false;
 
+// The game's name and this pack's (the jam game is the first pack: the user, 2026-12-18).
+export const GAME_TITLE = 'Thrum of the Land';
+export const PACK_TITLE = 'Campfire Pack';
+
 export const LAYOUT = {
   horizonY: 430, // where the ground starts
   // Baselines for grey silhouette layers (bushes and rocks sit on these; trunks rise from them).
@@ -82,7 +86,8 @@ export const LAYOUT = {
   viewLabel: { x: 12, y: 708, fontSize: 12 }, // bottom-left internal view name (y is the baseline area)
   // The opening title: Josefin Sans, letter-spaced, full brightness with a soft glow, "like glow in the dark"
   // (the user's picks, 2026-12-17). letterSpacing is in px; glowBlur is the glow's blur in px.
-  title: { y: 640, fontSize: 40, alpha: 1, inMs: 1200, fontFamily: 'Josefin Sans', letterSpacing: 5, glowBlur: 18, fontWaitMs: 2000 },
+  title: { y: 625, fontSize: 40, alpha: 1, inMs: 1200, fontFamily: 'Josefin Sans', letterSpacing: 5, glowBlur: 18, fontWaitMs: 2000,
+    subtitle: { dy: 42, fontSize: 20, letterSpacing: 6, alpha: 0.85 } }, // "Campfire Pack", smaller, under the title
   barrierBars: 4, // the locked exit: a dark block with this many branch bars across it
   itemFlyMs: 450, // a gathered item flies to the satchel icon (or, with HUD_ON false, lifts and fades where it lay)
   itemLiftPx: 40,

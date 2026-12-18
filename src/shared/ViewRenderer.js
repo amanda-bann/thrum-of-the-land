@@ -126,10 +126,13 @@ export function renderView(scene, spec) {
     }
   }
 
-  const vl = LAYOUT.viewLabel;
-  addExit(scene.add.text(vl.x, vl.y, spec.view.label ?? spec.view.id, {
-    fontSize: `${vl.fontSize}px`, color: GREY.dimText,
-  }).setOrigin(0, 1));
+  // The view's name in the corner: a greybox aid, shown only while developing (not in the shipped game).
+  if (import.meta.env?.DEV) {
+    const vl = LAYOUT.viewLabel;
+    addExit(scene.add.text(vl.x, vl.y, spec.view.label ?? spec.view.id, {
+      fontSize: `${vl.fontSize}px`, color: GREY.dimText,
+    }).setOrigin(0, 1));
+  }
 
   return { root, itemNodes, art, chrome, fireView };
 }

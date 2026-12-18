@@ -23,7 +23,7 @@ export const WORLD = {
     // ---------- Area 1: dark edge. Loop path-fir-glade. Dead ends: stream (flint, hatchet), hollow (straight sticks). ----------
     'a1-edge': view('a1-edge', 1, 'forest edge', { forward: 'a1-path' },
       [T('far', 160, 50), T('far', 880, 60), T('mid', 330, 90), T('mid', 900, 110), B('mid', 740, 140, 60), B('near', 150, 220, 90)],
-      { items: [item('a1-grass', 'tinder', 'dry grass', 560, 655, { art: 'tinder-bed' })],
+      { items: [item('a1-grass', 'tinder', 'dry grass', 250, 650, { art: 'tinder-bed' })],
         // Painted art: the style-key forest edge. The way forward sits on the painted path, right of centre,
         // and the wisp waits on it, at the top of the exit (the user's call, 2026-12-17).
         art: { key: 'a1-edge', exits: { forward: { x: 860, y: 400, w: 150, h: 200 } }, wisp: { x: 935, y: 430 } } }),
