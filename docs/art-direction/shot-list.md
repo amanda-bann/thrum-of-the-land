@@ -115,6 +115,11 @@ The tables below track what's done, with each item's file name.
 | [ ] | Kindling: the pale forked branch (`IMG_5742`), laid fork down | `kindling-2.png` | Leans into the teepee |
 | [ ] | Kindling: the forked stick with the broken end (`IMG_5755`) | `kindling-3.png` | Leans into the teepee |
 | [ ] | The long crooked stick (`IMG_5763`), beads painted out | `stir-stick.png` | The stirring stick for putting the fire out |
+| [ ] | Straight, forearm-length sticks | `cabin-stick.png` | The log cabin's layers |
+| [ ] | A thick log standing on end (new photo) | `torch-log.png` | The Swedish torch |
+| [ ] | Your hatchet (new photo) | `hatchet.png` | Splits the torch's log |
+| [ ] | A spool of twine (new photo) | `twine.png` | Binds the torch's four pieces |
+| [ ] | Your kettle or teapot (new photo) | `kettle.png` | The tea |
 | [x] | Flint, or a dark glassy stone | `flint.png` | The spark step |
 | [x] | A shovel, standing up, blade down | `shovel.png` | Stands in the painting's dirt for putting the fire out (no dirt pile needed) |
 | [x] | A pail of water (the bucket in `IMG_5764` for now) | `pail.png` | Putting the fire out |
