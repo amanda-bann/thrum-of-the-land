@@ -35,13 +35,20 @@ Steps, in the user's words:
 - Not put out: the game ends beside it.
 - The **hatchet** is found at the **dry stream bed** (a dead end). It's a tool: it stays in the satchel and is never used up. Safe use is a hint line, not a step.
 
+**Changed 2026-12-18 (user):** the log is split into **four even-ish pieces**: two cuts that cross in the middle of the top (a cross), each about three-quarters down. Then the pieces are **bound together with twine** (a step: tap to tie it; drawn twine until the user's photo of a spool of twine arrives, `twine.png`).
+
 ## 4. The tea
 - A kettle (or teapot) with **a tea bag already in it, its tag hanging out**. Plain water; nothing to gather.
 - It hangs on **a black wire hook** (drawn in code) that you swing over the torch.
 - Steam rises; then pour and drink. Calm, can't fail, never boils over.
 
+**Changed 2026-12-18 (user):**
+- The tea bag's tag is **light mint green with a little mint leaf** on it; the tea pours **light green** (mint tea).
+- After the water heats, **swing the hook back away from the fire** before you can take the kettle off (it's hot). Steps: hang, swing over, heat, swing back, pour, drink.
+- **Drinking:** the mug comes up to you and **stays in view at the bottom of the screen**, just its rim and the steaming green tea, as if you're holding it. Then you look up from the fire to the stars (below).
+
 ## 5. The ending: the stars
-- After the tea, the view drifts up from the firelit clearing into the night sky.
+- After the tea, the view drifts up from the firelit clearing into the night sky, **the held mug's rim and steam staying at the bottom of the view** with the fire's glow.
 - **Cygnus, the Northern Cross,** placed as it really sits, with **a swan drawn around its stars** as a soft outline, so it reads as a swan, not a cross. The user may draw or supply the swan; otherwise a code-drawn line drawing stands in.
 - **The real stars around it**, as the sky looks on an autumn evening near the Canadian border (Lyra with Vega, Aquila with Altair, the Milky Way's band, fainter field stars), from a public-domain star catalogue (credited). No names on screen.
 - The quiet moment: the fire crackling, "ready for the next adventure". The old star ending (the stag) waits for after the jam.
