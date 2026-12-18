@@ -37,7 +37,7 @@
 // start partway through.
 import Phaser from 'phaser';
 import { FIRE, RULES, FADE, SCREEN, LAYOUT, DEPTH, PUT_OUT } from '../config/tuning.js';
-import { GREY, AREA_TINT, ROLE_COLOR, FIRE_UI, TWINE_COLOR } from '../config/palette.js';
+import { GREY, AREA_TINT, ROLE_COLOR, FIRE_UI, TWINE_COLOR, WISP_COLOR, FIRE_LIGHT } from '../config/palette.js';
 import { createFire, tap, holdStart, holdEnd, tick, stepKind } from '../core/fireRules.js';
 import { createPutOut, putOutTap, putOutHoldStart, putOutHoldEnd, putOutTick, heatOf } from '../core/putOutRules.js';
 import { fireLook } from '../core/fireLook.js';
@@ -198,6 +198,11 @@ export class FireScene extends Phaser.Scene {
     this.flint = this.textures.exists(FIRE_PIECE.flint)
       ? this.add.image(fp.x, fp.y, FIRE_PIECE.flint).setScale(fv.artS).setDepth(d + 2)
       : this.add.ellipse(fp.x, fp.y, fl.w * fv.s, fl.h * fv.s, ROLE_COLOR.flint).setDepth(d + 2);
+    // A soft wisp-blue outline, breathing slowly, so the flint stands out in the tinder (WebGL; plain on canvas).
+    if (this.flint.preFX) {
+      const g = this.flint.preFX.addGlow(WISP_COLOR, fl.glow.outer, 0, false, 0.1, fl.glow.distance);
+      this.tweens.add({ targets: g, outerStrength: fl.glow.outer * (1 - fl.glow.pulse), duration: fl.glow.pulseMs, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    }
     const b = FIRE.layout.sparkBar;
     this.sparkUi = this.add.container(0, 0).setDepth(DEPTH.overlay);
     this.sparkUi.add(this.add.rectangle(b.x, b.y, b.w, b.h, FIRE_UI.bar).setOrigin(0));
@@ -422,6 +427,7 @@ export class FireScene extends Phaser.Scene {
     const step = f.step;
     const ok = tap(f, FIRE, on);
     if (step === 'spark') {
+      this.strikeSparks(ok);
       if (ok) this.caught(); else this.fizzle();
     }
     if (step === 'split') this.splitFeedback();
@@ -613,6 +619,25 @@ export class FireScene extends Phaser.Scene {
   }
 
   caught() { this.fireView.caught(); }
+
+  // The strike: bright sparks fly off the flint's top. On a catch, a few of them arc down into the tinder where the
+  // ember starts; the rest wink out in the air.
+  strikeSparks(ok) {
+    const k = V.strike, s = this.fireView.s;
+    const top = { x: this.flint.x, y: this.flint.y - this.flint.displayHeight * 0.4 };
+    const ember = { x: this.ring.x, y: this.fireView.emberY };
+    for (let i = 0; i < k.count; i++) {
+      const dot = this.add.circle(top.x, top.y, k.radius * s * Phaser.Math.FloatBetween(0.6, 1.1), FIRE_LIGHT.heart).setDepth(DEPTH.wonders);
+      const lands = ok && i < k.catchCount;
+      const tx = lands ? ember.x + Phaser.Math.FloatBetween(-8, 8) * s : top.x + Phaser.Math.FloatBetween(-1, 1) * k.sidePx * s;
+      const ty = lands ? ember.y : top.y - Phaser.Math.FloatBetween(0.4, 1) * k.upPx * s;
+      this.tweens.add({
+        targets: dot, x: tx, y: ty, alpha: lands ? 1 : 0, scale: lands ? 0.6 : 0.2,
+        duration: k.riseMs * Phaser.Math.FloatBetween(0.7, 1.2), ease: lands ? 'Quad.easeIn' : 'Quad.easeOut',
+        onComplete: () => dot.destroy(),
+      });
+    }
+  }
 
   dimmed() { this.fireView.dimmed(); }
 

@@ -192,9 +192,11 @@ export const FIRE = {
     teepee: { h: 120, spread: 80, stickW: 7, baseDy: 14 }, // each stick leans from the bed to the apex
     ghostAlpha: 0.35, // the faint "next thing goes here" outline
     ghostPulseMs: 900,
-    // The flint right by the tinder you're sparking, just beside the pine cone (the user, 2026-12-18), in ring units
-    // (FireView.at); on the Swedish torch, beside the tinder in the crack at the top of the log.
-    flint: { dx: 56, dy: 20, w: 70, h: 44, torch: { dx: 15, dy: -73 } }, // torch: resting on the log top by the tuft
+    // The flint in the middle of the tinder, just left of the pine cone, where you strike it (the user, 2026-12-18), in
+    // ring units (FireView.at); on the Swedish torch, resting on the log top by the tuft. A soft wisp-blue outline
+    // (glow: outer strength, distance) makes it stand out. Each strike throws sparks off its top (strike).
+    flint: { dx: 4, dy: 12, w: 70, h: 44, torch: { dx: 15, dy: -73 }, glow: { outer: 3, distance: 14, pulse: 0.35, pulseMs: 1400 } },
+    strike: { count: 9, radius: 3, riseMs: 520, upPx: 55, sidePx: 40, catchCount: 4 }, // sparks off the flint's top; on a catch, catchCount land in the tinder
     sparkGlow: { radius: 24, alpha: 0.35 },
     fizzle: { count: 7, radius: 4, spreadPx: 60, riseMs: 550 },
     ember: { dy: -6, radius: 12, minAlpha: 0.25, glowRadius: 48, glowAlpha: 0.35, glowGrow: 0.6, dimAlpha: 0.15, dimMs: 700 },
