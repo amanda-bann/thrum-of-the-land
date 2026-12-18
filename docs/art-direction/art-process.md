@@ -32,6 +32,14 @@ The art comes from **the user's own outdoor photos**, restyled by AI to look lik
 - **itch.io AI disclosure:** fill in the AI disclosure section on the project's edit page (Graphics). Untagged pages are left out of search.
 - **Check the jam's own rules** (and the class's) on AI art before submitting. Some jams ban it, others only require saying so in the description.
 
+## From phone to Firefly (2026-12-17)
+
+1. Copy the phone photos (mostly iPhone HEIC) into `raw-art/photos/`. Like the rest of `raw-art/`, they stay out of git.
+2. Run `tools/photos/convert.sh`. It uses macOS's built-in `sips` to save a full-size PNG of each photo in `raw-art/photos/converted/`, leaving the originals untouched. It skips photos already converted, so run it again after each new batch. Videos are left alone.
+3. Restyle the PNGs in Firefly (see "Style recipe").
+
+The first batch (62 photos) was checked on 2026-12-17: none of the PNGs carried GPS coordinates. Camera details and dates are still embedded.
+
 ## From painting to game (built 2026-12-16)
 
 1. The painting goes in `raw-art/` and gets an entry in `tools/art/manifest.js`: which file, a 16:9 crop (in source pixels) and, for a fire clearing, where the firelight centres.
