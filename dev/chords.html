@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chord bed listening page (dev only)</title>
+    <style>
+      body { margin: 0; padding: 24px; background: #0b1213; color: #d8e2dc; font: 17px/1.5 system-ui, sans-serif; max-width: 640px; }
+      h1 { font-size: 22px; margin: 0 0 6px; }
+      .opt { border: 1px solid #2a3a3b; border-radius: 10px; padding: 16px; margin: 16px 0; }
+      .opt.playing { border-color: #8fcb7e; }
+      button { font: inherit; padding: 10px 18px; border-radius: 8px; border: 0; background: #2a3a3b; color: #fff; margin-right: 8px; }
+      .opt.playing button.play { background: #8fcb7e; color: #0b1213; }
+      label { display: block; margin-top: 12px; }
+      input[type=range] { width: 100%; }
+      .now { color: #8fcb7e; min-height: 1.5em; }
+      small { color: #8a9a96; }
+    </style>
+  </head>
+  <body>
+    <h1>The chord bed: two options</h1>
+    <small>Made live in the browser (no files). Headphones or a phone speaker turned up a little. Tap one to play it; tap Stop to stop. Each loops until stopped.</small>
+
+    <div class="opt" id="opt-d">
+      <b>A. D major, a little mysterious</b><br />
+      <small>Dmaj9 → Gmaj7#11 (the lifted note), with a Bm7 shadow now and then.</small>
+      <div class="now"></div>
+      <button class="play">Play A</button>
+    </div>
+
+    <div class="opt" id="opt-c">
+      <b>B. C major to F major, plain campfire</b><br />
+      <small>C → F, simple and warm.</small>
+      <div class="now"></div>
+      <button class="play">Play B</button>
+    </div>
+
+    <button id="stop">Stop</button>
+
+    <label>Seconds per chord: <span id="secV"></span><input id="sec" type="range" min="8" max="40" value="20" /></label>
+    <label>Darker ↔ brighter: <span id="cutV"></span><input id="cut" type="range" min="300" max="2000" value="800" /></label>
+    <label>Volume<input id="vol" type="range" min="0" max="100" value="60" /></label>
+
+    <script type="module" src="/dev/chords.js"></script>
+  </body>
+</html>

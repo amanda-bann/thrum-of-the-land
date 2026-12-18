@@ -145,7 +145,9 @@ Browser, built in Phaser 3 and uploaded to itch.io as an HTML5 zip. It must work
 - **The view:** node-based 2D first person in an "animated movie" style. Each view is built from 3–5 layered silhouettes (far trees, mid trees, foreground ferns and rocks) with slight parallax drift. Layers are reused and rearranged across about 22–28 views.
 - **Art:** the user's own outdoor photos, restyled by AI as gouache and cut into layers (trees, ferns, rocks, the stag); see `docs/art-direction/art-process.md` (decided 2026-12-16). Code adds the fog, glow, wisp, fireflies, sparks, colour and light shifts per area, and fades between views.
 - **HUD:** three **skill marks** (flame, shelter, footprint) that light up as each skill is learned, a **satchel** icon (see above) and a **mute button**. Nothing else.
-- **Sound:** forest ambience (wind, crickets, crackle) throughout, then the star music at the end.
+- **Sound:** forest ambience (wind, crackle) throughout, then the star music at the end.
+  - **Decided 2026-12-18:** a quiet bed of a couple of major chords throughout, made live in the browser (cozy, a little mysterious; the user picks the chords on `/dev/chords.html`); night wind in the pines; the fire's crackle rising and falling with the fire; a creek and the fire crackle from the user's own videos; now and then a distant **great horned owl** (native to Montana). **No crickets** (autumn at altitude).
+  - **Only public domain (CC0) or our own sounds:** the GitHub repo is public, so nothing whose licence forbids sharing the raw files (no Sonniss, no BBC, no CC-BY-NC). Every sound goes in CREDITS.md in the same commit.
 
 ## Art direction (palette v2 chosen 2026-12-16, may be refined further)
 **Palette v2: "Mood board at night."** The mood board's colours (`docs/art-direction/thrum-design-notes.md`) stretched into a night-time ladder: darker shades of Deep forest for the near layers, Night sky glowing at the horizon, Dusk blue for mist and stars, and a blue wisp, so the only warm light at night is fire. Reference: option C and wisp W3 on the palette v2 board.
