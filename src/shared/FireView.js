@@ -38,7 +38,13 @@ const TAU = Math.PI * 2;
 const TEX_FLAME = 'fire-flame-standin';
 
 // Which cut-out each piece uses (viewArt.js FIRE_PIECE).
-const ART = { tinder: FIRE_PIECE.tinderBed, kindling: [FIRE_PIECE.twig, FIRE_PIECE.cone, FIRE_PIECE.twig], fuel: FIRE_PIECE.stick };
+// The cone lies in the tinder bed; the kindling is the bigger sticks, each leaning into the cone (the user's call,
+// 2026-12-18). A kindling stick without its cut-out yet uses the twig.
+const ART = {
+  tinder: FIRE_PIECE.tinderBed, cone: FIRE_PIECE.cone,
+  kindling: [FIRE_PIECE.kindling1, FIRE_PIECE.kindling2, FIRE_PIECE.kindling3], kindlingFallback: FIRE_PIECE.twig,
+  fuel: FIRE_PIECE.stick,
+};
 
 // A soft white teardrop, tip up, like the wisp's but taller: stacked layers so the edge is soft.
 function ensureFlameTexture(scene) {
@@ -101,11 +107,14 @@ export class FireView {
   add(obj) { this.root.add(obj); return obj; }
   at(dx, dy) { return { x: this.ring.x + dx * this.s, y: this.ring.y + dy * this.s }; }
 
-  // A leaning stick from (bx, by) to (ax, ay): the cut-out if it exists, else a grey line.
+  // A leaning stick from (bx, by) to (ax, ay): the cut-out if it exists, else a grey line. A cut-out (standing
+  // upright) is turned to lean and sized to reach a little past the apex, so every stick meets in the cone
+  // whatever its shape.
   stickPiece(key, bx, by, ax, ay, width, color) {
     if (key && this.has(key)) {
-      const img = this.scene.add.image(bx, by, key).setOrigin(0.5, 1).setScale(this.artS);
-      if (key !== FIRE_PIECE.cone) img.setRotation(Math.atan2(ay - by, ax - bx) + Math.PI / 2); // cut-outs stand upright
+      const img = this.scene.add.image(bx, by, key).setOrigin(0.5, 1);
+      img.setScale((Math.hypot(ax - bx, ay - by) * R.stickReach) / img.height);
+      img.setRotation(Math.atan2(ay - by, ax - bx) + Math.PI / 2);
       return this.add(img);
     }
     return this.add(this.scene.add.graphics().lineStyle(width, color, 1).lineBetween(bx, by, ax, ay));
@@ -123,6 +132,10 @@ export class FireView {
     this.tinder = this.has(ART.tinder)
       ? this.add(scene.add.image(ring.x, this.bedY, ART.tinder).setScale(this.artS))
       : this.tinderStandIn ? this.add(scene.add.ellipse(ring.x, this.bedY, tb.w * s, tb.h * s, ROLE_COLOR.tinder)) : null;
+    // The pine cone lies in the tinder bed, laid with it.
+    this.tinderCone = this.has(ART.cone)
+      ? this.add(scene.add.image(ring.x + tb.cone.dx * s, this.bedY + tb.cone.dy * s, ART.cone).setScale(this.artS))
+      : null;
 
     // The ember glows in the tinder, under the flames.
     const em = V.ember;
@@ -136,7 +149,8 @@ export class FireView {
 
     this.sticks = [];
     for (let i = 0; i < FIRE.kindlingTaps; i++) {
-      const key = ART.kindling[i % ART.kindling.length];
+      const want = ART.kindling[i % ART.kindling.length];
+      const key = this.has(want) ? want : ART.kindlingFallback;
       this.sticks.push(this.stickPiece(key, this.kindlingBase(i), this.stickBaseY, this.apex.x, this.apex.y, tp.stickW * s, ROLE_COLOR.kindling));
     }
     const fu = R.fuel;
@@ -267,6 +281,7 @@ export class FireView {
   refresh() {
     const L = this.look;
     this.tinder?.setVisible(L.tinder || this.ghostTinder).setAlpha(L.tinder ? 1 : V.ghostAlpha);
+    this.tinderCone?.setVisible(L.tinder);
     this.piecesLeft = null; // update() re-applies the burn-down
     this.sticks.forEach((p, i) => p.setVisible(i < L.kindling));
     this.fuelSticks.forEach((p, i) => p.setVisible(i < L.fuel));
@@ -308,6 +323,7 @@ export class FireView {
     if (left !== this.piecesLeft) {
       this.piecesLeft = left;
       this.tinder?.setAlpha((this.look.tinder ? 1 : V.ghostAlpha) * left);
+      this.tinderCone?.setAlpha(left);
       for (const p of this.sticks) p.setAlpha(left);
       for (const p of this.fuelSticks) p.setAlpha(left);
     }

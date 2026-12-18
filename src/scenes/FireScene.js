@@ -204,8 +204,15 @@ export class FireScene extends Phaser.Scene {
     }
     this.shovelScale = this.shovel.scale;
     this.blade = dp;
-    // The tap area sits over the shovel's middle, not its foot.
-    const shovelMid = { x: dp.x + (Math.sin(a) * sh.len * s) / 2, y: dp.y - (Math.cos(a) * sh.len * s) / 2 };
+    // The tap area sits over the shovel's middle, not its foot. A cut-out's area covers its whole height (it was
+    // made bigger on 2026-12-18), at least as wide as the hit setting.
+    const cut = this.shovel instanceof Phaser.GameObjects.Image;
+    const shovelMid = cut
+      ? { x: dp.x, y: dp.y - this.shovel.displayHeight / 2 }
+      : { x: dp.x + (Math.sin(a) * sh.len * s) / 2, y: dp.y - (Math.cos(a) * sh.len * s) / 2 };
+    const shovelHit = cut
+      ? { hit: { w: L.shovel.hit.w, h: Math.max(L.shovel.hit.h, this.shovel.displayHeight / s) } }
+      : L.shovel;
 
     // The pail: a cut-out, or a grey bucket with its handle. It tips toward the fire to pour.
     const pp = fv.at(L.pail.dx, L.pail.dy);
@@ -226,13 +233,14 @@ export class FireScene extends Phaser.Scene {
     // hold step still starts the hold: see putOutDown).
     const hit = (at, cfg, tool) => this.add.zone(at.x, at.y, cfg.hit.w * s, cfg.hit.h * s).setDepth(d + 3)
       .setInteractive({ useHandCursor: true }).on('pointerdown', (ptr) => this.putOutDown(ptr, tool));
-    hit(shovelMid, L.shovel, 'dirt');
+    hit(shovelMid, shovelHit, 'dirt');
     hit(pp, L.pail, 'pail');
 
     // The stirring stick: its tip circles in the ash while you hold (a cut-out stick or a grey one).
     const st = PV.stir;
-    this.stirStick = this.textures.exists(FIRE_PIECE.stick)
-      ? this.add.image(0, 0, FIRE_PIECE.stick).setScale(fv.artS)
+    const stirKey = [FIRE_PIECE.stirStick, FIRE_PIECE.stick].find((k) => this.textures.exists(k)); // its own long stick (user, 2026-12-18)
+    this.stirStick = stirKey
+      ? this.add.image(0, 0, stirKey).setScale(fv.artS)
       : this.add.rectangle(0, 0, st.w * s, st.len * s, ROLE_COLOR.fuel);
     this.stirStick.setOrigin(0.5, 1).setDepth(d + 2).setVisible(false);
     this.stirPhase = 0;

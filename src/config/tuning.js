@@ -128,7 +128,7 @@ export const FIRE = {
   // Fire scene visuals (mini-games engineer). Positions are relative to the ring's centre unless named x/y.
   view: {
     ringStroke: 4,
-    tinderBed: { w: 190, h: 36, dy: 18 },
+    tinderBed: { w: 190, h: 36, dy: 18, cone: { dx: 32, dy: -4 } }, // cone: where the pine cone lies in the bed
     teepee: { h: 120, spread: 80, stickW: 7, baseDy: 14 }, // each stick leans from the bed to the apex
     ghostAlpha: 0.35, // the faint "next thing goes here" outline
     ghostPulseMs: 900,
@@ -157,6 +157,7 @@ export const FIRE = {
     // unless named px. Cut-outs are sized by the prep page for a 520-wide ring, so they scale by ring.w / artRingW.
     ring: {
       artRingW: 520,
+      stickReach: 1.08, // a leaning cut-out stick reaches this share of the way from its base to the apex (a little past it)
       fuel: { slots: [-105, 100, -55, 125, 25], apexDy: -6, stickW: 10, apexSpread: 6 }, // base x of each added stick, in order
       flame: { fullH: 156, w: 108, dy: -4, widthPow: 0.6 }, // 20% bigger (user, 2026-12-17); // fullH at flame 1; width grows as flame^widthPow
       // Two flame layers, each with two slow waves in height and a sway; slow, smooth waves flicker without jitter.

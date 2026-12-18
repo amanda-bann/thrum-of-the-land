@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { gradePixel, gradeImageData } from '../src/art/nightGrade.js';
+import { PIECES } from '../tools/art/manifest.js';
 import { NIGHT_GRADE } from '../src/config/palette.js';
 
 const lum = ([r, g, b]) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
@@ -35,4 +36,21 @@ test('gradeImageData leaves alpha alone', () => {
   const d = new Uint8ClampedArray([255, 255, 255, 7]);
   gradeImageData(d);
   assert.deepEqual([...d], [87, 112, 111, 7]);
+});
+
+test('lift brings a graded piece part way back toward its own colour, alpha untouched', () => {
+  const orig = new Uint8ClampedArray([200, 180, 160, 128]);
+  const full = Uint8ClampedArray.from(orig); gradeImageData(full);
+  const half = Uint8ClampedArray.from(orig); gradeImageData(half, NIGHT_GRADE, 0.5);
+  for (let i = 0; i < 3; i++) assert.ok(Math.abs(half[i] - (full[i] + orig[i]) / 2) <= 1, `channel ${i}`);
+  assert.equal(half[3], 128);
+  const none = Uint8ClampedArray.from(orig); gradeImageData(none, NIGHT_GRADE, 0);
+  assert.deepEqual(none, full);
+});
+
+test('only the shovel is lifted, and by a share between 0 and 1', () => {
+  for (const [k, p] of Object.entries(PIECES)) {
+    if (k === 'shovel') assert.ok(p.lift > 0 && p.lift < 1);
+    else assert.equal(p.lift, undefined, k);
+  }
 });

@@ -26,7 +26,7 @@ test('fitHeight keeps the aspect', () => {
 });
 
 test('every piece has a cut-out source, a height and a grade flag', () => {
-  const keys = ['tinder-bed', 'twig', 'cone', 'stick', 'flint', 'shovel', 'pail', ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `flame-${n}`)];
+  const keys = ['tinder-bed', 'twig', 'cone', 'stick', 'kindling-1', 'kindling-2', 'kindling-3', 'stir-stick', 'flint', 'shovel', 'pail', ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `flame-${n}`)];
   for (const k of keys) {
     const p = PIECES[k];
     assert.ok(p, k);
@@ -55,6 +55,7 @@ test('longAxisAngle of a fully transparent image is null', () => {
   assert.equal(longAxisAngle(new Uint8ClampedArray(4 * 3 * 4), 4, 3), null);
 });
 
-test('the twig and stick are turned upright; nothing else is', () => {
-  for (const [k, p] of Object.entries(PIECES)) assert.equal(!!p.upright, k === 'twig' || k === 'stick', k);
+test('the long pieces are turned upright; nothing else is', () => {
+  const long = ['twig', 'stick', 'kindling-1', 'kindling-2', 'kindling-3', 'stir-stick'];
+  for (const [k, p] of Object.entries(PIECES)) assert.equal(!!p.upright, long.includes(k), k);
 });

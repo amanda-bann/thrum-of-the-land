@@ -25,10 +25,12 @@ export function gradePixel(r, g, b, grade = NIGHT_GRADE) {
 }
 
 // Grades RGBA pixel data in place; alpha is left alone.
-export function gradeImageData(data, grade = NIGHT_GRADE) {
+// lift (0..1): how far each pixel comes back from its graded colour toward its own, so a piece can stand out
+// against the night painting (the shovel: the user's call, 2026-12-18). 0 is the full grade.
+export function gradeImageData(data, grade = NIGHT_GRADE, lift = 0) {
   for (let i = 0; i < data.length; i += 4) {
     const [r, g, b] = gradePixel(data[i], data[i + 1], data[i + 2], grade);
-    data[i] = r; data[i + 1] = g; data[i + 2] = b;
+    data[i] = r + (data[i] - r) * lift; data[i + 1] = g + (data[i + 1] - g) * lift; data[i + 2] = b + (data[i + 2] - b) * lift;
   }
 }
 

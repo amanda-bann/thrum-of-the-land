@@ -107,13 +107,17 @@ The tables below track what's done, with each item's file name.
 
 | Done | What | File name | Notes |
 |---|---|---|---|
-| [ ] | A tinder bed: a small loose pile of the three tinders below (dried leaves for now, not needles) | `tinder-bed.png` | Sits in the ring at the first step |
-| [ ] | A bundle of twigs | `twig.png` | Kindling |
-| [ ] | One old pine cone (ponderosa, `IMG_6281`, for now) | `cone.png` | Kindling. Also shows as you gather it |
-| [ ] | A larger stick | `stick.png` | Fuel. Also works as the stirring stick |
-| [ ] | Flint, or a dark glassy stone | `flint.png` | The spark step |
-| [ ] | A shovel, standing up, blade down | `shovel.png` | Stands in the painting's dirt for putting the fire out (no dirt pile needed) |
-| [ ] | A pail of water (the bucket in `IMG_5764` for now) | `pail.png` | Putting the fire out |
+| [x] | A tinder bed: a small loose pile of the three tinders below (dried leaves for now, not needles) | `tinder-bed.png` | Sits in the ring at the first step |
+| [x] | A bundle of twigs | `twig.png` | Kindling |
+| [x] | One old pine cone (ponderosa, `IMG_6281`, for now) | `cone.png` | Lies in the tinder bed (2026-12-18). Also shows as you gather it |
+| [x] | A larger stick (`IMG_5761`) | `stick.png` | Fuel, for now (a log later) |
+| [ ] | Kindling: the straight, thicker stick (`IMG_5756`) | `kindling-1.png` | Leans into the teepee. The game sizes it to reach the top |
+| [ ] | Kindling: the pale forked branch (`IMG_5742`), laid fork down | `kindling-2.png` | Leans into the teepee |
+| [ ] | Kindling: the forked stick with the broken end (`IMG_5755`) | `kindling-3.png` | Leans into the teepee |
+| [ ] | The long crooked stick (`IMG_5763`), beads painted out | `stir-stick.png` | The stirring stick for putting the fire out |
+| [x] | Flint, or a dark glassy stone | `flint.png` | The spark step |
+| [x] | A shovel, standing up, blade down | `shovel.png` | Stands in the painting's dirt for putting the fire out (no dirt pile needed) |
+| [x] | A pail of water (the bucket in `IMG_5764` for now) | `pail.png` | Putting the fire out |
 | [x] | Your 6 flame frames, restyled | `flame-1.png` … `flame-6.png` | Which frame is which: `art-process.md`, "Flame frames" |
 | [ ] | 3 in-between flames (2.5, 3.5, 4.5 s), restyled | `flame-7.png` `flame-8.png` `flame-9.png` | Copies ready in `raw-art/flame-picks/`. Smoother changes between flames |
 

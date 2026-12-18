@@ -134,7 +134,7 @@ function pieceImage(img, entry) {
   x.drawImage(src, box.x, box.y, box.w, box.h, 0, 0, size.w, size.h);
   if (entry.grade) {
     const d = x.getImageData(0, 0, size.w, size.h);
-    gradeImageData(d.data);
+    gradeImageData(d.data, NIGHT_GRADE, entry.lift ?? 0);
     x.putImageData(d, 0, 0);
   }
   return c;
