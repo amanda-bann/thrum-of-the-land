@@ -38,6 +38,7 @@ How the greybox is put together, and the contracts that the scenes and shared mo
 With `npm run dev`, Boot reads URL parameters to jump anywhere: `?start=Fire&kit=1`, `?view=a2-start&skills=flame`, `?start=Ending&curios=1`. See the header of `src/scenes/BootScene.js`. A production build ignores them.
 - `&skills=flame` now means the area 1 fire is **lit and burning**: its clearing has no exits until the fire is put out.
 - `&out=1` (with `skills=flame`): the fire has been put out, so the exits are back.
+- `&flameMs=300`: how long each painted flame frame shows (the front layer gets 1.3x), to compare flame speeds live.
 - `&mode=putOut` (with `start=Fire`): put the fire out instead of building it. It's used only when no mode is passed in.
   - With it, `&step=dirt|water|stir|feel` and `&round=2` start partway through, e.g. `?start=Fire&skills=flame&mode=putOut&step=feel&round=2`.
 

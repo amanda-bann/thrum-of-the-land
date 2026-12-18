@@ -10,7 +10,7 @@
 // The navigation engineer owns this file but must keep these shortcuts working.
 import Phaser from 'phaser';
 import { WORLD } from '../data/world.js';
-import { LAYOUT } from '../config/tuning.js';
+import { LAYOUT, FIRE } from '../config/tuning.js';
 import { createGameState, FIRE_ROLES, markFireLit, markFireOut } from '../core/state.js';
 import { STATE_KEY } from '../shared/gameState.js';
 import { artImages, fireArtImages } from '../shared/viewArt.js';
@@ -57,6 +57,13 @@ function applyDevParams(state, p) {
   for (const s of (p.get('skills') ?? '').split(',').filter(Boolean)) state.skills[s] = true;
   if (state.skills.flame) markFireLit(state, 0);
   if (state.skills.flame && p.get('out')) markFireOut(state);
+  // &flameMs=300: how long each painted flame frame shows (the back layer; the front one is 1.3x), to compare speeds.
+  const flameMs = Number(p.get('flameMs'));
+  if (flameMs > 0) {
+    const [back, front] = FIRE.view.ring.layers;
+    back.frameMs = flameMs;
+    front.frameMs = Math.round(flameMs * 1.3);
+  }
   const kit = Number(p.get('kit') ?? 0);
   for (const r of FIRE_ROLES) state.satchel[r] = Math.max(state.satchel[r], r === 'flint' ? Math.min(kit, 1) : kit);
   if (p.get('curios')) {

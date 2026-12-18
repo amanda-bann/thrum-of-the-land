@@ -152,20 +152,20 @@ export const FIRE = {
     ring: {
       artRingW: 520,
       fuel: { slots: [-105, 100, -55, 125, 25], apexDy: -6, stickW: 10, apexSpread: 6 }, // base x of each added stick, in order
-      flame: { fullH: 130, w: 90, dy: -4, widthPow: 0.6 }, // fullH at flame 1; width grows as flame^widthPow
+      flame: { fullH: 156, w: 108, dy: -4, widthPow: 0.6 }, // 20% bigger (user, 2026-12-17); // fullH at flame 1; width grows as flame^widthPow
       // Two flame layers, each with two slow waves in height and a sway; slow, smooth waves flicker without jitter.
       flameNarrow: 0.5, // a flame gets this share of its height wave narrower, so it breathes
       layerPhase: 0.37, // each flame layer's waves start this far (in cycles) after the one before
       // The whole flame swells and shrinks: two slow, uneven waves in size, height and width together, so it
       // never repeats exactly (the user asked for it, 2026-12-17). [period in s, share of the size].
-      swell: [[2.3, 0.12], [1.1, 0.06]],
+      swell: [[2.3, 0.12], [1.1, 0.06], [0.45, 0.03]], // the quick small one keeps it lively while frames change slowly
       // From one painted frame to the next: the next eases in until inEnd of the frame's time, the current eases
       // out from outStart, overlapping in between; the outgoing one stretches up by `stretch` as it goes and the
       // incoming one grows into place, so the shapes seem to flow (the user asked for a softer handover).
       handover: { inEnd: 0.65, outStart: 0.35, stretch: 0.08 },
       layers: [
-        { waves: [[0.9, 0.05], [0.55, 0.025]], swayDeg: 2.5, swaySec: 1.7, frameMs: 140, alpha: 0.95, scale: 1 },
-        { waves: [[0.75, 0.055], [0.45, 0.025]], swayDeg: 3.5, swaySec: 1.3, frameMs: 180, alpha: 0.8, scale: 0.72 },
+        { waves: [[0.9, 0.05], [0.55, 0.025]], swayDeg: 2.5, swaySec: 1.7, frameMs: 300, alpha: 0.95, scale: 1 },
+        { waves: [[0.75, 0.055], [0.45, 0.025]], swayDeg: 3.5, swaySec: 1.3, frameMs: 390, alpha: 0.8, scale: 0.72 },
       ],
       standIn: { texW: 64, texH: 128, edgeAlpha: 0.85, heartAlpha: 0.95, heartW: 0.55, heartH: 0.66 }, // heart layer size vs the edge layer
       // The stand-in's teardrop texture, made like the wisp's: `layers` stacked outlines of `points` points, each
@@ -217,7 +217,7 @@ export const WISP = {
   hoverNearPixels: 90, // flint hint: hover this far above the item (clear of its tap area)
   // While the fire burns, the wisp keeps out of the flames (playtest 2026-12-17): the flames' box above the ring's
   // centre (flameW x flameH) plus margin (its glow 34 + bob 8, rounded up), and a resting spot left of it.
-  fire: { flameW: 260, flameH: 300, margin: 50, restX: 430, restY: 300 },
+  fire: { flameW: 260, flameH: 340, margin: 50, restX: 430, restY: 300 }, // flameH covers the bigger, swelling flame
   openingRadius: 40, // the big glowing wisp on the black screen (was 6: too small and dim on a phone; user chose 40 in playtest 2026-12-16)
   openingScale: 40 / 12, // its halo, bob and tap area vs the standard wisp, fixed as approved (the standard radius was 12 then)
   // Added by the wisp engineer.
