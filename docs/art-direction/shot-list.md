@@ -36,7 +36,7 @@ Keep the originals in `raw-art/`. Git ignores that folder, so nothing in it goes
 | [ ] | Flint, or a dark glassy stone | `flint.png` | The spark step |
 | [ ] | A shovel, standing up, blade down | `shovel.png` | Stands in the painting's dirt for putting the fire out (no dirt pile needed) |
 | [ ] | A pail of water | `pail.png` | Putting the fire out |
-| [ ] | Your 6 flame frames, restyled | `flame-1.png` … `flame-6.png` | Which frame is which: `art-process.md`, "Flame frames" |
+| [x] | Your 6 flame frames, restyled | `flame-1.png` … `flame-6.png` | Which frame is which: `art-process.md`, "Flame frames" |
 
 ## 2. Things you gather on the walk
 
