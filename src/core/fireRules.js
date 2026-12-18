@@ -6,9 +6,11 @@
 // is a timed tap, 'breath' is press and hold (both of the teepee's blows), 'feed' is a tap per bigger stick.
 // The log cabin adds 'stack' (a tap per straight stick, FIRE.view.cabin.slots) and the Swedish torch 'split' (a tap
 // on the hatchet, then a tap on the log per cut; tap(f, fire, on) says what was tapped) and 'twine' (one tap binds
-// the split pieces together). A type may override
+// the split pieces together). The torch starts with 'stand': its log lies beside the ring and a tap on it ('log')
+// stands it on end in the ring (the user's playtest, 2026-12-18). A type may override
 // kindlingTaps, spark and breath (FIRE.types[type]); its breath's `rounds` is how many catches it needs before it
-// takes (the log cabin struggles for air: each catch short of the last is a 'puff' that brightens the ember).
+// takes (the log cabin struggles for air: each catch short of the last is a 'puff' that brightens the ember; the torch
+// holds a small flame after its first catch and each puff kicks it up, fireLook).
 
 import { extras } from './state.js';
 
@@ -97,12 +99,21 @@ function advance(f) {
   }
 }
 
-// A tap (every step but the breaths). `on` is what was tapped, where it matters: the Swedish torch's split takes a
-// tap on the 'hatchet' first, then one on the 'log' per cut; anything else there is a 'nudge' (nothing happens).
+// A tap (every step but the breaths). `on` is what was tapped, where it matters: the Swedish torch's stand takes a
+// tap on the lying 'log', and its split a tap on the 'hatchet' first, then one on the 'log' per cut; anything else
+// there is a 'nudge' (nothing happens).
 export function tap(f, fire, on) {
   if (f.done) return false;
   switch (stepKind(f.step)) {
     case 'tinder':
+      f.lastEvent = 'placed';
+      advance(f);
+      return true;
+    case 'stand': // the Swedish torch's log, set on end in the ring
+      if (on !== 'log') {
+        f.lastEvent = 'nudge';
+        return false;
+      }
       f.lastEvent = 'placed';
       advance(f);
       return true;

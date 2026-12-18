@@ -10,6 +10,9 @@
 //                                    the pieces burn away. Eases over heatMs; snap: at once (no tween)
 //   view.update(time, delta)         the flicker, sparks and steam (call from the scene's update)
 //   view.caught() / view.dimmed()    the ember's catch flash and its dimming when overblown
+//   view.swellSmoke()                the kindling ember's wisp of smoke swells for a moment (a breath that caught but
+//                                    didn't take yet: the log cabin's puffs)
+//   view.standLog(ms)                the torch's log fades in standing in the ring (the stand step)
 //   view.light                       the firelight share now (eased light x heat), for the firelit painting
 //   view.at(dx, dy)                  a point in today's 280-wide ring units, scaled to this ring (to place the flint,
 //                                    dirt and pail beside it); view.s and view.artS are the grey and cut-out scales
@@ -21,9 +24,12 @@
 // tinderStandIn: false draws no grey tinder shape when there's no cut-out (painted views: the user's call,
 // 2026-12-17, nothing until the photo).
 // type: 'teepee' (default) | 'cabin' | 'torch' (design 2026-12-18, sections 2-3), the fire whose pieces it draws:
-//   cabin  a smaller tinder-and-kindling core inside straight sticks stacked in crossing layers (FIRE.view.cabin):
-//          one cut-out (cabin-stick, else stick, else a grey bar), turned and shortened for the crossways layers
-//   torch  a log standing on end (torch-log, else a grey log), the hatchet's two cuts crossing on its top (four
+//   cabin  a real log cabin seen corner-on (the user's playtest, 2026-12-18): a small tinder-and-kindling core inside
+//          a diamond of logs, two per layer, crossing layer on layer (FIRE.view.cabin, laid out by cabinLogs); one
+//          cut-out (cabin-stick, else stick, else a grey log) turned to each diagonal. The back logs are drawn behind
+//          the core and the front ones in front; each log's end at the side corners is drawn last, in layer order,
+//          so the corners cross the right way round.
+//   torch  a log standing on end once the stand step is done (look.stood; torch-log, else a grey log), the hatchet's two cuts crossing on its top (four
 //          pieces), the twine bound round it, the tinder tuft in the middle of the cross; the ember and flames sit on
 //          its top (FIRE.view.torch)
 //
@@ -35,6 +41,7 @@ import Phaser from 'phaser';
 import { FIRE, DEPTH, GLOW_TEXTURE } from '../config/tuning.js';
 import { GREY, ROLE_COLOR, FIRE_COLOR, FIRE_LIGHT, TWINE_COLOR } from '../config/palette.js';
 import { pickFlames, flameSequence, flameOrderOf, wobbleShare, dyingLook } from '../core/fireLook.js';
+import { cabinLogs } from '../core/cabinLayout.js';
 import { FLAME_KEYS, FIRE_PIECE, pieceScale } from './viewArt.js';
 import { flickerUntilDestroyed } from './flicker.js';
 import { TEX_GLOW, ensureGlowTexture } from './glowTexture.js';
@@ -52,7 +59,9 @@ const ART = {
   tinder: FIRE_PIECE.tinderBed, cone: FIRE_PIECE.cone, twig: FIRE_PIECE.twig,
   kindling: [FIRE_PIECE.kindling1, FIRE_PIECE.kindling2, FIRE_PIECE.kindling3], kindlingFallback: FIRE_PIECE.stick,
   fuel: FIRE_PIECE.stick,
-  cabin: [FIRE_PIECE.cabinStick, FIRE_PIECE.stick], torchLog: FIRE_PIECE.torchLog, twine: FIRE_PIECE.twine,
+  // The cabin's logs: only their own cut-out (the plain stick is a thin twig, too thin stretched into a log: the
+  // drawn log reads better until the user's cabin-stick arrives).
+  cabin: [FIRE_PIECE.cabinStick], torchLog: FIRE_PIECE.torchLog, twine: FIRE_PIECE.twine,
 };
 const CAB = V.cabin;
 const TOR = V.torch;
@@ -89,23 +98,31 @@ export class FireView {
     this.ghost = !!opts.ghost;
     this.tinderStandIn = opts.tinderStandIn !== false;
     this.ghostTinder = this.ghost && opts.ghostTinder !== false; // the faint tinder bed before it's laid (off where a ring marker shows instead)
-    this.look = { tinder: false, kindling: 0, stack: 0, cuts: 0, twine: false, ember: 0, emberOn: false, flame: 0, light: 0, fuel: 0 };
+    this.look = { tinder: false, kindling: 0, stack: 0, cuts: 0, twine: false, stood: true, ember: 0, emberOn: false, flame: 0, light: 0, fuel: 0 };
     this.shown = { flame: 0, light: 0 }; // eased toward the look
     this.heat = { now: 1, target: 1 };
     this.flameClock = 0; // ms of flame motion: runs slower as the fire dies down (dyingLook speed)
     this.settled = 1; // 1, then eases to 0 once the fire is cold: the steam fades, leaving the painting
+    this.smokeSwell = 0; // 0..1: the kindling ember's smoke swelling after a puff (swellSmoke)
     this.destroyed = false;
     this.root = scene.add.container(0, 0).setDepth(opts.depth ?? DEPTH.items);
     opts.parent?.add(this.root); // drawn in the parent's order instead (the walking scene's view container)
     ensureGlowTexture(scene);
 
     // Geometry, as in today's fire scene, around the ring's centre.
-    const tb = V.tinderBed, tp = V.teepee;
+    const tb = V.tinderBed, tp = V.teepee, K = V.kindling;
     this.bedY = ring.y + tb.dy * this.s;
-    this.stickBaseY = this.bedY - tp.baseDy * this.s;
-    // The log cabin's core is a smaller teepee inside the stacked sticks.
-    this.coreK = this.type === 'cabin' ? CAB.coreScale : 1;
-    this.apex = { x: ring.x, y: this.stickBaseY - tp.h * this.coreK * this.s };
+    this.stickBaseY = this.bedY - tp.baseDy * this.s; // the bigger sticks' feet
+    // The log cabin's core is a smaller teepee inside the logs: its tinder pile (coreK) and kindling (kindK) smaller.
+    const cabin = this.type === 'cabin';
+    this.coreK = cabin ? CAB.core.tinder : 1;
+    this.kindK = cabin ? CAB.core.kindling : 1;
+    this.kindSpreadK = cabin ? CAB.core.spread : 1;
+    // The kindling: small sticks with their feet in the grass pile, meeting just above it (the user's playtest).
+    this.kindBaseY = this.bedY - K.baseDy * this.s;
+    this.apex = { x: ring.x, y: this.kindBaseY - K.h * this.kindK * this.s };
+    // The bigger sticks lean to the full teepee's apex.
+    this.fuelApex = { x: ring.x, y: this.stickBaseY - tp.h * this.s };
     this.emberY = this.bedY + V.ember.dy * this.s;
     this.flameY = this.bedY + R.flame.dy * this.s;
     if (this.type === 'torch') {
@@ -144,45 +161,77 @@ export class FireView {
   kindlingBase(i) {
     const n = FIRE.kindlingTaps;
     const t = n === 1 ? 0.5 : i / (n - 1);
-    return this.ring.x + (-V.teepee.spread + t * V.teepee.spread * 2) * this.coreK * this.s;
+    const K = V.kindling;
+    return this.ring.x + (-K.spread + t * K.spread * 2) * this.kindSpreadK * this.s;
   }
 
-  // The log cabin's straight stick in slot i: where it lies and how (FIRE.view.cabin). 'across' lies left to right;
-  // 'cross' points away from you: the same stick turned and shortened (foreshorten), as the ring is seen at a slant.
-  cabinSlot(i) {
-    const sl = CAB.slots[i];
-    const s = this.s;
-    return {
-      x: this.ring.x + (sl.dx ?? 0) * s,
-      y: this.bedY + (sl.dy ?? 0) * s - sl.layer * CAB.layerLift * s,
-      len: CAB.len * s * (sl.dir === 'cross' ? CAB.foreshorten : 1),
-      across: sl.dir === 'across',
-      back: !!sl.back,
-    };
+  // The log cabin's log i on screen: its two ends (a at the side corner, b at the back or front corner) and thickness.
+  cabinLog(i) {
+    const l = this.cabinLayout[i];
+    const P = (p) => ({ x: this.ring.x + p.x * this.s, y: this.ring.y + p.y * this.s });
+    return { a: P(l.a), b: P(l.b), w: l.w * this.s, back: l.back, layer: l.layer };
   }
 
-  // One straight stick in a slot: the cut-out (prepared upright) laid across or turned to point away, keeping its
-  // thickness, or a grey bar.
-  cabinStick(i) {
-    const p = this.cabinSlot(i);
+  // The four corners of log i's stretch from t0 to t1 of the way from its a end to its b end.
+  cabinQuad(i, t0, t1) {
+    const { a, b, w } = this.cabinLog(i);
+    const len = Math.hypot(b.x - a.x, b.y - a.y);
+    const nx = (-(b.y - a.y) / len) * (w / 2), ny = ((b.x - a.x) / len) * (w / 2);
+    const at = (t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+    const p = at(t0), q = at(t1);
+    return [{ x: p.x + nx, y: p.y + ny }, { x: q.x + nx, y: q.y + ny }, { x: q.x - nx, y: q.y - ny }, { x: p.x - nx, y: p.y - ny }];
+  }
+
+  // Part of log i, from t0 to t1 of its length (from the side-corner end): the cut-out (prepared upright) turned to the
+  // log's diagonal, as thick as the layer's logs and cropped to the stretch; or a grey log with lighter cut ends.
+  cabinPiece(i, t0, t1) {
+    const { a, b, w } = this.cabinLog(i);
+    const len = Math.hypot(b.x - a.x, b.y - a.y);
     const key = ART.cabin.find((k) => this.has(k));
     if (key) {
-      const img = this.scene.add.image(p.x, p.y, key);
-      const k = (CAB.len * this.s) / img.height; // the full stick's scale: its thickness stays the same either way
-      return img.setScale(k, p.len / img.height).setRotation(p.across ? Math.PI / 2 : 0);
+      const img = this.scene.add.image((a.x + b.x) / 2, (a.y + b.y) / 2, key);
+      const fw = img.frame.width, fh = img.frame.height;
+      // The texture's top goes to the a end, so the crop runs from a toward b.
+      img.setScale(w / fw, len / fh).setRotation(Math.atan2(a.y - b.y, a.x - b.x) + Math.PI / 2);
+      return img.setCrop(0, t0 * fh, fw, (t1 - t0) * fh);
     }
-    const w = CAB.w * this.s;
-    return this.scene.add.rectangle(p.x, p.y, p.across ? p.len : w, p.across ? w : p.len, ROLE_COLOR.cabin);
+    // The drawn log: bark in the torch log's brown, a lit band along its top, dark edges, and pale cut ends.
+    const g = this.scene.add.graphics();
+    const [p0, p1, p2, p3] = this.cabinQuad(i, t0, t1);
+    const top = p0.y + p1.y < p2.y + p3.y ? [p0, p1] : [p3, p2]; // the side facing up the screen
+    const bot = top[0] === p0 ? [p3, p2] : [p0, p1];
+    g.fillStyle(GREY.log, 1).fillPoints([p0, p1, p2, p3], true);
+    const mix = (p, q, k) => ({ x: p.x + (q.x - p.x) * k, y: p.y + (q.y - p.y) * k });
+    g.fillStyle(GREY.logTop, 0.55).fillPoints([top[0], top[1], mix(top[1], bot[1], 0.3), mix(top[0], bot[0], 0.3)], true);
+    g.lineStyle(Math.max(1, w * 0.1), GREY.cut, 0.8);
+    g.lineBetween(top[0].x, top[0].y, top[1].x, top[1].y).lineBetween(bot[0].x, bot[0].y, bot[1].x, bot[1].y);
+    // A log's cut ends, where this stretch reaches them: a pale oval across its end, ringed dark.
+    const ang = Math.atan2(b.y - a.y, b.x - a.x);
+    for (const t of [t0, t1]) {
+      if (t !== 0 && t !== 1) continue;
+      const e = t === 0 ? a : b;
+      const pts = Array.from({ length: 16 }, (_, k) => {
+        const u = (k / 16) * TAU;
+        const ex = Math.cos(u) * w * 0.22, ey = Math.sin(u) * w * 0.5; // narrow along the log, its full thickness across
+        return { x: e.x + ex * Math.cos(ang) - ey * Math.sin(ang), y: e.y + ex * Math.sin(ang) + ey * Math.cos(ang) };
+      });
+      g.fillStyle(GREY.logTop, 1).fillPoints(pts, true);
+      g.lineStyle(Math.max(1, w * 0.08), GREY.cut, 0.8).strokePoints(pts, true, true);
+    }
+    return g;
   }
 
   buildPieces() {
     const { scene, ring, s } = this;
-    const tb = V.tinderBed, tp = V.teepee;
+    const tb = V.tinderBed;
     const pileY = this.bedY + tb.pileDy * s;
-    // The log cabin's back sticks lie behind its core; the torch's log is drawn first, with its cuts and tuft.
+    // The log cabin's back logs lie behind its core; the torch's log is drawn first, with its cuts and tuft.
+    // Each log is two parts: its main length, and its end at the side corner (CAB.cornerEnd of it), drawn later.
     this.cabinSticks = [];
     if (this.type === 'cabin') {
-      CAB.slots.forEach((sl, i) => { if (sl.back) this.cabinSticks[i] = this.add(this.cabinStick(i)); });
+      this.cabinLayout = cabinLogs(CAB);
+      this.cabinLayout.forEach((l, i) => { this.cabinSticks[i] = []; });
+      this.cabinLayout.forEach((l, i) => { if (l.back) this.cabinSticks[i].push(this.add(this.cabinPiece(i, CAB.cornerEnd, 1))); });
     }
     if (this.type === 'torch') this.buildLog();
     const core = this.coreK;
@@ -221,15 +270,17 @@ export class FireView {
     for (let i = 0; i < leans; i++) {
       const want = ART.kindling[i % ART.kindling.length];
       const key = this.has(want) ? want : ART.kindlingFallback;
-      this.sticks.push(this.stickPiece(key, this.kindlingBase(i), this.stickBaseY, this.apex.x, this.apex.y, tp.stickW * s, ROLE_COLOR.kindling));
+      this.sticks.push(this.stickPiece(key, this.kindlingBase(i), this.kindBaseY, this.apex.x, this.apex.y, V.kindling.stickW * s, ROLE_COLOR.kindling));
     }
     if (this.type === 'cabin') {
-      CAB.slots.forEach((sl, i) => { if (!sl.back) this.cabinSticks[i] = this.add(this.cabinStick(i)); });
+      // The front logs, then every log's side-corner end in layer order, over whatever it rests on.
+      this.cabinLayout.forEach((l, i) => { if (!l.back) this.cabinSticks[i].push(this.add(this.cabinPiece(i, CAB.cornerEnd, 1))); });
+      this.cabinLayout.forEach((l, i) => { this.cabinSticks[i].push(this.add(this.cabinPiece(i, 0, CAB.cornerEnd + 0.02))); });
     }
     const fu = R.fuel;
     this.fuelSticks = (this.type === 'teepee' ? fu.slots : []).map((dx, j) => {
-      const ax = this.apex.x + (j % 2 ? 1 : -1) * fu.apexSpread * s;
-      return this.stickPiece(ART.fuel, this.ring.x + dx * s, this.stickBaseY, ax, this.apex.y + fu.apexDy * s, fu.stickW * s, ROLE_COLOR.fuel);
+      const ax = this.fuelApex.x + (j % 2 ? 1 : -1) * fu.apexSpread * s;
+      return this.stickPiece(ART.fuel, this.ring.x + dx * s, this.stickBaseY, ax, this.fuelApex.y + fu.apexDy * s, fu.stickW * s, ROLE_COLOR.fuel);
     });
 
     this.ghostStick = this.add(scene.add.graphics().setAlpha(V.ghostAlpha));
@@ -451,6 +502,30 @@ export class FireView {
     this.scene.tweens.add({ targets: this, emberGlowScale: { from: V.caughtFlashScale, to: 1 }, duration: V.caughtFlashMs, ease: 'Quad.easeOut' });
   }
 
+  // A breath that caught but didn't take yet: the kindling ember's wisp of smoke swells, then settles.
+  swellSmoke() {
+    if (this.destroyed) return;
+    const sw = V.kindle.smoke.swell;
+    this.smokeTween?.stop();
+    this.smokeTween = this.scene.tweens.chain({
+      targets: this,
+      tweens: [
+        { smokeSwell: 1, duration: Math.max(1, sw.inMs * (1 - this.smokeSwell)), ease: 'Sine.easeOut' },
+        { smokeSwell: 0, duration: sw.outMs, ease: 'Sine.easeInOut' },
+      ],
+    });
+  }
+
+  // The torch's log, just stood on end in the ring: it fades in over ms (the scene moves the lying one across).
+  standLog(ms) {
+    if (this.destroyed || !this.logParts) return;
+    for (const p of this.logParts) {
+      this.scene.tweens.killTweensOf(p);
+      p.setAlpha(0);
+      this.scene.tweens.add({ targets: p, alpha: 1, duration: ms, ease: 'Sine.easeIn' });
+    }
+  }
+
   dimmed() {
     if (this.destroyed) return;
     const em = V.ember;
@@ -467,23 +542,22 @@ export class FireView {
     // The log cabin's quick core: its one kindling tap leans all of them in at once.
     this.sticks.forEach((p, i) => p.setVisible(this.type === 'cabin' ? L.kindling > 0 : i < L.kindling));
     this.fuelSticks.forEach((p, i) => p.setVisible(i < L.fuel));
-    this.cabinSticks.forEach((p, i) => p.setVisible(i < (L.stack ?? 0)));
+    this.cabinSticks.forEach((parts, i) => { for (const p of parts) p.setVisible(i < (L.stack ?? 0)); });
+    for (const p of this.logParts ?? []) p.setVisible(L.stood !== false);
+    this.logCuts?.setVisible(L.stood !== false);
     this.drawCuts(L.cuts ?? 0);
     for (const p of this.twineParts ?? []) p.setVisible(!!L.twine);
 
     this.ghostStick.clear();
     if (!this.ghost) return;
     if (this.type === 'teepee' && L.tinder && L.kindling < FIRE.kindlingTaps) {
-      this.ghostStick.lineStyle(V.teepee.stickW * this.s, GREY.outline, 1)
-        .lineBetween(this.kindlingBase(L.kindling), this.stickBaseY, this.apex.x, this.apex.y);
+      this.ghostStick.lineStyle(V.kindling.stickW * this.s, GREY.outline, 1)
+        .lineBetween(this.kindlingBase(L.kindling), this.kindBaseY, this.apex.x, this.apex.y);
     }
-    // The log cabin: an outline where the next straight stick goes, once the core is in.
+    // The log cabin: an outline where the next log goes, once the core is in.
     const next = L.stack ?? 0;
     if (this.type === 'cabin' && L.kindling > 0 && next < CAB.slots.length) {
-      const p = this.cabinSlot(next);
-      const w = CAB.w * this.s;
-      const [rw, rh] = p.across ? [p.len, w] : [w, p.len];
-      this.ghostStick.lineStyle(2, GREY.outline, 1).strokeRect(p.x - rw / 2, p.y - rh / 2, rw, rh);
+      this.ghostStick.lineStyle(2, GREY.outline, 1).strokePoints(this.cabinQuad(next, 0, 1), true, true);
     }
   }
 
@@ -524,14 +598,17 @@ export class FireView {
     });
     // Its wisp of smoke: soft grey puffs rising slowly and swaying, fading as they go.
     const kSmoke = K.smoke, kdt = delta / 1000;
+    const sw = kSmoke.swell, sv = this.smokeSwell; // after a puff: thicker, bigger and quicker for a moment
+    const swA = 1 + sv * (sw.alpha - 1), swS = 1 + sv * (sw.size - 1), swV = 1 + sv * (sw.speed - 1);
     for (const p of this.kindleSmoke) {
-      p.t += kdt / kSmoke.riseSec;
+      p.t += (kdt / kSmoke.riseSec) * swV;
       if (p.t >= 1) { p.t -= 1; p.seed = Math.random() * TAU; }
       p.img.setVisible(kOn);
       if (!kOn) continue;
       const y = this.emberY - kh * 0.6 - p.t * kSmoke.risePx * s;
       const x = this.ring.x + Math.sin(p.seed + p.t * TAU * 0.8) * kSmoke.swayPx * s * p.t;
-      p.img.setPosition(x, y).setScale(kSmoke.size * s * (1 + p.t * kSmoke.grow)).setAlpha(kSmoke.alpha * Math.sin(Math.PI * p.t) * handover);
+      p.img.setPosition(x, y).setScale(kSmoke.size * s * (1 + p.t * kSmoke.grow) * swS)
+        .setAlpha(Math.min(1, kSmoke.alpha * swA) * Math.sin(Math.PI * p.t) * handover);
     }
 
     // The pieces burn down as the heat falls (only once putting out has begun), gone by the time it's cold.
@@ -544,7 +621,7 @@ export class FireView {
       for (const p of this.tinderTwigs) p.setAlpha(left);
       for (const p of this.sticks) p.setAlpha(left);
       for (const p of this.fuelSticks) p.setAlpha(left);
-      for (const p of this.cabinSticks) p?.setAlpha(left);
+      for (const parts of this.cabinSticks) for (const p of parts) p.setAlpha(left);
     }
 
     // Flames: two layers, each with its own slow waves and sway.
@@ -672,6 +749,7 @@ export class FireView {
     this.heatTween?.stop();
     this.heatTween = null;
     tw.killTweensOf(this.heat);
+    this.smokeTween?.stop();
     tw.killTweensOf(this);
     this.root.destroy(); // the ghost pulse goes with its graphics (flickerUntilDestroyed)
   }

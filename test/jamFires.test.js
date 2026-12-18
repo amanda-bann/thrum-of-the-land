@@ -30,22 +30,23 @@ const strike = (f) => { f.sweepPos = FIRE.spark.target; return tap(f, FIRE); };
 test('the three fires, in order, each with its own steps', () => {
   assert.deepEqual(RULES.fireOrder, ['teepee', 'cabin', 'torch']);
   assert.deepEqual(stepsOf(FIRE, 'cabin'), ['tinder', 'kindling', 'stack', 'spark', 'breath']);
-  assert.deepEqual(stepsOf(FIRE, 'torch'), ['split', 'twine', 'tinder', 'spark', 'breath']);
+  assert.deepEqual(stepsOf(FIRE, 'torch'), ['stand', 'split', 'twine', 'tinder', 'spark', 'breath']);
+  assert.equal(stepKind('stand'), 'stand');
   assert.equal(stepKind('stack'), 'stack');
   assert.equal(stepKind('split'), 'split');
   assert.equal(stepKind('twine'), 'twine');
   for (const t of RULES.fireOrder) assert.ok(FIRE.types[t], t);
 });
 
-test('the cabin stacks one stick per slot, in crossing layers (across, crossways, across)', () => {
+test('the cabin stacks one stick per slot, in crossing layers (one diagonal, the other, the first again)', () => {
   const slots = FIRE.view.cabin.slots;
   assert.equal(slots.length, 6);
   const layers = [...new Set(slots.map((s) => s.layer))];
   assert.deepEqual(layers, [0, 1, 2]);
   const dirOf = (l) => [...new Set(slots.filter((s) => s.layer === l).map((s) => s.dir))];
-  assert.deepEqual(dirOf(0), ['across']);
-  assert.deepEqual(dirOf(1), ['cross']);
-  assert.deepEqual(dirOf(2), ['across']);
+  assert.deepEqual(dirOf(0), ['rising']);
+  assert.deepEqual(dirOf(1), ['falling']);
+  assert.deepEqual(dirOf(2), ['rising']);
 });
 
 // --- the log cabin -------------------------------------------------------------
@@ -125,6 +126,7 @@ test('torch: the hatchet first, then a tap on the log per cut', () => {
   const f = createFire(game(), RULES, FIRE, 'torch');
   const cuts = FIRE.types.torch.cuts;
   assert.equal(cuts, 2, 'two cuts crossing on the top: four even-ish pieces');
+  tap(f, FIRE, 'log'); // stood on end in the ring
   assert.equal(f.step, 'split');
   assert.equal(tap(f, FIRE), false, 'a tap anywhere else does nothing');
   assert.equal(tap(f, FIRE, 'log'), false, 'the log before the hatchet does nothing');
@@ -155,6 +157,7 @@ test('torch: the four cuts cross on the top through its centre, each a different
 
 test('torch: one tap binds the split pieces with twine, then the tinder goes into the cross', () => {
   const f = createFire(game(), RULES, FIRE, 'torch');
+  tap(f, FIRE, 'log');
   tap(f, FIRE, 'hatchet');
   assert.equal(fireLook(f, FIRE).twine, false);
   for (let i = 0; i < FIRE.types.torch.cuts; i++) tap(f, FIRE, 'log');
@@ -169,12 +172,13 @@ test('torch: one tap binds the split pieces with twine, then the tinder goes int
   assert.equal(look.cuts, FIRE.types.torch.cuts);
 });
 
-test('torch: tinder in the crack, a very short spark, one good breath, and it burns by itself', () => {
+test('torch: tinder in the crack, a very short spark, a few blows, and it burns by itself', () => {
   const f = createFire(game({ tinder: 9 }), RULES, FIRE, 'torch');
   const cabin = createFire(game({ tinder: 9 }), RULES, FIRE, 'cabin');
   assert.ok(f.sparkWindow < cabin.sparkWindow, 'the shortest window of the three, even with extra tinder');
   assert.equal(f.fuelTotal, 0, 'no feed step');
   assert.equal(f.extraFuel, 0);
+  tap(f, FIRE, 'log');
   tap(f, FIRE, 'hatchet');
   for (let i = 0; i < FIRE.types.torch.cuts; i++) tap(f, FIRE, 'log');
   tap(f, FIRE); // the twine
@@ -187,6 +191,7 @@ test('torch: tinder in the crack, a very short spark, one good breath, and it bu
   assert.equal(f.lastEvent, 'fizzle');
   strike(f);
   assert.equal(f.step, 'breath');
+  for (let r = 1; r < f.rounds; r++) { assert.equal(breatheToCatch(f), true); assert.equal(f.lastEvent, 'puff'); }
   assert.equal(breatheToCatch(f), true);
   assert.equal(f.done, true);
   assert.equal(f.lastEvent, 'lit');

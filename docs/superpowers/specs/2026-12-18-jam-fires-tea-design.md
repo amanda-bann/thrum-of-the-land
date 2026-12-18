@@ -19,6 +19,8 @@ Steps, in the user's words:
 - Every piece must be crisp and easy to see: prepare cut-outs at about twice the size they're drawn (phones have dense screens) and lift dark pieces, as the shovel was (`lift`).
 - The pine cone counts as **tinder** when gathered (it was kindling).
 
+**Changed (playtest, 2026-12-18):** the kindling is small (48 of the bigger sticks' 120 ring units, `FIRE.view.kindling`), its feet in the grass pile and tips meeting just above it; only the bigger sticks stand at full height, and their feet now sit inside the stones (`FIRE.view.ashBed`, `ring.fuel.slots`).
+
 ## 2. The log cabin
 - **Stack in layers:** a quick tinder-and-kindling core, then about 6 taps lay straight sticks in crossing layers (across, crossways, across), leaving gaps for air. One straight-stick cut-out, turned for the crossways layers.
 - **Shorter spark window** than the first fire.
@@ -26,6 +28,8 @@ Steps, in the user's words:
 - Put out the same way as the first fire (dirt, water, stir, feel).
 - The long straight sticks are found at the **root hollow** (a dead end, so exploring pays off).
 - It uses up only the straight sticks; leftovers carry over (SPEC).
+
+**Changed (playtest, 2026-12-18):** rebuilt as a real log cabin seen corner-on: a diamond inside the stones, two parallel logs per layer, the next layer on the other two sides, three layers (six taps), thicker logs at the bottom, each layer resting higher (`src/core/cabinLayout.js`, `FIRE.view.cabin`). A small teepee core (tinder 0.3 of its size, kindling 0.7). Logs use the `cabin-stick` cut-out once it exists; until then a drawn log (the plain `stick` is too thin to stretch into a log). The round smoke puffs on each early catch are gone: the kindling ember's own wisp of smoke swells instead (`kindle.smoke.swell`).
 
 ## 3. The Swedish torch
 - The log stands on end in the ring. Tap the hatchet, then the log: 2–3 cuts, each about three-quarters down (the log stays one piece). *(Superseded below.)*
@@ -36,6 +40,8 @@ Steps, in the user's words:
 - The **hatchet** is found at the **dry stream bed** (now the creek, 2026-12-18) (a dead end). It's a tool: it stays in the satchel and is never used up. Safe use is a hint line, not a step.
 
 **Changed 2026-12-18 (user):** the log is split into **four even-ish pieces**: two cuts that cross in the middle of the top (a cross), **split all the way down** into four separate pieces. Then the pieces are **bound back together with twine**, one wide bundle round the middle in a natural, not-yellow jute colour (a step: tap to tie it; drawn twine until the user's photo of a spool of twine arrives, `twine.png`).
+
+**Changed (playtest, 2026-12-18):** the log lies beside the ring (left) and a first step, `stand`, taps it to set it on end in the ring; it isn't gathered. The breath takes 3 blows: after the first catch a small flame holds, each blow kicks it up (`breath.roundFlames` [0.25, 0.45]), the last makes it roar. The spark window stays very short.
 
 ## 4. The tea
 - A kettle (or teapot) with **a tea bag already in it, its tag hanging out**. Plain water; nothing to gather.
