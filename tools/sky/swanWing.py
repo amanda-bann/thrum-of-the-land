@@ -36,36 +36,31 @@ for i,(base,tip) in enumerate(fingers):
         # the slot between this finger and the last: a little way down between their bases
         pb = fingers[i-1][0]; mid = ((pb[0]+base[0])/2 - 0.03*e[0], (pb[1]+base[1])/2 - 0.03*e[1])  # a slot cut into the wing
         poly.append(mid); poly.append(tip)
-# Then the fine fringe of the inner feathers back to the shoulder: small, evenly spaced points.
+# Then the inner trailing edge back to the shoulder: a smooth curve, no fringe (the fringe read as a saw blade: the
+# user, 2026-12-18). It's drawn as its own smooth stroke, starting where the last finger's slot ends.
 u_end = 1.0 - 0.2 - 0.03
-teeth = 24
-for j in range(teeth+1):
-    u = u_end - (u_end - 0.04)*j/teeth
-    b = at(u, -interp(u, TRAIL))
-    poly.append(b)
-    if j < teeth:
-        um = u - (u_end - 0.04)/teeth/2
-        t = at(um, -interp(um, TRAIL) - 0.018)
-        poly.append((t[0]+0.008*e[0], t[1]+0.008*e[1]))   # each tip leans a touch outward
-poly.append(at(0, -interp(0, TRAIL)))
+inner = [at(u, -interp(u, TRAIL)) for u in [u_end, 0.62, 0.45, 0.3, 0.16, 0.04, 0]]
+poly.append(inner[0])
 lead.append(fingers[0][1])   # the leading edge flows straight into the outermost finger
 R = lambda pts: [(f - 0.08*abs(sd), -sd*1.08) for f,sd in pts]
 P = lambda pts: ", ".join(f"['sadr', {round(a,3)}, {round(b,3)}]" for a,b in pts)
-def wing(name, lead, poly):
+def wing(name, lead, poly, inner):
     return f"""    {{ // the {name} wing's leading edge: long and fairly straight, a slight bulge at the wrist, flowing into the outer
       // finger (shape from the user's photo of trumpeter swans from below, 2026-12-18)
       points: [{P(lead)}],
     }},
-    {{ // its five finger-like primaries fanning at the tip, then a fine fringe of small pointed feather tips along the
-      // trailing edge back to the body; drawn straight (sharp) so every tip is a point
+    {{ // its five finger-like primaries fanning at the tip, drawn straight (sharp) so each ends in a point
       sharp: true,
       points: [{P(poly)}],
+    }},
+    {{ // the inner trailing edge: a smooth curve back to the body
+      points: [{P(inner)}],
     }},
 """
 p = sys.argv[1]
 s = open(p).read()
 start = s.index("    { // the left wing's leading edge")
 end = s.index("  ],\n};")
-s = s[:start] + wing('left', lead, poly) + wing('right', R(lead), R(poly)) + s[end:]
+s = s[:start] + wing('left', lead, poly, inner) + wing('right', R(lead), R(poly), R(inner)) + s[end:]
 open(p, 'w').write(s)
 print(len(lead), len(poly))
