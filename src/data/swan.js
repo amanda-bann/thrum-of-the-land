@@ -35,9 +35,9 @@ export const SWAN = {
         ['zeta', -0.06, -0.16],
       ],
     },
-    { // the left wing's trailing edge: three long flight feathers fanning out at the tip, drawn straight so they end in points (sharp)
+    { // the left wing's trailing edge: four long, slender flight feathers like fingers, splayed outward from the tip (the outermost most) (longer: the user, 2026-12-18), drawn straight so they end in points (sharp)
       sharp: true,
-      points: [['sadr', -0.12, -1.04], ['sadr', -0.22, -0.95], ['sadr', -0.36, -1.0], ['sadr', -0.3, -0.88], ['sadr', -0.42, -0.88], ['sadr', -0.34, -0.78], ['sadr', -0.43, -0.74], ['sadr', -0.35, -0.66]],
+      points: [['sadr', -0.12, -1.04], ['sadr', -0.3, -1.24], ['sadr', -0.24, -0.98], ['sadr', -0.47, -1.12], ['sadr', -0.3, -0.91], ['sadr', -0.57, -0.97], ['sadr', -0.34, -0.83], ['sadr', -0.53, -0.8], ['sadr', -0.35, -0.66]],
     },
     { // then the inner feathers, a smooth edge back to the body (no scallops: the user, 2026-12-18)
       points: [['sadr', -0.35, -0.66], ['sadr', -0.38, -0.55], ['sadr', -0.36, -0.42], ['sadr', -0.29, -0.3], ['sadr', -0.12, -0.15]],
@@ -48,9 +48,9 @@ export const SWAN = {
         ['kappa', -0.03, 0.08],
       ],
     },
-    { // the right wing's trailing edge: three long flight feathers fanning out at the tip, drawn straight so they end in points (sharp)
+    { // the right wing's trailing edge: four long, slender flight feathers like fingers, splayed outward from the tip (the outermost most) (longer: the user, 2026-12-18), drawn straight so they end in points (sharp)
       sharp: true,
-      points: [['sadr', -0.21, 1.14], ['sadr', -0.29, 1.03], ['sadr', -0.43, 1.06], ['sadr', -0.36, 0.94], ['sadr', -0.48, 0.92], ['sadr', -0.39, 0.82], ['sadr', -0.48, 0.77], ['sadr', -0.39, 0.69]],
+      points: [['sadr', -0.21, 1.14], ['sadr', -0.38, 1.34], ['sadr', -0.31, 1.07], ['sadr', -0.55, 1.22], ['sadr', -0.36, 0.99], ['sadr', -0.64, 1.05], ['sadr', -0.39, 0.9], ['sadr', -0.6, 0.86], ['sadr', -0.39, 0.69]],
     },
     { // then the inner feathers, a smooth edge back to the body (no scallops: the user, 2026-12-18)
       points: [['sadr', -0.39, 0.69], ['sadr', -0.41, 0.57], ['sadr', -0.38, 0.44], ['sadr', -0.3, 0.31], ['sadr', -0.12, 0.16]],
