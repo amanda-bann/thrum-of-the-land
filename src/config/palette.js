@@ -83,6 +83,7 @@ export const FIRE_UI = {
   meterFill: 0xd2955a,
   meterCatch: 0x5f8a6c,
   alpha: 0.8, // the whole bar and meter, so they sit quietly over the painting
+  roundDots: false, // the breath-round counter dots under the meter: off (the user, 2026-12-18)
 };
 
 // Night grade for painted art (art-process.md, "Night grade mock-up", approved 2026-12-16):

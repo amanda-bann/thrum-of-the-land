@@ -226,10 +226,11 @@ export class FireScene extends Phaser.Scene {
     this.meterUi.add(this.meterCatch); // each breath has its own catch band (refresh sizes it)
     this.meterFill = this.add.rectangle(m.x, m.y + m.h, m.w, 0, FIRE_UI.meterFill).setOrigin(0);
     this.meterUi.add(this.meterFill);
-    // A breath of several rounds (the log cabin): a dot per catch below the meter, lit as each one catches.
+    // A breath of several rounds: no counter dots any more (round dots read as stray circles: the user, 2026-12-18);
+    // the flame building up shows the progress.
     this.roundDots = [];
     const rounds = this.f.breaths.breath?.rounds ?? 1;
-    if (rounds > 1) {
+    if (rounds > 1 && FIRE_UI.roundDots) {
       const r = m.w / 5, gap = r * 3;
       for (let i = 0; i < rounds; i++) {
         const dot = this.add.circle(m.x + m.w / 2, m.y + m.h + gap * (i + 1), r, FIRE_UI.meterBack).setStrokeStyle(1, FIRE_UI.meterFill);
@@ -532,7 +533,7 @@ export class FireScene extends Phaser.Scene {
     const ok = tap(f, FIRE, on);
     if (step === 'spark') {
       this.strikeSparks(ok);
-      if (ok) this.caught(); else this.fizzle();
+      if (ok) this.caught(); // a miss: the streak sparks just wink out (no round fizzle dots: the user, 2026-12-18)
     }
     if (step === 'stand') this.standFeedback();
     if (step === 'split') this.splitFeedback();
