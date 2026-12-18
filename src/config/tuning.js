@@ -153,15 +153,17 @@ export const FIRE = {
       spark: { windowBase: 0.13, windowPerExtraTinder: 0.04 },
       breath: { rounds: 3, fillPerSec: 0.4, catchAt: 0.72 },
     },
-    // The Swedish torch (design section 3, changed by the user 2026-12-18): the hatchet, then two cuts that cross on
-    // the log's top, so it stands in four even-ish pieces (split: a tap on the hatchet, then one tap on the log per
-    // cut), a tap to bind the pieces with twine, tinder into the middle of the cross, a very short spark, one good
-    // breath, and it burns by itself: no feed. Never put out.
+    // The Swedish torch (design section 3, changed by the user 2026-12-18): the log lies beside the ring and a tap on
+    // it stands it on end in the ring (stand: the user's playtest), then the hatchet, two cuts that cross on the log's
+    // top, so it stands in four even-ish pieces (split: a tap on the hatchet, then one tap on the log per cut), a tap
+    // to bind the pieces with twine, tinder into the middle of the cross, a very short spark, then a few blows: after
+    // the first catch it holds a small flame, each blow kicks it up (roundFlames: the flame held after each catch short
+    // of the last), and the last makes it roar (playtest). It burns by itself: no feed. Never put out.
     torch: {
-      steps: ['split', 'twine', 'tinder', 'spark', 'breath'],
+      steps: ['stand', 'split', 'twine', 'tinder', 'spark', 'breath'],
       cuts: 2,
       spark: { windowBase: 0.08, windowPerExtraTinder: 0.02 },
-      breath: { rounds: 1, fillPerSec: 0.4, catchAt: 0.75 },
+      breath: { rounds: 3, fillPerSec: 0.4, catchAt: 0.75, roundFlames: [0.25, 0.45] },
     },
   },
   kindlingTaps: 3,
@@ -209,7 +211,13 @@ export const FIRE = {
     // onto the painted ash, clear of the front stones; cone is where the pine cone lies in it; twigs are where the
     // twig cut-outs lie, packed close, each turned deg from upright. w and h size the greybox stand-in.
     tinderBed: { w: 190, h: 36, dy: 18, pileDy: -8, cone: { dx: 24, dy: -4 }, twigs: [{ dx: -26, dy: -6, deg: 64 }, { dx: 4, dy: -2, deg: -72 }] },
-    teepee: { h: 120, spread: 80, stickW: 7, baseDy: 14 }, // each stick leans from the bed to the apex
+    // The bigger sticks (the feed step) lean from the bed to the full teepee's apex, h above their feet (baseDy above
+    // the bed). The kindling is small (the user's playtest, 2026-12-18): h tall, its feet spread across the grass pile
+    // (baseDy above the bed), the tips meeting just above it. The ash bed is the inside of the ring of stones (an
+    // ellipse in ring units from the ring's centre): every piece stays inside it.
+    teepee: { h: 120, baseDy: 14 },
+    kindling: { h: 48, spread: 30, baseDy: 4, stickW: 5 },
+    ashBed: { dx: -4, dy: 8, rx: 84, ry: 29 },
     ghostAlpha: 0.35, // the faint "next thing goes here" outline
     ghostPulseMs: 900,
     // The flint in the middle of the tinder, just left of the pine cone, where you strike it (the user, 2026-12-18), in
@@ -226,7 +234,10 @@ export const FIRE = {
     // ember of putting out but the other way round, with a thin wisp of smoke; it grows and brightens as you blow and
     // hands over to the flames. Sizes in ring units at no breath (0) and full breath (1).
     kindle: { h: [10, 20], w: [7, 12], alpha: [0.55, 0.95], flickerSec: 0.7, flicker: 0.12,
-      smoke: { count: 7, riseSec: 2.6, risePx: 85, size: 0.22, grow: 2.6, alpha: 0.42, swayPx: 8 } }, // more visible (user, 2026-12-18)
+      smoke: { count: 7, riseSec: 2.6, risePx: 85, size: 0.22, grow: 2.6, alpha: 0.42, swayPx: 8, // more visible (user, 2026-12-18)
+        // A breath that catches but doesn't take yet (the log cabin's struggle for air): the same wisp swells for a
+        // moment, thicker, bigger and quicker, then settles (in place of the round puffs: the user's playtest, 2026-12-18).
+        swell: { inMs: 250, outMs: 1600, alpha: 1.9, size: 1.7, speed: 1.6 } } },
     ember: { show: false, dy: -6, radius: 12, ringW: 2, minAlpha: 0.25, glowRadius: 40, glowAlpha: 0.1, glowGrow: 0.5, dimAlpha: 0.15, dimMs: 700 },
     caughtFlashMs: 350,
     caughtFlashScale: 1.3, // the ember glow pops to this size when the spark catches
@@ -265,22 +276,26 @@ export const FIRE = {
     },
     hint: { y: 685, fontSize: 18 },
     safetyHint: { y: 655, fontSize: 16 }, // the hatchet's one-line safety hint, just above the step hint
-    // The log cabin's straight sticks (ring units from the bed's centre): one slot per stack tap, in order, laid in
-    // crossing layers with gaps for air. 'across' lies left to right; 'cross' points away from you, so it's the
-    // same stick turned 90 degrees and shortened by `foreshorten` (the ring is seen from above at a slant).
-    // back: drawn behind the tinder and kindling core. len is the stick's length, w the grey stand-in's thickness;
-    // each layer sits layerLift higher than the one below. The waiting sticks lie beside the ring like the feed sticks.
+    // The log cabin (rebuilt after the user's playtest, 2026-12-18): a real log cabin seen corner-on, so from the front
+    // it's a diamond in the ring (src/core/cabinLayout.js cabinLogs). One slot per stack tap, in order: each layer is
+    // two parallel logs on opposite sides of the square ('rising' or 'falling' diagonal; back: behind the core, else
+    // in front), the next layer the other two sides, resting across the ends of the one below. In ring units from the
+    // ring's centre: dy the square's middle, half its half-width on screen (taper: a share smaller per layer up),
+    // slant its depth as a share of that, over how far the logs reach past each corner, rest how much of the lower
+    // layer's thickness each layer rises. layers[i].w is the logs' thickness: biggest at the bottom. Logs use the
+    // cabin-stick cut-out (else stick, else a grey log). The waiting sticks lie beside the ring like the feed sticks.
     cabin: {
-      // The back and front sticks sit as far apart as a crossways stick reaches (len x foreshorten), less a little
-      // overhang, so the corners meet: a square cabin seen at the ring's slant.
-      len: 170, w: 13, layerLift: 16, foreshorten: 0.45,
+      dy: 9, half: 56, slant: 0.44, taper: 0.06, over: 0.1, rest: 0.9,
+      layers: [{ w: 14 }, { w: 12.5 }, { w: 11 }],
       slots: [
-        { layer: 0, dir: 'across', dy: -30, back: true }, { layer: 0, dir: 'across', dy: 30 },
-        { layer: 1, dir: 'cross', dx: -70 }, { layer: 1, dir: 'cross', dx: 70 },
-        { layer: 2, dir: 'across', dy: -30, back: true }, { layer: 2, dir: 'across', dy: 30 },
+        { layer: 0, dir: 'rising', back: true }, { layer: 0, dir: 'rising' },
+        { layer: 1, dir: 'falling', back: true }, { layer: 1, dir: 'falling' },
+        { layer: 2, dir: 'rising', back: true }, { layer: 2, dir: 'rising' },
       ],
-      waiting: { dx: 240, dy: 110, gap: 22, len: 140 }, // a little longer than the waiting bigger sticks
-      coreScale: 0.6, // the quick core: the tinder pile and kindling drawn smaller inside the cabin
+      cornerEnd: 0.3, // each log's end at the side corners is drawn with its layer, over the others (corners cross right)
+      waiting: { dx: 240, dy: 110, gap: 22, len: 140, w: 13 }, // a little longer than the waiting bigger sticks
+      // The small teepee core inside: the tinder pile at this share of its size, the kindling's height and spread at these shares of the teepee's.
+      core: { tinder: 0.3, kindling: 0.7, spread: 0.45 },
     },
     // The Swedish torch: the log standing on end in the middle of the ring (w, h in ring units; its foot sits dy
     // below the ring's centre), the grey stand-in's top ellipse (topH share of w), and the cuts: one per hatchet
@@ -293,7 +308,10 @@ export const FIRE = {
     // tinder is the tuft tucked into the middle of the cross (scale of the tinder pile's cut-out, or grey w x h).
     // flameDy places the flame and ember on the log's top.
     // The hatchet waits right of the ring; while cutting it moves up beside the log top (swing: a quick chop).
+    // lying: before the stand step the log lies on its side left of the ring (dx, dy in ring units; deg its tilt), and
+    // a tap stands it up in the ring, moving there over standMs (the user's playtest, 2026-12-18). hit: its tap area.
     torch: {
+      lying: { dx: -225, dy: 48, deg: -6, standMs: 450, hit: { w: 130, h: 80 } },
       w: 46, h: 96, dy: 24, topH: 0.32, flameDy: 2,
       cuts: [{ deg: 58 }, { deg: -29 }], depth: 1, cutW: 3, // split all the way down: four separate pieces (the user, 2026-12-18)
       twine: {
@@ -310,7 +328,7 @@ export const FIRE = {
     ring: {
       artRingW: 520,
       stickReach: 1.08, // a leaning cut-out stick reaches this share of the way from its base to the apex (a little past it)
-      fuel: { slots: [-105, 100, -55, 125, 25], apexDy: -6, stickW: 10, apexSpread: 6 }, // base x of each added stick, in order
+      fuel: { slots: [-72, 72, -44, 46, 16], apexDy: -6, stickW: 10, apexSpread: 6 }, // base x of each added stick, in order (inside the stones: playtest)
       flame: { fullH: 156, w: 108, dy: -4, widthPow: 0.6 }, // 20% bigger (user, 2026-12-17); // fullH at flame 1; width grows as flame^widthPow
       // Two flame layers, each with two slow waves in height and a sway; slow, smooth waves flicker without jitter.
       flameNarrow: 0.5, // a flame gets this share of its height wave narrower, so it breathes

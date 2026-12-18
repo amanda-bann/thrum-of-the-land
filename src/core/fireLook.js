@@ -5,9 +5,12 @@
 //   tinder   the tinder is laid (the pile; the torch's tuft in its crack)   kindling  sticks leaned in (0..kindlingTaps)
 //   stack    the log cabin's straight sticks laid (0..slots)               cuts      the torch log's cuts so far
 //   twine    the torch's split pieces are bound with twine
+//   stood    the torch's log stands in the ring (false only before its stand step; true for every other fire)
 //   hatchetOut  the hatchet is in hand (the torch's split, between its tap and the last cut)
 //   ember    0..1: before the spark 0, while breathing the first time the meter's share of catchAt, after the catch 1;
 //            a breath of several rounds (the log cabin) brightens a share per catch: (rounds caught + meter) / rounds
+//            (a breath of several rounds with roundFlames, the torch: after catch n it holds flame roundFlames[n-1],
+//            rising toward the next by breathLift of the way while you blow; the last catch gives the full flame)
 //   emberOn  the spark has caught: the ember shows (at least faintly) from then on, even at ember 0
 //   flame    0..1+: 0 before the catch, catchFlame at the catch, rising evenly with the bigger sticks to fedFlame
 //            (to 1 if no breath follows them); a later breath lifts it up to breathLift of the rest of the way while
@@ -28,7 +31,7 @@ export function fireLook(f, cfg) {
     const flame = 1 + (f.extraFuel ?? 0) * L.perExtraFuel;
     // A snapshot doesn't know how many sticks went in: base plus one per extra (only a fed fire has any).
     const fuel = has('feed') ? f.fuelAdded ?? f.fuel ?? L.doneBaseFuel + (f.extraFuel ?? 0) : 0;
-    return { type, tinder: true, kindling: allKindling, stack: allStack, cuts: allCuts, twine: has('twine'), hatchetOut: false, ember: 1, emberOn: true, flame, light: 1, fuel };
+    return { type, tinder: true, kindling: allKindling, stack: allStack, cuts: allCuts, twine: has('twine'), stood: true, hatchetOut: false, ember: 1, emberOn: true, flame, light: 1, fuel };
   }
   const idx = steps.indexOf(f.step);
   const past = (step) => has(step) && idx > steps.indexOf(step);
@@ -42,8 +45,17 @@ export function fireLook(f, cfg) {
     const rounds = f.rounds ?? 1;
     const done = f.roundsDone ?? 0;
     ember = Math.min(1, Math.max(0, (done + Math.min(1, f.meter / f.catchAt)) / rounds));
-    // Several rounds (the log cabin): each catch short of the last shows a small, struggling flicker.
-    if (rounds > 1) flame = L.catchFlame * L.puffFlame * (done / (rounds - 1));
+    const held = cfg.types[type]?.breath?.roundFlames;
+    if (rounds > 1 && held) {
+      // The torch: a small flame held from the first catch, each blow kicking it up toward the next.
+      if (done > 0) {
+        const now = held[done - 1], next = held[done] ?? 1;
+        flame = now + (next - now) * L.breathLift * Math.min(1, Math.max(0, f.meter / f.catchAt));
+      }
+    } else if (rounds > 1) {
+      // The log cabin: each catch short of the last shows a small, struggling flicker.
+      flame = L.catchFlame * L.puffFlame * (done / (rounds - 1));
+    }
   }
   if (past(firstBreath)) {
     ember = 1;
@@ -56,7 +68,7 @@ export function fireLook(f, cfg) {
     // A later breath: the flame rises with the meter.
     if (stepKind(f.step) === 'breath') flame += (1 - flame) * L.breathLift * Math.min(1, Math.max(0, f.meter / f.catchAt));
   }
-  return { type, tinder: past('tinder'), kindling, stack, cuts, twine: past('twine'), hatchetOut: !!f.hatchetOut, ember, emberOn: past('spark'), flame, light: Math.min(1, flame), fuel: f.fuelAdded ?? 0 };
+  return { type, tinder: past('tinder'), kindling, stack, cuts, twine: past('twine'), stood: !has('stand') || past('stand'), hatchetOut: !!f.hatchetOut, ember, emberOn: past('spark'), flame, light: Math.min(1, flame), fuel: f.fuelAdded ?? 0 };
 }
 
 // The flame numbers to play for the ring's settings: flameOrder 'similar' picks the similar order for the loop,

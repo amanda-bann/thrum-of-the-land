@@ -15,11 +15,11 @@
 //   teepee  as above
 //   cabin   a one-tap tinder and kindling core, a tap per straight stick stacked in crossing layers (the waiting sticks
 //           lie beside the ring), a shorter spark, then several catches of breath before it takes (dots by the meter
-//           count them). Put out like the teepee.
-//   torch   tap the hatchet (it comes up beside the log, with a one-line safety hint), then tap the log per cut (two
+//           count them; each catch short of the last swells the ember's wisp of smoke). Put out like the teepee.
+//   torch   tap the log lying left of the ring to stand it on end in the ring; tap the hatchet (it comes up beside the log, with a one-line safety hint), then tap the log per cut (two
 //           cuts crossing on its top: four pieces); tap to bind the pieces with twine (the spool lies by the ring);
-//           tuck the tinder into the middle of the cross, a very short spark, one good breath, and it burns by
-//           itself. Never put out: once lit it goes on to the 'Tea' scene if the game has one, otherwise back to the
+//           tuck the tinder into the middle of the cross, a very short spark, a few blows (a small flame from the
+//           first catch, kicked up by each blow, roaring at the last), and it burns by itself. Never put out: once lit it goes on to the 'Tea' scene if the game has one, otherwise back to the
 //           clearing.
 //
 // Putting out (mode 'putOut', src/core/putOutRules.js): the built fire burns in the ring, with a shovel standing in
@@ -32,7 +32,8 @@
 // Dev only (npm run dev): &fire=teepee|cabin|torch picks the fire. &step=<any step in its list>|done fast-forwards to
 // that step (e.g. kindling, stack, split, spark, breath, feed, breathMore), &hold=1 starts holding on a breath step,
 // &round=N starts a breath of several rounds with N caught, and &cuts=N (with step=split) has the hatchet out and N
-// cuts made, so headless screenshots can show every step.
+// cuts made, and &stacked=N (with step=stack) has N of the log cabin's logs laid, so headless screenshots can show
+// every step.
 // &mode=putOut (with ?start=Fire) puts the fire out instead of building it; with it, &step=stir|feel|... and &round=2
 // start partway through.
 import Phaser from 'phaser';
@@ -76,12 +77,14 @@ const TYPE_HINTS = {
     puff: 'smoke, but not yet: breathe again',
   },
   torch: {
+    stand: 'tap the log to stand it on end in the ring',
     split: 'tap the hatchet',
     cut: 'tap the log to split it',
     twine: 'tap to bind the pieces with twine',
     tinder: 'tap to tuck the tinder into the middle of the cross',
     spark: 'tap as the glow passes the green: a tiny target',
-    breath: 'one good, long breath: let go in the green',
+    breath: 'press and hold to breathe; let go in the green',
+    puff: 'a small flame: breathe again to build it up',
   },
 };
 // The hatchet's safety line while it's out (wording for the user to approve).
@@ -255,16 +258,60 @@ export class FireScene extends Phaser.Scene {
       const img = cabinKey ? this.add.image(p.x, p.y, cabinKey) : null;
       const len = cw.len * fv.s;
       this.waitingCabin.push(img
-        ? img.setScale(len / img.height).setRotation(Math.PI / 2).setDepth(d)
-        : this.add.rectangle(p.x, p.y, len, V.cabin.w * fv.s, ROLE_COLOR.cabin).setDepth(d));
+        ? img.setScale((cw.w * fv.s) / img.width, len / img.height).setRotation(Math.PI / 2).setDepth(d)
+        : this.add.rectangle(p.x, p.y, len, cw.w * fv.s, ROLE_COLOR.cabin).setDepth(d));
     }
 
     // The Swedish torch: the hatchet waiting right of the ring (its cut-out, or a grey handle and head), tappable,
     // and a tap area over the log for the cuts.
     if (this.type === 'torch') {
+      this.drawLyingLog(fv, d);
       this.drawHatchet(fv, d);
       this.drawSpool(fv, d);
     }
+  }
+
+  // The Swedish torch's log lying on its side left of the ring until the stand step (its cut-out turned to lie down,
+  // or a grey log with its lighter cut end toward the ring), tappable.
+  drawLyingLog(fv, d) {
+    const Ly = TV.lying, s = fv.s;
+    const p = fv.at(Ly.dx, Ly.dy);
+    const len = TV.h * s, w = TV.w * s;
+    if (this.textures.exists(FIRE_PIECE.torchLog)) {
+      const img = this.add.image(p.x, p.y, FIRE_PIECE.torchLog);
+      this.lyingLog = img.setScale(len / img.height).setRotation(Math.PI / 2).setDepth(d);
+    } else {
+      const g = this.add.graphics();
+      g.fillStyle(GREY.log, 1).fillRect(-len / 2, -w * 0.35, len, w * 0.7).fillEllipse(-len / 2, 0, w * 0.32, w * 0.7);
+      g.fillStyle(GREY.logTop, 1).fillEllipse(len / 2, 0, w * 0.32, w * 0.7); // its cut end, facing the ring
+      this.lyingLog = this.add.container(p.x, p.y, [g]).setDepth(d);
+    }
+    this.lyingLog.setAngle(this.lyingLog.angle + Ly.deg);
+    this.lyingRest = { x: p.x, y: p.y, scale: this.lyingLog.scale, angle: this.lyingLog.angle };
+    this.add.zone(p.x, p.y, Ly.hit.w * s, Ly.hit.h * s).setDepth(d + 3)
+      .setInteractive({ useHandCursor: true }).on('pointerdown', (ptr) => this.onDown(ptr, this.f.step === 'stand' ? 'log' : null));
+  }
+
+  // The stand step: a tap on the lying log moves it into the ring and up on end, where FireView's standing log fades
+  // in; a tap anywhere else swells it to show where to tap.
+  standFeedback() {
+    const f = this.f, g = this.lyingLog;
+    if (!g) return;
+    if (f.lastEvent === 'nudge') {
+      const base = this.lyingRest.scale;
+      if (!this.tweens.isTweening(g)) {
+        this.tweens.add({ targets: g, scale: base * PV.nudge.scale, duration: PV.nudge.ms, yoyo: true, ease: 'Sine.easeInOut', onComplete: () => g.setScale(base) });
+      }
+      return;
+    }
+    const ms = TV.lying.standMs, fv = this.fireView;
+    this.tweens.killTweensOf(g);
+    g.setScale(this.lyingRest.scale);
+    this.tweens.add({
+      targets: g, x: this.ring.x, y: (fv.logFoot + fv.logTop) / 2, angle: this.lyingRest.angle - TV.lying.deg - 90, alpha: 0,
+      duration: ms, ease: 'Sine.easeInOut', onComplete: () => g.setVisible(false),
+    });
+    fv.standLog(ms);
   }
 
   // The spool of twine lying right of the ring while you tie it: its cut-out, or a drawn stand-in (a reel side on,
@@ -305,7 +352,7 @@ export class FireScene extends Phaser.Scene {
       .setInteractive({ useHandCursor: true }).on('pointerdown', (ptr) => this.onDown(ptr, 'hatchet'));
     const logH = TV.h * s;
     this.add.zone(this.ring.x, fv.logFoot - logH / 2, Math.max(TV.w * s * 2, 120), logH * 1.3).setDepth(d + 3)
-      .setInteractive({ useHandCursor: true }).on('pointerdown', (ptr) => this.onDown(ptr, 'log'));
+      .setInteractive({ useHandCursor: true }).on('pointerdown', (ptr) => this.onDown(ptr, this.f.step === 'stand' ? null : 'log')); // not before it stands there
   }
 
   // Putting out: the built fire (as the walking scene shows it), the shovel in the painted dirt, the pail, the
@@ -445,6 +492,9 @@ export class FireScene extends Phaser.Scene {
     this.feedSticks.forEach((s, i) => s.setVisible(stepKind(f.step) === 'feed' && i < f.fuelTotal - f.fuelAdded));
     this.waitingCabin.forEach((s, i) => s.setVisible(stepKind(f.step) === 'stack' && i < f.stackTaps - f.stacked));
     this.roundDots.forEach((dot, i) => dot.setFillStyle(i < f.roundsDone ? FIRE_UI.meterFill : FIRE_UI.meterBack));
+    const standing = !f.done && f.step === 'stand';
+    if (this.lyingLog && standing) this.lyingLog.setVisible(true).setAlpha(1);
+    else if (this.lyingLog && !this.tweens.isTweening(this.lyingLog)) this.lyingLog.setVisible(false);
     const splitting = !f.done && f.step === 'split';
     this.hatchet?.setVisible(splitting);
     this.spool?.setVisible(!f.done && f.step === 'twine');
@@ -484,6 +534,7 @@ export class FireScene extends Phaser.Scene {
       this.strikeSparks(ok);
       if (ok) this.caught(); else this.fizzle();
     }
+    if (step === 'stand') this.standFeedback();
     if (step === 'split') this.splitFeedback();
     this.refresh();
     if (f.done) this.finish();
@@ -523,21 +574,9 @@ export class FireScene extends Phaser.Scene {
     const ok = holdEnd(f, FIRE);
     if (ok) {
       this.caught(); // a catch, or a puff that isn't enough yet (the log cabin's struggle for air)
-      if (f.lastEvent === 'puff') this.puff();
+      if (f.lastEvent === 'puff') this.fireView.swellSmoke(); // the ember's wisp of smoke swells (no round puffs: playtest)
       this.refresh();
       if (f.done) this.finish(); // the last breath lights the fire
-    }
-  }
-
-  // Smoke but no flame yet: a few grey wisps rise from the core.
-  puff() {
-    const fz = V.fizzle;
-    const s = this.fireView.s;
-    const x = this.ring.x, y = this.fireView.emberY;
-    for (let i = 0; i < fz.count; i++) {
-      const dot = this.add.circle(x + Phaser.Math.FloatBetween(-1, 1) * fz.spreadPx * s * 0.4, y, fz.radius * s * 1.6, GREY.steam, 0.5)
-        .setDepth(DEPTH.wonders);
-      this.tweens.add({ targets: dot, y: y - fz.spreadPx * s * 1.5, alpha: 0, scale: 2, duration: fz.riseMs * 2, ease: 'Sine.easeOut', onComplete: () => dot.destroy() });
     }
   }
 
@@ -894,7 +933,8 @@ export class FireScene extends Phaser.Scene {
     while (at() < stopAt) {
       if (stepKind(f.step) === 'spark') f.sweepPos = FIRE.spark.target;
       if (stepKind(f.step) === 'breath') { holdStart(f); f.meter = f.catchAt; holdEnd(f, FIRE); continue; }
-      tap(f, FIRE, f.step === 'split' ? (f.hatchetOut ? 'log' : 'hatchet') : undefined);
+      const on = { split: f.hatchetOut ? 'log' : 'hatchet', stand: 'log' }[f.step];
+      tap(f, FIRE, on);
     }
     // Partway through the split: the hatchet out and some cuts made.
     const cuts = Number(p.get('cuts'));
@@ -903,7 +943,11 @@ export class FireScene extends Phaser.Scene {
       for (let i = 0; i < Math.min(cuts, f.cuts - 1); i++) tap(f, FIRE, 'log');
       this.hatchet?.setPosition(this.hatchetReady.x, this.hatchetReady.y);
     }
-    // Partway through a breath of several rounds.
+    // Partway through the log cabin's stacking: &stacked=N logs laid.
+    if (f.step === 'stack' && p.has('stacked')) {
+      for (let i = 0; i < Math.min(Number(p.get('stacked')), f.stackTaps - 1); i++) tap(f, FIRE);
+    }
+        // Partway through a breath of several rounds.
     const round = Number(p.get('round'));
     if (stepKind(f.step) === 'breath' && round > 0) f.roundsDone = Math.min(round, f.rounds - 1);
     if (stepKind(want) === 'breath' && p.get('hold')) holdStart(f);
