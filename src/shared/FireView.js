@@ -293,10 +293,11 @@ export class FireView {
       for (const p of pts.slice(1)) g.lineTo(p.x, p.y + dy);
       g.strokePath();
     };
-    strand(T.strand * s, GREY.cut, T.w + 1.4); // a dark edge so it reads on the log
-    strand(0, GREY.cut, T.w + 1.4);
-    strand(T.strand * s, TWINE_COLOR.shade, T.w);
-    strand(0, TWINE_COLOR.light, T.w);
+    // `wraps` thin turns side by side, centred on y: a wide bundle of fine twine (the user, 2026-12-18). Dark edges
+    // first so the bundle reads on the log, then the turns, alternating light and shade.
+    const offs = Array.from({ length: T.wraps }, (_, i) => (i - (T.wraps - 1) / 2) * T.strand * s);
+    for (const dy of offs) strand(dy, GREY.cut, T.w + 1.2);
+    offs.forEach((dy, i) => strand(dy, i % 2 ? TWINE_COLOR.shade : TWINE_COLOR.light, T.w));
     return g;
   }
 
