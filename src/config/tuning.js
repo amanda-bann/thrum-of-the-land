@@ -478,13 +478,24 @@ export const TEA = {
     depthDrop: 40, // how far the arm's end drops on screen as it swings toward the viewer
     drop: 46, // the hook hangs this far below the arm's end
     swingMs: 1600,
+    backDeg: 145, // where it swings back to once the water is hot, away from the fire (user, 2026-12-18); the kettle comes off the hook only there
   },
   kettle: { x: 205, y: 600, w: 92, h: 70, hangMs: 1100, artW: 120 }, // (x, y): its foot on the ground before it's hung
-  tag: { string: 34, w: 14, h: 18, swayDeg: 6, swaySec: 2.6 }, // the tea bag's tag hanging out under the lid
+  tag: { string: 34, w: 17, h: 21, swayDeg: 6, swaySec: 2.6 }, // the tea bag's tag hanging out under the lid
   cup: { x: 1010, y: 600, w: 54, h: 46 }, // on the flat rock right of the ring
   pour: { ms: 1400, tiltDeg: -40, streamMs: 1600, liftAboveCup: 120 },
   drink: { ms: 2200, rise: 160, scale: 1.8 },
   steam: { count: 8, riseSec: 2.6, risePx: 110, spreadPx: 14, drift: 0.8, size: 0.26, grow: 1.6, alpha: 0.35 },
+  // The held mug (src/shared/heldMug.js): on drink it comes up to you and stays at the bottom of the view, only its
+  // rim and the steaming tea, as if held just below your eyes; it stays there through the stars ending (user, 2026-12-18).
+  heldMug: {
+    x: 640, y: 668, // the rim's centre on screen
+    rx: 195, ry: 66, rim: 14, // the rim's half-width and half-height (seen from just above), its thickness
+    bodyDrop: 120, // the mug's side below the rim (runs off the bottom of the screen)
+    teaDrop: 0.28, // the tea's surface sits this far below the rim (share of ry), so the inner wall shows at the back
+    riseMs: 2200, // up from below the screen on drink
+    steam: { count: 12, riseSec: 3.6, risePx: 160, spreadPx: 22, drift: 0.9, size: 0.42, grow: 1.7, alpha: 0.15, jitterX: 240 },
+  },
   endHoldMs: 1800, // after the last sip, the view begins to rise into the stars
 };
 

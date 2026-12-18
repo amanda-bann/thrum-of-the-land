@@ -4,11 +4,13 @@
 //   makeKettle(scene, depth)       the kettle (cut-out `kettle` if loaded, else a grey stand-in) with the tea bag's tag;
 //                                  kettle.standAt(x, y) and kettle.besideCup() give where to put its root
 //   makeCup(scene, depth)          the cup (grey stand-in), with tea that fills it: cup.setFill(0..1)
-//   new Steam(scene, depth)        soft puffs rising from a point: steam.update(dt, x, y, amount)
+//   new Steam(scene, depth, cfg?, { fixed }?)  soft puffs rising from a point: steam.update(dt, x, y, amount);
+//                                  cfg defaults to TEA.steam; fixed: true keeps them on screen as the camera moves
+// The held mug at the end is in src/shared/heldMug.js.
 // Settings: TEA in src/config/tuning.js.
 import Phaser from 'phaser';
 import { TEA, FIRE, DEPTH, GLOW_TEXTURE } from '../config/tuning.js';
-import { GREY, ROLE_COLOR, FIRE_LIGHT } from '../config/palette.js';
+import { GREY, FIRE_LIGHT, MINT_TAG, MINT_LEAF, MINT_TEA } from '../config/palette.js';
 import { FireView } from './FireView.js';
 import { fireLook } from '../core/fireLook.js';
 import { TEX_GLOW, ensureGlowTexture } from './glowTexture.js';
@@ -91,12 +93,14 @@ export function makeKettle(scene, depth) {
       { x: spout.x, y: spout.y - 2 }, { x: spout.x + 2, y: spout.y + 4 }], true);
     c.add(g);
   }
-  // The tea bag's tag: a thin string out from under the lid, over the rim, and the small paper tag at its end.
+  // The tea bag's tag: a thin string out from under the lid, over the rim, and the small light mint green paper tag at
+  // its end with a little mint leaf on it (user's pick, 2026-12-18).
   const tg = TEA.tag;
   const tag = scene.add.graphics();
   const tagRoot = scene.add.container(-w * 0.3, bodyTop + 2);
   tag.lineStyle(1, GREY.text, 0.9).lineBetween(0, 0, -3, tg.string);
-  tag.fillStyle(ROLE_COLOR.tinder, 1).fillRect(-3 - tg.w / 2, tg.string, tg.w, tg.h);
+  tag.fillStyle(MINT_TAG, 1).fillRect(-3 - tg.w / 2, tg.string, tg.w, tg.h);
+  drawMintLeaf(tag, -3, tg.string + tg.h * 0.55, tg.h * 0.62, -35);
   tagRoot.add(tag);
   c.add(tagRoot);
   return {
@@ -111,6 +115,19 @@ export function makeKettle(scene, depth) {
   };
 }
 
+// A tiny mint leaf: a pointed oval with a darker centre vein, centred at (x, y), len long, turned by deg.
+function drawMintLeaf(g, x, y, len, deg) {
+  const a = Phaser.Math.DegToRad(deg), ca = Math.cos(a), sa = Math.sin(a);
+  const at = (u, v) => ({ x: x + u * ca - v * sa, y: y + u * sa + v * ca }); // u along the leaf, v across it
+  const pts = [];
+  const half = len / 2, wide = len * 0.3;
+  for (let i = 0; i <= 12; i++) { const u = -half + (len * i) / 12; pts.push(at(u, wide * Math.sin((Math.PI * i) / 12))); }
+  for (let i = 11; i > 0; i--) { const u = -half + (len * i) / 12; pts.push(at(u, -wide * Math.sin((Math.PI * i) / 12))); }
+  g.fillStyle(MINT_LEAF, 1).fillPoints(pts, true);
+  const s0 = at(-half - len * 0.12, 0), s1 = at(half * 0.8, 0); // the vein, running out a little into a stalk
+  g.lineStyle(1, 0x2f5f3a, 1).lineBetween(s0.x, s0.y, s1.x, s1.y);
+}
+
 // The cup (a grey stand-in until there's a cut-out), at TEA.cup, with tea that fills it as it's poured.
 export function makeCup(scene, depth) {
   const u = TEA.cup;
@@ -118,7 +135,7 @@ export function makeCup(scene, depth) {
   const g = scene.add.graphics();
   g.fillStyle(GREY.shovel, 1).fillPoints([{ x: -u.w / 2, y: -u.h }, { x: u.w / 2, y: -u.h }, { x: u.w * 0.38, y: 0 }, { x: -u.w * 0.38, y: 0 }], true);
   g.lineStyle(4, GREY.shovel, 1).beginPath().arc(u.w / 2, -u.h * 0.55, u.h * 0.22, -Math.PI / 2, Math.PI / 2, false).strokePath();
-  const tea = scene.add.ellipse(0, -u.h, u.w * 0.9, 9, ROLE_COLOR.kindling).setScale(0);
+  const tea = scene.add.ellipse(0, -u.h, u.w * 0.9, 9, MINT_TEA).setScale(0);
   const rim = scene.add.ellipse(0, -u.h, u.w, 10).setStrokeStyle(2, GREY.tool, 1);
   c.add([g, tea, rim]);
   return {
@@ -131,25 +148,27 @@ export function makeCup(scene, depth) {
 
 // Soft white puffs rising from a point, like the fire's steam (FireView): each rises, grows and fades.
 // amount 0..1 scales how many show and how strong.
+// cfg: TEA.steam unless given (jitterX, if set, spreads where the puffs start across that width).
 export class Steam {
-  constructor(scene, depth) {
+  constructor(scene, depth, cfg = TEA.steam, { fixed = false } = {}) {
     ensureGlowTexture(scene);
-    const st = TEA.steam;
-    this.puffs = Array.from({ length: st.count }, (_, i) => ({
-      img: scene.add.image(0, 0, TEX_GLOW).setTint(GREY.steam).setDepth(depth).setVisible(false),
-      t: i / st.count, x0: 0, y0: 0, seed: Math.random() * TAU,
+    this.cfg = cfg;
+    this.puffs = Array.from({ length: cfg.count }, (_, i) => ({
+      img: scene.add.image(0, 0, TEX_GLOW).setTint(GREY.steam).setDepth(depth).setVisible(false).setScrollFactor(fixed ? 0 : 1),
+      t: i / cfg.count, x0: 0, y0: 0, seed: Math.random() * TAU,
     }));
   }
 
   update(dt, x, y, amount) {
-    const st = TEA.steam;
+    const st = this.cfg;
+    const from = () => x + (st.jitterX ? (Math.random() - 0.5) * st.jitterX : 0);
     for (const k of this.puffs) {
       k.t += dt / st.riseSec;
-      if (k.t >= 1) { k.t -= 1; k.x0 = x; k.y0 = y; k.seed = Math.random() * TAU; }
-      if (k.x0 === 0 && k.y0 === 0) { k.x0 = x; k.y0 = y; }
+      if (k.t >= 1) { k.t -= 1; k.x0 = from(); k.y0 = y; k.seed = Math.random() * TAU; }
+      if (k.x0 === 0 && k.y0 === 0) { k.x0 = from(); k.y0 = y; }
       const live = amount > 0.01;
       k.img.setVisible(live);
-      if (!live) { k.x0 = x; k.y0 = y; continue; }
+      if (!live) { k.x0 = from(); k.y0 = y; continue; }
       k.img.setPosition(k.x0 + Math.sin(k.seed + k.t * Math.PI) * st.spreadPx * st.drift + (k.t * st.spreadPx), k.y0 - k.t * st.risePx)
         .setScale(st.size * (1 + k.t * st.grow) * (64 / GLOW_TEXTURE.r))
         .setAlpha(st.alpha * amount * Math.sin(Math.PI * k.t));
