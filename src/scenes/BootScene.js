@@ -29,8 +29,10 @@ export class BootScene extends Phaser.Scene {
   // Painted art for the views that have it, the fire's cut-outs and flame frames, and the walk items' cut-outs. A file
   // that fails to load just leaves that view greybox, that piece or item a grey shape and the flame the stand-in.
   preload() {
-    for (const { key, url } of [...artImages(WORLD), ...fireArtImages(), ...itemArtImages(WORLD)]) this.load.image(key, url);
-    this.load.image('kettle', 'assets/art/kettle.png'); // the tea's kettle cut-out, once the user adds it (else a grey stand-in)
+    // Only pictures this pack uses: the log cabin's straight stick waits until the cabin is back in RULES.fireOrder,
+    // and the kettle is drawn in code (no picture asked for, so no errors in the browser console).
+    const skip = new Set(RULES.fireOrder.includes('cabin') ? [] : ['cabin-stick']);
+    for (const { key, url } of [...artImages(WORLD), ...fireArtImages(), ...itemArtImages(WORLD)]) if (!skip.has(key)) this.load.image(key, url);
   }
 
   // Wait for the title font (index.html's @font-face) so the title never draws in a fallback font; give up after
