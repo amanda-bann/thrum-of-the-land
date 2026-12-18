@@ -62,7 +62,7 @@ All four are wordless, and none can be collected or failed.
 | Tinder (catches the spark) | dry grass, shredded juniper bark, old man's beard lichen, dry pine needles | On or near the main path. Juniper bark and old man's beard replaced birch bark and plain lichen tufts (2026-12-16): paper birch is rare in most of the Rockies. |
 | Kindling (builds the flame) | twigs, old pine cones | On or near the main path |
 | Fuel (keeps it burning) | larger sticks | On or near the main path |
-| Spark | a flint stone | **Hidden**: half-buried by roots or glinting in a stream bed. If you pass it twice without picking it up, the wisp hovers near it. |
+| Spark | a flint stone | **Hidden**: half-buried by roots or glinting in a stream bed (now the creek, 2026-12-18: a solid dark stone off to the side, hidden by where it lies, not faded). If you pass it twice without picking it up, the wisp hovers near it. |
 | Curiosities (not needed) | bones, unusual flowers and other finds | Off to the side, for players who explore |
 
 **Arriving without everything:** the wisp waits. The fire ring shows soft outlines of whatever is missing (a tinder shape, a kindling shape, a fuel shape, the flint), and the wisp drifts back toward where those items can be found. You need at least one of each before you can start.

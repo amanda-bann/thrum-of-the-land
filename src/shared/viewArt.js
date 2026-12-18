@@ -29,6 +29,13 @@ export const wispRest = (view) => view.art?.wisp ?? { x: WISP.restX, y: WISP.res
 // the same green (the user's call, 2026-12-17); greybox views keep their grey boxes.
 export const exitLook = (painted, dir, onward) => (!painted ? 'box' : dir === onward ? 'glow' : 'faint');
 
+// The scale for an exit glow (LAYOUT.wayOn / exitGlow) drawn from a round glow texture of radius texR: an oval
+// `aspect` times wider than tall, `radius` its half-height; `pulse` grows both together as it breathes.
+export const exitGlowScale = (w, texR, pulse = 1) => {
+  const y = (w.radius / texR) * pulse;
+  return { x: y * (w.aspect ?? 1), y };
+};
+
 export const exitRect = (view, dir) => view.art?.exits?.[dir] ?? LAYOUT.exits[dir];
 export const clearingRect = (view) => view.art?.target ?? LAYOUT.clearingTarget;
 

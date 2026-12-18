@@ -112,7 +112,7 @@ Exits: left (to the path), back (to the fir), forward (to the stream). Items: ne
 
 ---
 
-## 4. Dry stream bed (`a1-stream`)
+## 4. The creek (`a1-stream`, was the dry stream bed)
 
 Exits: back only (a dead end). Items: flint (450, 610, hidden), blue-glass pebble (940, 570).
 
@@ -164,7 +164,7 @@ Exits: right (back to the fir). Items: small bones (560, 580). Wonder: the antle
 | Worn path | 2085 (2099 if you want a bolder path) | 2751 2 is a spare |
 | Lichen-hung fir | 1240 | No ground in either; 1237 needs rotating |
 | Pine glade | 0711 | 0712 as a fallback |
-| Dry stream bed | 4903 | Keep it looking dry |
+| The creek (was the dry stream bed) | 4903 | Renamed the creek (2026-12-18) |
 | Root hollow | 2921 | Rocks, not roots |
 
 I'd drop **IMG_1237** (sideways, no ground, duller than 1240) and probably **IMG_2751 2** (burnt snags and loud spring greens fit area 1 least). The final pick is yours.

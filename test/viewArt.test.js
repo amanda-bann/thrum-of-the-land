@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { resolveViewArt, exitRect, clearingRect, artImages, FIRE_PIECE, FIRE_PIECE_KEYS, fireArtImages, onwardDir, wispRest, exitLook } from '../src/shared/viewArt.js';
+import { resolveViewArt, exitRect, clearingRect, artImages, FIRE_PIECE, FIRE_PIECE_KEYS, fireArtImages, onwardDir, wispRest, exitLook, exitGlowScale } from '../src/shared/viewArt.js';
 import { LAYOUT, WISP } from '../src/config/tuning.js';
 import { WORLD } from '../src/data/world.js';
 
@@ -69,4 +69,22 @@ test('exits on painted views glow faintly, the way on strongly; greybox views ke
   assert.equal(exitLook(true, 'back', 'forward'), 'faint');
   assert.equal(exitLook(true, 'left', null), 'faint');
   assert.equal(exitLook(false, 'left', null), 'box');
+});
+
+test('exit glows are ovals, wider than tall, and breathe in both directions together', () => {
+  for (const w of [LAYOUT.wayOn, LAYOUT.exitGlow]) {
+    const s = exitGlowScale(w, 100);
+    assert.ok(w.aspect >= 1.5 && w.aspect <= 2, 'about 1.6-1.8 : 1');
+    assert.ok(Math.abs(s.x / s.y - w.aspect) < 1e-9);
+    assert.equal(s.y, w.radius / 100); // the height keeps the radius; the width stretches
+    const p = exitGlowScale(w, 100, 1 + w.pulseScale);
+    assert.ok(Math.abs(p.x / s.x - (1 + w.pulseScale)) < 1e-9 && Math.abs(p.y / s.y - (1 + w.pulseScale)) < 1e-9);
+  }
+  // Without an aspect, round as before.
+  assert.deepEqual(exitGlowScale({ radius: 50 }, 100), { x: 0.5, y: 0.5 });
+});
+
+test('exit glows are a little darker than the 2026-12-17 values, the way on still the stronger', () => {
+  assert.ok(LAYOUT.wayOn.alpha < 0.6 && LAYOUT.exitGlow.alpha < 0.25);
+  assert.ok(LAYOUT.wayOn.alpha > LAYOUT.exitGlow.alpha);
 });

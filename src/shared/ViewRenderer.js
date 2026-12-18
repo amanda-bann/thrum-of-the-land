@@ -4,7 +4,7 @@
 import Phaser from 'phaser';
 import { SCREEN, LAYOUT, DEPTH, FIRE, GLOW_TEXTURE } from '../config/tuning.js';
 import { GREY, AREA_TINT, ROLE_COLOR, WAY_ON_COLOR } from '../config/palette.js';
-import { resolveViewArt, exitRect, clearingRect, onwardDir, exitLook, itemArt, fitScale, itemHitRect } from './viewArt.js';
+import { resolveViewArt, exitRect, clearingRect, onwardDir, exitLook, exitGlowScale, itemArt, fitScale, itemHitRect } from './viewArt.js';
 import { flickerUntilDestroyed } from './flicker.js';
 import { TEX_GLOW, ensureGlowTexture } from './glowTexture.js';
 import { addRingMarker } from './ringMarker.js';
@@ -77,7 +77,8 @@ export function renderView(scene, spec) {
       shape.setInteractive({ useHandCursor: true });
       shape.on('pointerdown', () => spec.onItem(it, { shape, extras }));
     }
-    if (it.hidden) shape.setAlpha(LAYOUT.hiddenItemAlpha);
+    // A hidden cut-out is drawn solid (its glow is softer instead); only the grey stand-in box fades.
+    if (it.hidden && !key) shape.setAlpha(LAYOUT.hiddenItemAlpha);
     itemNodes[it.id] = { shape, extras };
   }
 
@@ -175,7 +176,7 @@ function addLighter(scene, add, shape, extras, hidden) {
   const L = LAYOUT.itemLook.light;
   const copy = add(scene.add.image(shape.x, shape.y, shape.texture.key).setScale(shape.scale).setAngle(shape.angle)
     .setTintFill(L.color));
-  const a = hidden ? L.alpha * LAYOUT.hiddenItemAlpha : L.alpha;
+  const a = hidden ? L.alpha * LAYOUT.hiddenItemGlow : L.alpha;
   copy.setAlpha(a);
   extras.push(copy);
   flickerUntilDestroyed(scene, copy, { alpha: a * (1 - L.pulse), duration: L.periodMs / 2, ease: 'Sine.easeInOut' });
@@ -185,7 +186,7 @@ function addLighter(scene, add, shape, extras, hidden) {
 // picture's own shape; canvas fallback: a soft additive halo from the shared glow texture behind it.
 function addGlow(scene, add, shape, extras, hidden) {
   const G = LAYOUT.itemLook.glow;
-  const k = hidden ? LAYOUT.hiddenItemAlpha : 1;
+  const k = hidden ? LAYOUT.hiddenItemGlow : 1;
   if (shape.preFX) {
     const fx = shape.preFX.addGlow(G.color, G.outer * k, 0, false, G.quality, G.distance);
     const tw = scene.tweens.add({ targets: fx, outerStrength: G.outer * k * (1 - G.pulse), duration: G.periodMs / 2, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
@@ -201,14 +202,15 @@ function addGlow(scene, add, shape, extras, hidden) {
   flickerUntilDestroyed(scene, halo, { alpha: G.haloAlpha * k * (1 - G.pulse), duration: G.periodMs / 2, ease: 'Sine.easeInOut' });
 }
 
-// The way on: a slow-breathing Aspen leaf glow at the exit's centre.
+// An exit glow: a slow-breathing Aspen leaf oval at the exit's centre (exitGlowScale).
 function addExitGlow(scene, add, e, w) {
   ensureGlowTexture(scene);
-  const s = w.radius / GLOW_TEXTURE.r;
+  const s = exitGlowScale(w, GLOW_TEXTURE.r);
+  const p = exitGlowScale(w, GLOW_TEXTURE.r, 1 + w.pulseScale);
   const img = add(scene.add.image(e.x + e.w / 2, e.y + e.h / 2, TEX_GLOW).setTint(WAY_ON_COLOR).setAlpha(w.alpha)
-    .setScale(s).setBlendMode(Phaser.BlendModes.ADD));
+    .setScale(s.x, s.y).setBlendMode(Phaser.BlendModes.ADD));
   flickerUntilDestroyed(scene, img, {
-    scale: s * (1 + w.pulseScale), alpha: w.alpha * (1 - w.pulseScale),
+    scaleX: p.x, scaleY: p.y, alpha: w.alpha * (1 - w.pulseScale),
     duration: (w.pulsePeriodSec * 1000) / 2, ease: 'Sine.easeInOut',
   });
   return img;

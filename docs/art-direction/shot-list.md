@@ -72,7 +72,7 @@ Two shots per item where it helps, so there's a choice. **Be flexible:** if a ph
 - **Fallen stick:** a short one, lying flat
 - **Long stick:** the whole length in frame
 - **Stout branch:** with a stub or fork, lying flat
-- **Pale flower**
+- **A flower to choose (not the pasqueflower)**
   - from above
   - from the side, with its stem
 - **Quartz crystal:** close up, from above
@@ -99,7 +99,7 @@ Two shots per item where it helps, so there's a choice. **Be flexible:** if a ph
   - curving left, since the fir is reached from the path's left
 - **Lichen-hung fir:** the whole tree, with ground in front
 - **Pine glade:** an open stand of pines, with light between the trunks
-- **Dry stream bed:** a rocky channel running away from you
+- **The creek** (was the dry stream bed): a rocky channel running away from you
 
 The tables below track what's done, with each item's file name.
 
@@ -138,7 +138,7 @@ You see these on the ground as you walk and in your satchel. One cut-out works f
 | [ ] | A fallen stick | `stick-1.png` | Fuel |
 | [ ] | A long stick | `stick-2.png` | Fuel |
 | [ ] | A stout branch | `stick-3.png` | Fuel |
-| [ ] | A pale flower | `flower.png` | Curiosity |
+| [ ] | A flower to choose (not the pasqueflower) | `flower.png` | Curiosity |
 | [ ] | A quartz crystal | `quartz.png` | Curiosity |
 | [ ] | Small bones | `bones.png` | Curiosity |
 | [ ] | A feather (your idea, not in the game yet) | `feather.png` | Curiosity? Say if you want it added |
@@ -164,7 +164,7 @@ The first clearing is done. Each of these needs a landscape photo, restyled whol
 | [ ] | Worn path | A trail leading into the trees |
 | [ ] | Lichen-hung fir | A fir with lichen hanging from it |
 | [ ] | Pine glade | An open stand of pines |
-| [ ] | Dry stream bed | A dry, rocky channel |
+| [ ] | The creek (was the dry stream bed) | A rocky channel |
 | [ ] | Root hollow | A hollow under tree roots |
 
 Not yet decided: whether the jam walk goes past these first-forest views.

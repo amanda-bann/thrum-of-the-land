@@ -288,7 +288,7 @@ test('a burning torch holds the clearing and the wisp points to the tea; it is n
 
 // --- the world ---------------------------------------------------------------------
 
-test('the long straight sticks lie in the root hollow and the hatchet in the dry stream bed (both dead ends)', () => {
+test('the long straight sticks lie in the root hollow and the hatchet at the creek (both dead ends)', () => {
   const sticks = items().filter((it) => it.role === 'cabin');
   assert.ok(sticks.length >= RULES.fireNeeds.cabin.cabin && sticks.length <= 3);
   for (const it of sticks) {

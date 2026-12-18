@@ -73,7 +73,8 @@ export const PIECES = Object.fromEntries([
   // so height here only sets the detail kept. The stirring stick: the long one in IMG_5763, beads painted out.
   ...[1, 2, 3].map((n) => piece(`kindling-${n}`, 300, true, { upright: true })),
   piece('stir-stick', 220, true, { upright: true }),
-  piece('flint', 40, true, { lift: 0.45 }),
+  // The flint: darker (0.45 -> 0.2), so it reads as a solid dark stone on the creek bank (user, 2026-12-18).
+  piece('flint', 40, true, { lift: 0.2 }),
   // The shovel was too small and dark to see (user, 2026-12-18): bigger, and lifted halfway back toward its own colour.
   piece('shovel', 240, true, { lift: 0.5 }),
   piece('pail', 110),

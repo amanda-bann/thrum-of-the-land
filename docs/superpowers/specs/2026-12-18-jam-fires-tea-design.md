@@ -33,7 +33,7 @@ Steps, in the user's words:
 - **A very short spark window:** you're lighting a tiny bit of tinder.
 - **A good blow**, then it burns by itself: no feed step.
 - Not put out: the game ends beside it.
-- The **hatchet** is found at the **dry stream bed** (a dead end). It's a tool: it stays in the satchel and is never used up. Safe use is a hint line, not a step.
+- The **hatchet** is found at the **dry stream bed** (now the creek, 2026-12-18) (a dead end). It's a tool: it stays in the satchel and is never used up. Safe use is a hint line, not a step.
 
 **Changed 2026-12-18 (user):** the log is split into **four even-ish pieces**: two cuts that cross in the middle of the top (a cross), **split all the way down** into four separate pieces. Then the pieces are **bound back together with twine**, one wide bundle round the middle in a natural, not-yellow jute colour (a step: tap to tie it; drawn twine until the user's photo of a spool of twine arrives, `twine.png`).
 
@@ -69,7 +69,7 @@ Steps, in the user's words:
 | Worn path | IMG_2085 | Trail curving into ponderosa |
 | Lichen-hung fir | IMG_1240 | No ground in the photo: its items move up into the picture |
 | Pine glade | IMG_0711 | Ponderosa stand |
-| Dry stream bed (flint, hatchet) | IMG_4903 | Tall: a 16:9 band |
+| Dry stream bed, now the creek (flint, hatchet) | IMG_4903 | Tall: a 16:9 band |
 | Root hollow (straight sticks) | IMG_2921 | Boulders among pines; keeps its name |
 | First clearing (every fire and the tea) | Campfire2 (done) | |
 Briefs: `docs/art-direction/walk-views.md`.
