@@ -23,6 +23,9 @@ These ideas were deliberately left out to fit the 5-day jam. Revisit them after 
 - Characters or NPCs other than the stag
 - Explaining the mystery (it stays unexplained on purpose)
 
+## Art tools
+- **An art workshop** (the user's idea, 2026-12-18): one place to bring a photo in, restyle it, cut it out, size and place it, and see it in the game, so new art doesn't take a slog of steps across Firefly, cut-out tools and code. Build it after the jam game is finished.
+
 ## Systems and options
 - Save/load
 - A settings menu (the jam build has mute only)
