@@ -29,7 +29,7 @@ export const WORLD = {
         art: { key: 'a1-edge', exits: { forward: { x: 860, y: 400, w: 150, h: 200 } }, wisp: { x: 935, y: 430 } } }),
     'a1-path': view('a1-path', 1, 'worn path', { back: 'a1-edge', forward: 'a1-clearing', right: 'a1-glade', left: 'a1-fir' },
       [T('far', 200, 40), T('far', 420, 40), T('far', 780, 50), T('mid', 250, 100), T('mid', 800, 90), L('near', 180, 260, 50)],
-      { items: [item('a1-twigs', 'kindling', 'twigs', 330, 560, { art: 'twig' }), item('a1-stick1', 'fuel', 'fallen stick', 930, 600, { art: ['kindling-1', 'stick'] })] }),
+      { items: [item('a1-twigs', 'tinder', 'twigs', 330, 560, { art: 'twig' }), item('a1-stick1', 'kindling', 'fallen stick', 930, 600, { art: ['kindling-1', 'stick'] })] }),
     'a1-fir': view('a1-fir', 1, 'lichen-hung fir', { right: 'a1-path', forward: 'a1-glade', left: 'a1-hollow' },
       [T('far', 200, 30), T('far', 760, 30), T('mid', 250, 50), T('mid', 460, 45), T('mid', 800, 55), T('near', 960, 70)],
       { items: [
@@ -41,8 +41,8 @@ export const WORLD = {
       [T('far', 180, 60), T('far', 900, 55), T('mid', 330, 130), T('mid', 760, 120), B('mid', 1000, 130, 70), R('near', 160, 200, 80)],
       { items: [
         item('a1-needles', 'tinder', 'pine needles', 300, 580),
-        item('a1-cone', 'kindling', 'old pine cone', 900, 570, { art: 'cone' }),
-        item('a1-stick2', 'fuel', 'long stick', 1040, 620, { art: ['kindling-2', 'stick'] }),
+        item('a1-cone', 'tinder', 'old pine cone', 900, 570, { art: 'cone' }),
+        item('a1-stick2', 'kindling', 'long stick', 1040, 620, { art: ['kindling-2', 'stick'] }),
         item('a1-stick3', 'fuel', 'stout branch', 220, 640, { art: ['kindling-3', 'stick'] }),
       ],
       wonder: { id: 'w-fly1', type: 'fireflies', x: 380, y: 230, constellation: 'ember' } }),

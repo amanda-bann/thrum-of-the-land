@@ -1,7 +1,7 @@
 // Dev-only art prep: crop each painting in tools/art/manifest.js to 1280x720, apply the night grade,
 // mist and vignette (palette.js NIGHT_GRADE), and a firelit version when `lit` is set. Saves through
 // the dev server's /__art/save endpoint (vite.config.js). Canvas re-encoding also drops photo metadata.
-import { ART, PIECES } from '../tools/art/manifest.js';
+import { ART, PIECES, prepHeight } from '../tools/art/manifest.js';
 import { NIGHT_GRADE } from '../src/config/palette.js';
 import { gradeImageData, firelight } from '../src/art/nightGrade.js';
 import { alphaBounds, fitHeight, longAxisAngle } from '../src/art/cutout.js';
@@ -100,7 +100,7 @@ for (const [key, entry] of Object.entries(ART)) {
     out.append(Object.assign(document.createElement('p'), { textContent: e.message }));
   }
 }
-// Cut-out pieces: trim to the visible part, scale to the manifest height, grade if asked, keep the alpha.
+// Cut-out pieces: trim to the visible part, scale to the manifest height times PIECE_RES, grade if asked, keep the alpha.
 // `upright`: turn the piece so its long axis stands (on a canvas big enough for any turn).
 function sourceCanvas(img, entry) {
   const w = img.naturalWidth, h = img.naturalHeight;
@@ -126,7 +126,7 @@ function pieceImage(img, entry) {
   const sx = src.getContext('2d', { willReadFrequently: true });
   const box = alphaBounds(sx.getImageData(0, 0, src.width, src.height).data, src.width, src.height);
   if (!box) throw new Error('nothing visible (fully transparent)');
-  const size = fitHeight(box.w, box.h, entry.height);
+  const size = fitHeight(box.w, box.h, prepHeight(entry)); // PIECE_RES times the drawn size
   const c = document.createElement('canvas');
   c.width = size.w; c.height = size.h;
   const x = c.getContext('2d');

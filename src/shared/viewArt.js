@@ -4,7 +4,7 @@
 // <key>-front.png / <key>-lit-front.png for an optional overlay). target is centred on (x, y),
 // like LAYOUT.clearingTarget; exit boxes are top-left, like LAYOUT.exits. wisp is where the wisp waits in this
 // painting (default WISP.restX/restY).
-import { LAYOUT, WISP } from '../config/tuning.js';
+import { LAYOUT, WISP, FIRE, PIECE_RES } from '../config/tuning.js';
 
 // Which loaded images to draw, or null for greybox (no art, or its background didn't load).
 export function resolveViewArt(view, hasTexture, lit = false) {
@@ -52,6 +52,10 @@ export function artImages(world) {
 // The fire's cut-outs and painted flame frames (public/assets/art/<key>.png, made by the prep page from
 // tools/art/manifest.js PIECES; a test keeps the two lists in step). Any that are missing fall back to
 // grey shapes and the stand-in flame (src/shared/FireView.js).
+// The scale to draw a fire cut-out at in a ring ringW wide: pieces are prepared for a FIRE.view.ring.artRingW-wide
+// ring at PIECE_RES times their drawn size.
+export const pieceScale = (ringW) => ringW / FIRE.view.ring.artRingW / PIECE_RES;
+
 // FIRE_PIECE names each key for code that draws one piece; FIRE_PIECE_KEYS lists them all.
 export const FIRE_PIECE = {
   tinderBed: 'tinder-bed', twig: 'twig', cone: 'cone', stick: 'stick', flint: 'flint', shovel: 'shovel', pail: 'pail',

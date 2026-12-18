@@ -95,7 +95,18 @@ export const RULES = {
 // stacked circles that build its alpha toward the middle. Glow images scale by (wanted radius / r).
 export const GLOW_TEXTURE = { r: 64, steps: 16, stepAlpha: 0.07 };
 
+// Cut-outs are prepared at this many times the size they're drawn (the prep page multiplies each piece's height by
+// it, and FireView's artS divides by it), so on-screen sizes stay the same but pieces stay crisp on dense phone
+// screens (design 2026-12-18, section 1).
+export const PIECE_RES = 2;
+
 export const FIRE = {
+  // Each fire's steps, in order (src/core/fireRules.js; a step's kind is stepKind(id)). The teepee is the user's
+  // order (2026-12-18): tinder, kindling, spark, blow, bigger sticks, blow more. The log cabin and Swedish torch
+  // will list their own.
+  types: {
+    teepee: { steps: ['tinder', 'kindling', 'spark', 'breath', 'feed', 'breathMore'] },
+  },
   kindlingTaps: 3,
   spark: {
     sweepSpeed: 0.9, // bar widths per second
@@ -110,6 +121,9 @@ export const FIRE = {
     catchAt: 0.7, // let go at or above this, and below 1.0, to catch
     dimTo: 0.2, // the meter drops here when you hold too long (the ember never goes out)
   },
+  // The second breath, after the bigger sticks go on ('breathMore'): the same meter, with these in place of
+  // FIRE.breath's (anything left out is the same). Extra kindling widens its catch band too. For the user to try.
+  breathMore: { fillPerSec: 0.45, catchAt: 0.7 },
   // On painted art, before the fire: a soft wisp-blue marker in the ring that says "tap here" (user's idea, 2026-12-16).
   // Two versions for the user to pick (2026-12-17): 'glow' (two pulsing glows) or 'outline' (a thin ellipse over the
   // ash bed, with a fainter glow). dy moves it off the target's centre (0: the target was moved up 20 px onto the ash bed on 2-17, so the fire lands where the marker shows).
@@ -134,7 +148,10 @@ export const FIRE = {
   // Fire scene visuals (mini-games engineer). Positions are relative to the ring's centre unless named x/y.
   view: {
     ringStroke: 4,
-    tinderBed: { w: 190, h: 36, dy: 18, cone: { dx: 32, dy: -4 } }, // cone: where the pine cone lies in the bed
+    // The tinder pile (ring units from the bed's centre, dy below the ring's): pileDy lifts the pile's pictures back
+    // onto the painted ash, clear of the front stones; cone is where the pine cone lies in it; twigs are where the
+    // twig cut-outs lie, packed close, each turned deg from upright. w and h size the greybox stand-in.
+    tinderBed: { w: 190, h: 36, dy: 18, pileDy: -8, cone: { dx: 24, dy: -4 }, twigs: [{ dx: -26, dy: -6, deg: 64 }, { dx: 4, dy: -2, deg: -72 }] },
     teepee: { h: 120, spread: 80, stickW: 7, baseDy: 14 }, // each stick leans from the bed to the apex
     ghostAlpha: 0.35, // the faint "next thing goes here" outline
     ghostPulseMs: 900,
@@ -144,7 +161,9 @@ export const FIRE = {
     ember: { dy: -6, radius: 12, minAlpha: 0.25, glowRadius: 48, glowAlpha: 0.35, glowGrow: 0.6, dimAlpha: 0.15, dimMs: 700 },
     caughtFlashMs: 350,
     caughtFlashScale: 1.6, // the ember glow pops to this size when the spark catches
-    feedSticks: { dx: 240, dy: 110, w: 100, h: 14, gap: 24 }, // the waiting sticks beside the ring, stacked upward, in ring units
+    // The waiting bigger sticks beside the ring, stacked upward, in ring units; a cut-out is drawn len long (its
+    // own size was a hairline on the phone), w and h size the grey stand-in.
+    feedSticks: { dx: 240, dy: 110, w: 100, h: 14, gap: 24, len: 110 },
     fire: { growMs: 450 }, // the flame and firelight ease to a new look over this
     holdLitMs: 2600, // how long the lit fire holds before going back to the clearing
     // Putting it out (stand-in drawings until the shovel and pail cut-outs exist), in ring units unless named.
@@ -229,6 +248,8 @@ export const FIRE = {
   // What the fire looks like for its state (src/core/fireLook.js): the flame's size from the catch to the finished fire.
   look: {
     catchFlame: 0.25, // the flame's size when the ember catches
+    fedFlame: 0.55, // with every bigger stick on, before the second breath (a fire with no second breath goes to 1)
+    breathLift: 0.35, // while you blow the second time, the flame rises this share of the way to full (back down if you stop short)
     perExtraFuel: 0.15, // a finished fire is this much bigger per extra fuel (visual only)
     doneBaseFuel: 1, // a finished fire remembered only by its extra fuel shows this many sticks plus one per extra
   },

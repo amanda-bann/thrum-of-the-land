@@ -102,6 +102,11 @@ test('fire: full run lights the fire; misses and overblows never fail', () => {
   F.tap(f, FIRE);
   assert.equal(f.done, false);
   F.tap(f, FIRE);
+  assert.equal(f.step, 'breathMore'); // the bigger sticks are on: blow more
+  assert.equal(f.done, false);
+  F.holdStart(f);
+  F.tick(f, FIRE, (f.catchAt + 0.01 - f.meter) / f.breathRate);
+  assert.equal(F.holdEnd(f, FIRE), true);
   assert.equal(f.done, true);
 });
 
