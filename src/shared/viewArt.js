@@ -57,8 +57,8 @@ export const FIRE_PIECE = {
   tinderBed: 'tinder-bed', twig: 'twig', cone: 'cone', stick: 'stick', flint: 'flint', shovel: 'shovel', pail: 'pail',
 };
 export const FIRE_PIECE_KEYS = Object.values(FIRE_PIECE);
-// The user kept four of the six painted flames: 2 and 5 were too pale and wide (2026-12-17).
-export const FLAME_KEYS = ['flame-1', 'flame-3', 'flame-4', 'flame-6'];
+// The six painted flames, in play order (2 and 5 are prepared a little smaller, tools/art/manifest.js).
+export const FLAME_KEYS = ['flame-1', 'flame-2', 'flame-3', 'flame-4', 'flame-5', 'flame-6'];
 
 // Every fire image, for Boot to preload (a file that fails to load is simply skipped).
 export const fireArtImages = () =>

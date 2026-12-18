@@ -159,9 +159,13 @@ export const FIRE = {
       // The whole flame swells and shrinks: two slow, uneven waves in size, height and width together, so it
       // never repeats exactly (the user asked for it, 2026-12-17). [period in s, share of the size].
       swell: [[2.3, 0.12], [1.1, 0.06]],
+      // From one painted frame to the next: the next eases in until inEnd of the frame's time, the current eases
+      // out from outStart, overlapping in between; the outgoing one stretches up by `stretch` as it goes and the
+      // incoming one grows into place, so the shapes seem to flow (the user asked for a softer handover).
+      handover: { inEnd: 0.65, outStart: 0.35, stretch: 0.08 },
       layers: [
-        { waves: [[0.9, 0.05], [0.55, 0.025]], swayDeg: 2.5, swaySec: 1.7, frameMs: 110, alpha: 0.95, scale: 1 },
-        { waves: [[0.75, 0.055], [0.45, 0.025]], swayDeg: 3.5, swaySec: 1.3, frameMs: 140, alpha: 0.8, scale: 0.72 },
+        { waves: [[0.9, 0.05], [0.55, 0.025]], swayDeg: 2.5, swaySec: 1.7, frameMs: 140, alpha: 0.95, scale: 1 },
+        { waves: [[0.75, 0.055], [0.45, 0.025]], swayDeg: 3.5, swaySec: 1.3, frameMs: 180, alpha: 0.8, scale: 0.72 },
       ],
       standIn: { texW: 64, texH: 128, edgeAlpha: 0.85, heartAlpha: 0.95, heartW: 0.55, heartH: 0.66 }, // heart layer size vs the edge layer
       // The stand-in's teardrop texture, made like the wisp's: `layers` stacked outlines of `points` points, each

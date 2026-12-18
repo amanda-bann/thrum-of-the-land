@@ -317,13 +317,17 @@ export class FireView {
         const p = time / c.frameMs + L.phase * n;
         const i = Math.floor(p);
         const t = p - i;
-        // Smooth handover: in the first half the next frame eases in underneath, in the second half this one
-        // eases out on top, so the fire never goes half see-through between frames. a and b take turns.
+        // Soft handover (R.handover): the next frame eases in underneath while this one is still solid, then this
+        // one eases out on top, so the fire never goes half see-through. The outgoing frame stretches up as it
+        // fades and the incoming one grows into place, so one shape seems to flow into the next. a and b take turns.
+        const ho = R.handover;
         const [cur, next] = i % 2 ? [L.b, L.a] : [L.a, L.b];
         L.parent.sendToBack(next);
         const ease = (x) => { const k = Math.min(1, Math.max(0, x)); return k * k * (3 - 2 * k); }; // smoothstep
-        this.drawFrame(cur, this.frames[i % n], w, h, sway, c.alpha * (1 - ease(2 * t - 1)));
-        this.drawFrame(next, this.frames[(i + 1) % n], w, h, sway, c.alpha * ease(2 * t));
+        const e = ease(t);
+        this.drawFrame(cur, this.frames[i % n], w, h * (1 + ho.stretch * e), sway,
+          c.alpha * (1 - ease((t - ho.outStart) / (1 - ho.outStart))));
+        this.drawFrame(next, this.frames[(i + 1) % n], w, h * (1 - ho.stretch * (1 - e)), sway, c.alpha * ease(t / ho.inEnd));
       } else {
         const st = R.standIn;
         const front = L === this.layers[1];

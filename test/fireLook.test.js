@@ -74,8 +74,9 @@ test('pickFlames uses only the frames that loaded, or the stand-in', () => {
   assert.equal(pickFlames([], () => true), null);
 });
 
-test('the fire plays the four flames the user kept (2 and 5 dropped, 2026-12-17)', () => {
-  assert.deepEqual(FLAME_KEYS, ['flame-1', 'flame-3', 'flame-4', 'flame-6']);
+test('the fire plays all six flames, with 2 and 5 sized down to fit the others (user, 2026-12-17)', () => {
+  assert.deepEqual(FLAME_KEYS, ['flame-1', 'flame-2', 'flame-3', 'flame-4', 'flame-5', 'flame-6']);
+  for (const k of ['flame-2', 'flame-5']) assert.ok(PIECES[k].height < PIECES['flame-1'].height, k);
 });
 
 test("the game's fire art keys match the prep page's pieces", () => {

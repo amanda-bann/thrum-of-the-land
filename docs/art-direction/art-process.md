@@ -77,10 +77,10 @@ The first fire plan is built (docs/superpowers/plans/2026-12-16-first-fire.md), 
   | Cut-out | Source frame |
   |---|---|
   | `flame-1` | `flame-src-015.png` (1.5 s) |
-  | ~~`flame-2`~~ | `flame-src-020.png` (2.0 s): dropped, too pale and wide |
+  | `flame-2` | `flame-src-020.png` (2.0 s): paler and wider, so prepared smaller (220 px, the rest 260) |
   | `flame-3` | `flame-src-030.png` (3.0 s) |
   | `flame-4` | `flame-src-050.png` (5.0 s) |
-  | ~~`flame-5`~~ | `flame-src-060.png` (6.0 s): dropped, too pale and wide |
+  | `flame-5` | `flame-src-060.png` (6.0 s): paler and wider, so prepared smaller (220 px, the rest 260) |
   | `flame-6` | `flame-src-065.png` (6.5 s) |
 
   Copies of these six, already renamed, are in `raw-art/flame-picks/` (`flame-1.png` … `flame-6.png`): restyle and cut out from there, and save the results to `raw-art/cutouts/` under the same names.
