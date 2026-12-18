@@ -12,7 +12,8 @@
 // The navigation engineer owns this file but must keep these shortcuts working.
 import Phaser from 'phaser';
 import { WORLD } from '../data/world.js';
-import { LAYOUT, FIRE } from '../config/tuning.js';
+import { LAYOUT, FIRE, WALK } from '../config/tuning.js';
+import { applyWalkParams } from '../core/walkMotion.js';
 import { createGameState, FIRE_ROLES, markFireLit, markFireOut } from '../core/state.js';
 import { STATE_KEY } from '../shared/gameState.js';
 import { artImages, fireArtImages } from '../shared/viewArt.js';
@@ -79,6 +80,8 @@ function applyDevParams(state, p) {
   }
   const wobble = p.get('wobble');
   if (wobble !== null && Number(wobble) >= 0) Object.assign(ring.wobble, { on: Number(wobble) > 0, strength: Number(wobble) });
+  // Walking zoom trials (tuning.js WALK): &walkZoom=0.12 &walkMs=1200 &arriveZoom=0.03 &slide=0.025 (0 turns one off).
+  applyWalkParams(WALK, p);
   const kit = Number(p.get('kit') ?? 0);
   for (const r of FIRE_ROLES) state.satchel[r] = Math.max(state.satchel[r], r === 'flint' ? Math.min(kit, 1) : kit);
   if (p.get('curios')) {

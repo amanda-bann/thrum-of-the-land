@@ -1,7 +1,8 @@
 // One scene class for all four areas: draws the current view from data and
 // handles walking between views, gathering, the wisp, wonders and the clearing.
 import Phaser from 'phaser';
-import { SCREEN, LAYOUT, FADE, RULES, WISP, DEPTH } from '../config/tuning.js';
+import { SCREEN, LAYOUT, FADE, RULES, WISP, DEPTH, WALK } from '../config/tuning.js';
+import { walkKind, walkCamera, arriveCamera } from '../core/walkMotion.js';
 import { TITLE_COLOR } from '../config/palette.js';
 import { WORLD } from '../data/world.js';
 import {
@@ -18,6 +19,8 @@ import { clearingRect, wispRest } from '../shared/viewArt.js';
 
 const FADE_OUT = Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE;
 const FADE_IN = Phaser.Cameras.Scene2D.Events.FADE_IN_COMPLETE;
+// The device asks for less motion: walking uses the plain fade.
+const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 class AreaScene extends Phaser.Scene {
   constructor(n) {
@@ -48,10 +51,13 @@ class AreaScene extends Phaser.Scene {
     // Back from building the fire on the painted clearing: the painting never left, so only the wisp
     // and the clearing's chrome fade back in (no camera fade). Consumed like showTitle.
     // The same from the opening, when the forest edge painting has already risen there (fromOpening).
-    const fromFire = data.fromFire, fromOpening = data.fromOpening;
+    // Walked forward into this area: arrive a little zoomed in and settle (consumed the same way).
+    const fromFire = data.fromFire, fromOpening = data.fromOpening, arrive = data.arrive;
     data.fromFire = false;
     data.fromOpening = false;
+    data.arrive = null;
     if ((fromFire || fromOpening) && this.view.art) this.fadeChrome(1, FADE.viewInMs);
+    else if (arrive === 'forward') this.arriveIn(true, FADE.sceneMs);
     else this.fadeIn(FADE.sceneMs);
   }
 
@@ -168,13 +174,54 @@ class AreaScene extends Phaser.Scene {
     this.wisp.driftTo(c.x, c.y);
     const nextArea = WORLD.views[to].area;
     const otherArea = nextArea !== this.areaId;
-    this.fadeOut(otherArea ? FADE.sceneMs : FADE.viewOutMs, () => {
+    const kind = walkKind(dir);
+    const walks = !reducedMotion() && ((kind === 'forward' && WALK.zoom > 0) || (kind === 'side' && WALK.slide > 0));
+    const arrive = () => {
       move(this.state, WORLD, dir);
       changed(this);
-      if (otherArea) { this.scene.start(`Area${nextArea}`); return; }
+      const forward = walks && kind === 'forward';
+      this.walkTween?.remove(); // the walk and its fade end together: never let a last step land after the reset
+      this.walkTween = null;
+      if (otherArea) { this.scene.start(`Area${nextArea}`, forward ? { arrive: 'forward' } : {}); return; }
+      this.cameras.main.setZoom(1).setScroll(0, 0);
       this.drawView();
-      this.fadeIn(FADE.viewInMs);
+      this.arriveIn(forward);
+    };
+    if (walks) this.walkOut(dir, c, arrive);
+    else this.fadeOut(otherArea ? FADE.sceneMs : FADE.viewOutMs, arrive);
+  }
+
+  // Walk toward an exit (walkMotion.js): forward eases the camera in toward its spot, left/right slide a little,
+  // and the screen fades to dark over the last part. Input stays locked until the next view has arrived.
+  walkOut(dir, focus, then) {
+    this.fading = true;
+    this.input.enabled = false;
+    const cam = this.cameras.main;
+    const ms = walkKind(dir) === 'forward' ? WALK.ms : WALK.sideMs;
+    const fadeMs = ms * WALK.fadeShare;
+    const p = { t: 0 };
+    this.walkTween = this.tweens.add({
+      targets: p, t: 1, duration: ms, ease: 'Sine.easeIn',
+      onUpdate: () => {
+        const v = walkCamera(dir, p.t, focus, SCREEN);
+        cam.setZoom(v.zoom).setScroll(v.scrollX, v.scrollY);
+      },
     });
+    this.time.delayedCall(ms - fadeMs, () => this.fadeOut(fadeMs, then));
+  }
+
+  // The next view fades up. After a forward walk it starts a little zoomed in and settles to rest as it does.
+  arriveIn(forward, ms = WALK.arriveMs) {
+    if (!forward || WALK.arriveZoom <= 0 || reducedMotion()) {
+      this.fadeIn(forward ? ms : FADE.viewInMs);
+      return;
+    }
+    const cam = this.cameras.main;
+    const p = { t: 0 };
+    const apply = () => { const v = arriveCamera(p.t); cam.setZoom(v.zoom).setScroll(v.scrollX, v.scrollY); };
+    apply();
+    this.tweens.add({ targets: p, t: 1, duration: ms, ease: 'Sine.easeOut', onUpdate: apply, onComplete: () => cam.setZoom(1).setScroll(0, 0) });
+    this.fadeIn(ms);
   }
 
   onWispTap() {
