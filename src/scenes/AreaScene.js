@@ -1,7 +1,7 @@
 // One scene class for all four areas: draws the current view from data and
 // handles walking between views, gathering, the wisp, wonders and the clearing.
 import Phaser from 'phaser';
-import { SCREEN, LAYOUT, FADE, RULES, WISP, DEPTH, WALK } from '../config/tuning.js';
+import { SCREEN, LAYOUT, FADE, RULES, WISP, DEPTH, WALK, HUD_ON } from '../config/tuning.js';
 import { walkKind, walkCamera, arriveCamera } from '../core/walkMotion.js';
 import { TITLE_COLOR } from '../config/palette.js';
 import { WORLD } from '../data/world.js';
@@ -167,9 +167,10 @@ class AreaScene extends Phaser.Scene {
     shape.disableInteractive();
     for (const e of extras) { if (e.scene) this.tweens.add({ targets: e, alpha: 0, duration: 200, onComplete: () => e.destroy() }); }
     if (item.role === 'flint') this.wisp.clearHover();
-    const to = satchelIconCentre();
+    // To the satchel icon, or (no top bar) a soft lift where it lay as it fades.
+    const to = HUD_ON ? satchelIconCentre() : { x: shape.x, y: shape.y - LAYOUT.itemLiftPx };
     this.tweens.add({
-      targets: shape, x: to.x, y: to.y, scale: shape.scale * LAYOUT.itemFlyScale, alpha: 0, // a cut-out is already scaled
+      targets: shape, x: to.x, y: to.y, scale: shape.scale * (HUD_ON ? LAYOUT.itemFlyScale : 1.15), alpha: 0, // a cut-out is already scaled
       duration: LAYOUT.itemFlyMs, ease: 'Sine.easeIn',
       onComplete: () => { if (shape.scene) shape.destroy(); },
     });

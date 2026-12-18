@@ -35,6 +35,10 @@ export const FADE = {
 // the screen width over `sideMs`. Back: the plain fade (FADE). Dev URL: &walkZoom= &walkMs= &arriveZoom= &slide=
 export const WALK = { zoom: 0.08, ms: 900, fadeShare: 0.45, arriveZoom: 0.03, arriveMs: 500, slide: 0.025, sideMs: 700 };
 
+// The top bar (skill marks, satchel, mute): off for the jam build, a fire-building game with no other skills and no
+// sound yet; it only confused players (the user, 2026-12-18). Turn on again once those exist.
+export const HUD_ON = false;
+
 export const LAYOUT = {
   horizonY: 430, // where the ground starts
   // Baselines for grey silhouette layers (bushes and rocks sit on these; trunks rise from them).
@@ -80,7 +84,8 @@ export const LAYOUT = {
   // (the user's picks, 2026-12-17). letterSpacing is in px; glowBlur is the glow's blur in px.
   title: { y: 640, fontSize: 40, alpha: 1, inMs: 1200, fontFamily: 'Josefin Sans', letterSpacing: 5, glowBlur: 18, fontWaitMs: 2000 },
   barrierBars: 4, // the locked exit: a dark block with this many branch bars across it
-  itemFlyMs: 450, // a gathered item flies to the satchel icon
+  itemFlyMs: 450, // a gathered item flies to the satchel icon (or, with HUD_ON false, lifts and fades where it lay)
+  itemLiftPx: 40,
   itemFlyScale: 0.3,
   hudLabelFontSize: 11,
   hudSlotPitch: 72, // centre-to-centre spacing of HUD squares, wide enough for their labels

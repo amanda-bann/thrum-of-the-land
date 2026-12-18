@@ -15,7 +15,7 @@
 // The navigation engineer owns this file but must keep these shortcuts working.
 import Phaser from 'phaser';
 import { WORLD } from '../data/world.js';
-import { LAYOUT, FIRE, WALK, RULES } from '../config/tuning.js';
+import { LAYOUT, FIRE, WALK, RULES, HUD_ON } from '../config/tuning.js';
 import { applyWalkParams } from '../core/walkMotion.js';
 import { createGameState, FIRE_ROLES, markFireLit, markFireOut } from '../core/state.js';
 import { STATE_KEY } from '../shared/gameState.js';
@@ -50,7 +50,7 @@ export class BootScene extends Phaser.Scene {
     const start = useDev ? applyDevParams(state, new URLSearchParams(location.search)) : null;
     if (start) {
       state.started = true;
-      this.scene.launch('Hud');
+      if (HUD_ON) this.scene.launch('Hud');
       this.scene.start(start);
     } else {
       this.scene.start('Opening');

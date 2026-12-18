@@ -4,7 +4,7 @@
 // rising, and Area1 fades in only its wisp, exits and title over the same painting (fromOpening). Without the
 // painting (it failed to load), the old camera fade through black is kept.
 import Phaser from 'phaser';
-import { SCREEN, WISP, FADE } from '../config/tuning.js';
+import { SCREEN, WISP, FADE, HUD_ON } from '../config/tuning.js';
 import { WORLD } from '../data/world.js';
 import { Wisp } from '../shared/Wisp.js';
 import { getGame } from '../shared/gameState.js';
@@ -31,7 +31,7 @@ export class OpeningScene extends Phaser.Scene {
     const state = getGame(this);
     if (state) state.started = true;
     const go = (data) => {
-      if (!this.scene.isActive('Hud')) this.scene.launch('Hud');
+      if (HUD_ON && !this.scene.isActive('Hud')) this.scene.launch('Hud');
       this.scene.start('Area1', { showTitle: true, ...data });
     };
     if (this.art) {
