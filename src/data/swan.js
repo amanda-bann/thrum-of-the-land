@@ -29,27 +29,23 @@ export const SWAN = {
         ['sadr', -0.15, 0.14], ['sadr', 0.06, 0.15], ['sadr', 0.17, 0.07],
       ],
     },
-    { // the left wing's leading edge: a gentle arch from the shoulder, flowing into the outermost flight feather
-      points: [['sadr', 0.06, -0.13], ['sadr', 0.11, -0.3], ['sadr', 0.11, -0.5], ['sadr', 0.07, -0.72], ['sadr', 0.0, -0.92], ['sadr', -0.14, -1.07], ['sadr', -0.32, -1.22]],
+    { // the left wing's leading edge: long and fairly straight, a slight bulge at the wrist, flowing into the outer
+      // finger (shape from the user's photo of trumpeter swans from below, 2026-12-18)
+      points: [['sadr', 0.08, -0.148], ['sadr', 0.084, -0.271], ['sadr', 0.089, -0.405], ['sadr', 0.075, -0.537], ['sadr', 0.051, -0.659], ['sadr', 0.027, -0.78], ['sadr', -0.004, -0.911], ['sadr', -0.038, -1.031], ['sadr', -0.1, -1.16], ['sadr', -0.13, -1.297]],
     },
-    { // its four flight feathers, long and pointed like fingers, splayed outward; drawn straight (sharp) so they end
-      // in points. Their bases sit on one smooth curve that carries on into the inner edge (the user, 2026-12-18).
+    { // its five finger-like primaries fanning at the tip, then a fine fringe of small pointed feather tips along the
+      // trailing edge back to the body; drawn straight (sharp) so every tip is a point
       sharp: true,
-      points: [['sadr', -0.32, -1.22], ['sadr', -0.19, -1.0], ['sadr', -0.46, -1.1], ['sadr', -0.27, -0.9], ['sadr', -0.55, -0.96], ['sadr', -0.33, -0.8], ['sadr', -0.5, -0.8], ['sadr', -0.36, -0.69]],
+      points: [['sadr', -0.13, -1.297], ['sadr', -0.107, -1.104], ['sadr', -0.173, -1.222], ['sadr', -0.13, -1.051], ['sadr', -0.217, -1.144], ['sadr', -0.162, -0.997], ['sadr', -0.262, -1.063], ['sadr', -0.203, -0.942], ['sadr', -0.309, -0.984], ['sadr', -0.247, -0.912], ['sadr', -0.267, -0.903], ['sadr', -0.251, -0.881], ['sadr', -0.271, -0.872], ['sadr', -0.254, -0.849], ['sadr', -0.275, -0.84], ['sadr', -0.258, -0.818], ['sadr', -0.278, -0.809], ['sadr', -0.262, -0.786], ['sadr', -0.282, -0.777], ['sadr', -0.265, -0.755], ['sadr', -0.286, -0.746], ['sadr', -0.267, -0.724], ['sadr', -0.285, -0.715], ['sadr', -0.265, -0.692], ['sadr', -0.283, -0.684], ['sadr', -0.264, -0.661], ['sadr', -0.281, -0.652], ['sadr', -0.262, -0.63], ['sadr', -0.28, -0.621], ['sadr', -0.26, -0.599], ['sadr', -0.278, -0.59], ['sadr', -0.259, -0.568], ['sadr', -0.277, -0.559], ['sadr', -0.257, -0.537], ['sadr', -0.275, -0.528], ['sadr', -0.256, -0.506], ['sadr', -0.274, -0.497], ['sadr', -0.254, -0.475], ['sadr', -0.272, -0.466], ['sadr', -0.253, -0.444], ['sadr', -0.27, -0.435], ['sadr', -0.251, -0.413], ['sadr', -0.269, -0.404], ['sadr', -0.25, -0.382], ['sadr', -0.263, -0.373], ['sadr', -0.238, -0.351], ['sadr', -0.251, -0.343], ['sadr', -0.226, -0.321], ['sadr', -0.239, -0.312], ['sadr', -0.214, -0.291], ['sadr', -0.227, -0.282], ['sadr', -0.202, -0.26], ['sadr', -0.214, -0.252], ['sadr', -0.19, -0.23], ['sadr', -0.202, -0.222], ['sadr', -0.178, -0.2], ['sadr', -0.19, -0.191], ['sadr', -0.166, -0.17], ['sadr', -0.15, -0.13]],
     },
-    { // the inner trailing edge, a smooth, nearly straight line back to the body
-      points: [['sadr', -0.36, -0.69], ['sadr', -0.355, -0.53], ['sadr', -0.31, -0.38], ['sadr', -0.23, -0.25], ['sadr', -0.12, -0.15]],
+    { // the right wing's leading edge: long and fairly straight, a slight bulge at the wrist, flowing into the outer
+      // finger (shape from the user's photo of trumpeter swans from below, 2026-12-18)
+      points: [['sadr', 0.068, 0.16], ['sadr', 0.062, 0.293], ['sadr', 0.056, 0.438], ['sadr', 0.032, 0.58], ['sadr', -0.001, 0.711], ['sadr', -0.035, 0.842], ['sadr', -0.077, 0.984], ['sadr', -0.12, 1.114], ['sadr', -0.193, 1.253], ['sadr', -0.234, 1.4]],
     },
-    { // the right wing's leading edge: a gentle arch from the shoulder, flowing into the outermost flight feather
-      points: [['sadr', 0.05, 0.14], ['sadr', 0.086, 0.324], ['sadr', 0.07, 0.54], ['sadr', 0.012, 0.778], ['sadr', -0.074, 0.994], ['sadr', -0.226, 1.156], ['sadr', -0.418, 1.318]],
-    },
-    { // its four flight feathers, long and pointed like fingers, splayed outward; drawn straight (sharp) so they end
-      // in points. Their bases sit on one smooth curve that carries on into the inner edge (the user, 2026-12-18).
+    { // its five finger-like primaries fanning at the tip, then a fine fringe of small pointed feather tips along the
+      // trailing edge back to the body; drawn straight (sharp) so every tip is a point
       sharp: true,
-      points: [['sadr', -0.418, 1.318], ['sadr', -0.27, 1.08], ['sadr', -0.548, 1.188], ['sadr', -0.342, 0.972], ['sadr', -0.627, 1.037], ['sadr', -0.394, 0.864], ['sadr', -0.564, 0.864], ['sadr', -0.415, 0.745]],
-    },
-    { // the inner trailing edge, a smooth, nearly straight line back to the body
-      points: [['sadr', -0.415, 0.745], ['sadr', -0.397, 0.572], ['sadr', -0.34, 0.41], ['sadr', -0.25, 0.27], ['sadr', -0.132, 0.162]],
+      points: [['sadr', -0.234, 1.4], ['sadr', -0.195, 1.192], ['sadr', -0.271, 1.32], ['sadr', -0.214, 1.135], ['sadr', -0.309, 1.235], ['sadr', -0.241, 1.077], ['sadr', -0.347, 1.149], ['sadr', -0.278, 1.018], ['sadr', -0.387, 1.062], ['sadr', -0.32, 0.985], ['sadr', -0.34, 0.975], ['sadr', -0.321, 0.951], ['sadr', -0.341, 0.941], ['sadr', -0.322, 0.917], ['sadr', -0.342, 0.907], ['sadr', -0.323, 0.883], ['sadr', -0.343, 0.873], ['sadr', -0.325, 0.849], ['sadr', -0.344, 0.839], ['sadr', -0.326, 0.815], ['sadr', -0.345, 0.805], ['sadr', -0.325, 0.781], ['sadr', -0.342, 0.772], ['sadr', -0.321, 0.748], ['sadr', -0.338, 0.738], ['sadr', -0.317, 0.714], ['sadr', -0.334, 0.705], ['sadr', -0.312, 0.681], ['sadr', -0.33, 0.671], ['sadr', -0.308, 0.647], ['sadr', -0.325, 0.637], ['sadr', -0.304, 0.614], ['sadr', -0.321, 0.604], ['sadr', -0.3, 0.58], ['sadr', -0.317, 0.57], ['sadr', -0.296, 0.546], ['sadr', -0.313, 0.537], ['sadr', -0.292, 0.513], ['sadr', -0.309, 0.503], ['sadr', -0.288, 0.479], ['sadr', -0.305, 0.47], ['sadr', -0.284, 0.446], ['sadr', -0.301, 0.436], ['sadr', -0.28, 0.412], ['sadr', -0.293, 0.403], ['sadr', -0.266, 0.379], ['sadr', -0.278, 0.37], ['sadr', -0.252, 0.347], ['sadr', -0.264, 0.337], ['sadr', -0.237, 0.314], ['sadr', -0.249, 0.305], ['sadr', -0.223, 0.281], ['sadr', -0.235, 0.272], ['sadr', -0.208, 0.249], ['sadr', -0.22, 0.239], ['sadr', -0.194, 0.216], ['sadr', -0.206, 0.207], ['sadr', -0.179, 0.183], ['sadr', -0.16, 0.14]],
     },
   ],
 };
