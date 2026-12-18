@@ -31,6 +31,12 @@ Two shots per item where it helps, so there's a choice. **Be flexible:** if a ph
 
 **Stand-ins (for now):**
 - **Dried leaves instead of pine needles** (in the tinder bed and as the third tinder). The file name stays `needles.png` until we decide.
+- **The bucket as the pail:** the white bucket in `IMG_5764` (in `raw-art/photos/converted/`). Keep its shape; in Firefly, make it a pail of water and paint out the logo. File name `pail.png`.
+- **Birch bark instead of juniper bark:** `IMG_5737`. The file name stays `bark.png`.
+- **Pebble:** you'll take a new photo.
+- **Pine cone:** the open ponderosa cone in `IMG_6281` for now. The long limber pine cone on snow (`IMG_5757`–`IMG_5760`) is saved for later.
+
+**No photo yet:** logs, torch log, hatchet, kettle. Any logo on a tool (the shovel in `IMG_5765`/`IMG_5766` has stickers) gets painted out in Firefly.
 
 ### 1. The first fire
 - **Tinder bed:** a palm-sized loose pile of dry grass, juniper bark and dried leaves
@@ -103,11 +109,11 @@ The tables below track what's done, with each item's file name.
 |---|---|---|---|
 | [ ] | A tinder bed: a small loose pile of the three tinders below (dried leaves for now, not needles) | `tinder-bed.png` | Sits in the ring at the first step |
 | [ ] | A bundle of twigs | `twig.png` | Kindling |
-| [ ] | One old pine cone | `cone.png` | Kindling. Also shows as you gather it |
+| [ ] | One old pine cone (ponderosa, `IMG_6281`, for now) | `cone.png` | Kindling. Also shows as you gather it |
 | [ ] | A larger stick | `stick.png` | Fuel. Also works as the stirring stick |
 | [ ] | Flint, or a dark glassy stone | `flint.png` | The spark step |
 | [ ] | A shovel, standing up, blade down | `shovel.png` | Stands in the painting's dirt for putting the fire out (no dirt pile needed) |
-| [ ] | A pail of water | `pail.png` | Putting the fire out |
+| [ ] | A pail of water (the bucket in `IMG_5764` for now) | `pail.png` | Putting the fire out |
 | [x] | Your 6 flame frames, restyled | `flame-1.png` … `flame-6.png` | Which frame is which: `art-process.md`, "Flame frames" |
 | [ ] | 3 in-between flames (2.5, 3.5, 4.5 s), restyled | `flame-7.png` `flame-8.png` `flame-9.png` | Copies ready in `raw-art/flame-picks/`. Smoother changes between flames |
 
@@ -118,7 +124,7 @@ You see these on the ground as you walk and in your satchel. One cut-out works f
 | Done | What | File name | Kind |
 |---|---|---|---|
 | [ ] | A tuft of dry grass | `grass.png` | Tinder |
-| [ ] | A strip of shredded juniper bark | `bark.png` | Tinder |
+| [ ] | A strip of shredded juniper bark (birch bark for now) | `bark.png` | Tinder |
 | [ ] | A small handful of dry pine needles (dried leaves for now) | `needles.png` | Tinder |
 | [ ] | A fallen stick | `stick-1.png` | Fuel |
 | [ ] | A long stick | `stick-2.png` | Fuel |
