@@ -25,11 +25,83 @@ Everything the jam game needs from your camera, in the order the game needs it. 
 
 Keep the originals in `raw-art/`. Git ignores that folder, so nothing in it goes to GitHub.
 
+## Shots to take, by item
+
+Two shots per item where it helps, so there's a choice. **Be flexible:** if a photo you already have is close, or the real thing isn't to hand, use a stand-in and note it under "Stand-ins" below.
+
+**Stand-ins (for now):**
+- **Dried leaves instead of pine needles** (in the tinder bed and as the third tinder). The file name stays `needles.png` until we decide.
+
+### 1. The first fire
+- **Tinder bed:** a palm-sized loose pile of dry grass, juniper bark and dried leaves
+  - from a little above
+  - low from the side, so the height shows
+- **Twigs:** a small bundle of thin dry twigs
+  - laid flat, from above
+  - loosely gathered, from the side
+- **Pine cone:** one old, open cone
+  - lying on its side
+  - standing up
+- **Stick:** a forearm-length dry stick (it's also the stirring stick)
+  - lying flat, the whole length in frame
+  - standing upright
+- **Flint:** a dark, glassy stone
+  - from above
+  - close up, showing an edge
+- **Shovel:** standing up, blade down in the dirt
+  - front-on
+  - at a slight angle
+- **Pail of water**
+  - from a little above, so the water shows
+  - from the side
+
+### 2. Things you gather on the walk
+- **Dry grass:** one tuft
+  - lying flat
+  - standing, roots and all
+- **Juniper bark:** one shredded strip
+  - laid flat
+  - hanging from the trunk
+- **Dried leaves** (stand-in for pine needles): a small handful in a loose pile, from above
+- **Fallen stick:** a short one, lying flat
+- **Long stick:** the whole length in frame
+- **Stout branch:** with a stub or fork, lying flat
+- **Pale flower**
+  - from above
+  - from the side, with its stem
+- **Blue-glass pebble:** close up, from above
+- **Small bones:** on the ground, from above
+- **Feather (optional):** flat, from above
+
+### 3. The second and third fires, and the tea
+- **Logs:** 4–6 long straight sticks of about the same length
+  - laid side by side
+  - one on its own
+- **Torch log:** one thick log standing on end
+  - from a little above, so the top shows
+  - from the side
+- **Hatchet**
+  - lying flat, the whole hatchet in frame
+  - from the side
+- **Kettle or pot**
+  - from a little above
+  - from the side, with the handle showing
+
+### 4. Paintings for the walk (whole scenes, no cut-out)
+- **Worn path:** a trail leading into the trees
+  - straight ahead
+  - curving left, since the fir is reached from the path's left
+- **Lichen-hung fir:** the whole tree, with ground in front
+- **Pine glade:** an open stand of pines, with light between the trunks
+- **Dry stream bed:** a rocky channel running away from you
+
+The tables below track what's done, with each item's file name.
+
 ## 1. The first fire (needed first)
 
 | Done | What | File name | Notes |
 |---|---|---|---|
-| [ ] | A tinder bed: a small loose pile of the three tinders below | `tinder-bed.png` | Sits in the ring at the first step |
+| [ ] | A tinder bed: a small loose pile of the three tinders below (dried leaves for now, not needles) | `tinder-bed.png` | Sits in the ring at the first step |
 | [ ] | A bundle of twigs | `twig.png` | Kindling |
 | [ ] | One old pine cone | `cone.png` | Kindling. Also shows as you gather it |
 | [ ] | A larger stick | `stick.png` | Fuel. Also works as the stirring stick |
@@ -47,7 +119,7 @@ You see these on the ground as you walk and in your satchel. One cut-out works f
 |---|---|---|---|
 | [ ] | A tuft of dry grass | `grass.png` | Tinder |
 | [ ] | A strip of shredded juniper bark | `bark.png` | Tinder |
-| [ ] | A small handful of dry pine needles | `needles.png` | Tinder |
+| [ ] | A small handful of dry pine needles (dried leaves for now) | `needles.png` | Tinder |
 | [ ] | A fallen stick | `stick-1.png` | Fuel |
 | [ ] | A long stick | `stick-2.png` | Fuel |
 | [ ] | A stout branch | `stick-3.png` | Fuel |
