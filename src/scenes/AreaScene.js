@@ -156,7 +156,7 @@ class AreaScene extends Phaser.Scene {
     if (item.role === 'flint') this.wisp.clearHover();
     const to = satchelIconCentre();
     this.tweens.add({
-      targets: shape, x: to.x, y: to.y, scale: LAYOUT.itemFlyScale, alpha: 0,
+      targets: shape, x: to.x, y: to.y, scale: shape.scale * LAYOUT.itemFlyScale, alpha: 0, // a cut-out is already scaled
       duration: LAYOUT.itemFlyMs, ease: 'Sine.easeIn',
       onComplete: () => { if (shape.scene) shape.destroy(); },
     });

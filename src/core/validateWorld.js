@@ -75,6 +75,7 @@ export function validateWorld(world, { viewsPerArea = [5, 7], deadEnds = [1, 2],
       if (itemIds.has(it.id)) errs.push(`duplicate item id ${it.id}`);
       itemIds.add(it.id);
       if (!ROLES.includes(it.role)) errs.push(`${it.id}: bad role ${it.role}`);
+      if (it.art !== undefined && (typeof it.art !== 'string' || !it.art)) errs.push(`${it.id}: art must be a texture name`);
       if (FIRE_ROLES.includes(it.role) && views[id].area !== 1) errs.push(`${it.id}: fire item outside area 1`);
       roleCount[it.role] = (roleCount[it.role] ?? 0) + 1;
     }

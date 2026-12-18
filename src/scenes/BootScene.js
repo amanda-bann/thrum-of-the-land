@@ -16,17 +16,17 @@ import { LAYOUT, FIRE, WALK } from '../config/tuning.js';
 import { applyWalkParams } from '../core/walkMotion.js';
 import { createGameState, FIRE_ROLES, markFireLit, markFireOut } from '../core/state.js';
 import { STATE_KEY } from '../shared/gameState.js';
-import { artImages, fireArtImages } from '../shared/viewArt.js';
+import { artImages, fireArtImages, itemArtImages } from '../shared/viewArt.js';
 
 let devApplied = false;
 
 export class BootScene extends Phaser.Scene {
   constructor() { super('Boot'); }
 
-  // Painted art for the views that have it, and the fire's cut-outs and flame frames. A file that fails to
-  // load just leaves that view greybox, or that piece a grey shape and the flame the stand-in.
+  // Painted art for the views that have it, the fire's cut-outs and flame frames, and the walk items' cut-outs. A file
+  // that fails to load just leaves that view greybox, that piece or item a grey shape and the flame the stand-in.
   preload() {
-    for (const { key, url } of [...artImages(WORLD), ...fireArtImages()]) this.load.image(key, url);
+    for (const { key, url } of [...artImages(WORLD), ...fireArtImages(), ...itemArtImages(WORLD)]) this.load.image(key, url);
   }
 
   // Wait for the title font (index.html's @font-face) so the title never draws in a fallback font; give up after
