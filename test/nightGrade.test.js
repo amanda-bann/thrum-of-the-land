@@ -48,8 +48,8 @@ test('lift brings a graded piece part way back toward its own colour, alpha unto
   assert.deepEqual(none, full);
 });
 
-test('only the dark pieces are lifted (shovel, cone, twig, flint, tinder bed, sticks, torch log, hatchet), and by a share between 0 and 1', () => {
-  const lifted = ['shovel', 'cone', 'twig', 'flint', 'tinder-bed', 'stick', 'cabin-stick', 'torch-log', 'hatchet'];
+test('only the dark pieces are lifted (shovel, cone, twig, flint, tinder bed, sticks, torch log, hatchet, quartz), and by a share between 0 and 1', () => {
+  const lifted = ['shovel', 'cone', 'twig', 'flint', 'tinder-bed', 'stick', 'cabin-stick', 'torch-log', 'hatchet', 'quartz'];
   for (const [k, p] of Object.entries(PIECES)) {
     if (lifted.includes(k)) assert.ok(p.lift > 0 && p.lift < 1, k);
     else assert.equal(p.lift, undefined, k);

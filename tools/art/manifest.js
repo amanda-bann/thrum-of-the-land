@@ -84,7 +84,7 @@ export const PIECES = Object.fromEntries([
   piece('torch-log', 240, true, { upright: true, lift: 0.3 }),
   piece('hatchet', 137, true, { lift: 0.3 }), // the user's axe (axe.png, copied to hatchet.png); their pick: 95 + 20% + 20% (2026-12-18)
   // Walk finds still to come from the user (2026-12-18): drop the cut-out in raw-art/cutouts/ and prepare it.
-  piece('bark', 50), piece('lichen', 50), piece('bones', 50), piece('quartz', 44),
+  piece('bark', 50), piece('lichen', 50), piece('bones', 50), piece('quartz', 44, true, { lift: 0.5 }),
   // The spool of twine (the user's photo to come): beside the ring, and a strip of it for the bands round the log.
   piece('twine', 130),
   // 2 and 5 are paler and wider than the rest: the user brought them back a little smaller (2026-12-17).
