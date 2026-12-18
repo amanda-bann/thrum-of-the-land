@@ -29,6 +29,12 @@ export const FADE = {
   openingHandoverMs: 700, // on the tap: the opening wisp fades and the painting finishes rising, then the walk begins
 };
 
+// Walking between views (src/core/walkMotion.js; design docs/superpowers/specs/2026-12-18-walk-zoom-design.md).
+// Forward: the camera eases in by `zoom` toward the exit over `ms`, fading to dark over the last `fadeShare` of it,
+// then the next view arrives `arriveZoom` zoomed in and settles over `arriveMs`. Left/right: a slide of `slide` of
+// the screen width over `sideMs`. Back: the plain fade (FADE). Dev URL: &walkZoom= &walkMs= &arriveZoom= &slide=
+export const WALK = { zoom: 0.08, ms: 900, fadeShare: 0.45, arriveZoom: 0.03, arriveMs: 500, slide: 0.025, sideMs: 700 };
+
 export const LAYOUT = {
   horizonY: 430, // where the ground starts
   // Baselines for grey silhouette layers (bushes and rocks sit on these; trunks rise from them).
