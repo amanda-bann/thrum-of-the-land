@@ -1,14 +1,15 @@
 // What the fire looks like for its state (pure, tested): FireView draws from this.
 // `f` is a fireRules fire (src/core/fireRules.js) or, for a finished fire remembered by the game state,
-// the snapshot { done: true, extraFuel, fuel? }. `cfg` is FIRE from tuning.js.
-//   tinder   the tinder bed is laid              kindling  twigs placed (0..kindlingTaps)
-//   ember    0..1: before the spark 0, while breathing the meter's share of catchAt, after the catch 1
+// the snapshot { done: true, extraFuel, fuel? }. `cfg` is FIRE from tuning.js. Steps follow the fire's own list (f.steps).
+//   tinder   the tinder pile is laid             kindling  sticks leaned in (0..kindlingTaps)
+//   ember    0..1: before the spark 0, while breathing the first time the meter's share of catchAt, after the catch 1
 //   emberOn  the spark has caught: the ember shows (at least faintly) from then on, even at ember 0
-//   flame    0..1+: 0 before the catch, catchFlame at the catch, rising evenly to 1 with fuel;
-//            a finished fire is 1 + extraFuel * perExtraFuel
+//   flame    0..1+: 0 before the catch, catchFlame at the catch, rising evenly with the bigger sticks to fedFlame
+//            (to 1 if no breath follows them); a later breath lifts it up to breathLift of the rest of the way while
+//            you blow; a finished fire is 1 + extraFuel * perExtraFuel
 //   light    0..1: min(1, flame), for blending in the firelit painting
 //   fuel     sticks added to the fire
-import { FIRE_STEPS } from './fireRules.js';
+import { stepKind, stepsOf } from './fireRules.js';
 
 export function fireLook(f, cfg) {
   const L = cfg.look;
@@ -18,16 +19,24 @@ export function fireLook(f, cfg) {
     const fuel = f.fuelAdded ?? f.fuel ?? L.doneBaseFuel + (f.extraFuel ?? 0);
     return { tinder: true, kindling: cfg.kindlingTaps, ember: 1, emberOn: true, flame, light: 1, fuel };
   }
-  const idx = FIRE_STEPS.indexOf(f.step);
-  const past = (step) => idx > FIRE_STEPS.indexOf(step);
+  const steps = f.steps ?? stepsOf(cfg);
+  const idx = steps.indexOf(f.step);
+  const past = (step) => steps.includes(step) && idx > steps.indexOf(step);
+  const firstBreath = steps.find((s) => stepKind(s) === 'breath');
   const kindling = past('kindling') ? cfg.kindlingTaps : f.kindlingPlaced;
   let ember = 0;
   let flame = 0;
-  if (f.step === 'breath') ember = Math.min(1, Math.max(0, f.meter / f.catchAt));
-  if (past('breath')) {
+  if (f.step === firstBreath) ember = Math.min(1, Math.max(0, f.meter / f.catchAt));
+  if (past(firstBreath)) {
     ember = 1;
+    // The bigger sticks grow the flame toward fedFlame, or all the way if no breath comes after them.
+    const feedAt = steps.indexOf('feed');
+    const breathAfterFeed = feedAt >= 0 && steps.slice(feedAt + 1).some((s) => stepKind(s) === 'breath');
+    const top = breathAfterFeed ? L.fedFlame : 1;
     const share = f.fuelTotal > 0 ? Math.min(1, f.fuelAdded / f.fuelTotal) : 1;
-    flame = L.catchFlame + (1 - L.catchFlame) * share;
+    flame = L.catchFlame + (top - L.catchFlame) * (feedAt >= 0 ? share : 0);
+    // A later breath: the flame rises with the meter.
+    if (stepKind(f.step) === 'breath') flame += (1 - flame) * L.breathLift * Math.min(1, Math.max(0, f.meter / f.catchAt));
   }
   return { tinder: past('tinder'), kindling, ember, emberOn: past('spark'), flame, light: Math.min(1, flame), fuel: f.fuelAdded };
 }

@@ -13,6 +13,7 @@
 //   view.light                       the firelight share now (eased light x heat), for the firelit painting
 //   view.at(dx, dy)                  a point in today's 280-wide ring units, scaled to this ring (to place the flint,
 //                                    dirt and pail beside it); view.s and view.artS are the grey and cut-out scales
+//                                    (artS = pieceScale: cut-outs are prepared at PIECE_RES times their drawn size)
 //   view.destroy()
 // Options: depth (default DEPTH.items); parent: a container to draw inside instead of at depth; ghost: true
 // shows the tinder bed faintly before it's laid and a pulsing outline where the next twig goes (today's fire-scene prompt, kept until the prompts' look is decided).
@@ -28,7 +29,7 @@ import Phaser from 'phaser';
 import { FIRE, DEPTH, GLOW_TEXTURE } from '../config/tuning.js';
 import { GREY, ROLE_COLOR, FIRE_COLOR, FIRE_LIGHT } from '../config/palette.js';
 import { pickFlames, flameSequence, flameOrderOf, wobbleShare, dyingLook } from '../core/fireLook.js';
-import { FLAME_KEYS, FIRE_PIECE } from './viewArt.js';
+import { FLAME_KEYS, FIRE_PIECE, pieceScale } from './viewArt.js';
 import { flickerUntilDestroyed } from './flicker.js';
 import { TEX_GLOW, ensureGlowTexture } from './glowTexture.js';
 
@@ -38,11 +39,12 @@ const TAU = Math.PI * 2;
 const TEX_FLAME = 'fire-flame-standin';
 
 // Which cut-out each piece uses (viewArt.js FIRE_PIECE).
-// The cone lies in the tinder bed; the kindling is the bigger sticks, each leaning into the cone (the user's call,
-// 2026-12-18). A kindling stick without its cut-out yet uses the twig.
+// The tinder is a pile: the grass-and-leaves bed filling the middle of the ash bed, with the pine cone and the twigs
+// packed close in it, all laid at the tinder step. The kindling is the bigger sticks, each leaning into the cone
+// (the user's calls, 2026-12-18). A kindling stick without its cut-out yet uses the plain stick.
 const ART = {
-  tinder: FIRE_PIECE.tinderBed, cone: FIRE_PIECE.cone,
-  kindling: [FIRE_PIECE.kindling1, FIRE_PIECE.kindling2, FIRE_PIECE.kindling3], kindlingFallback: FIRE_PIECE.twig,
+  tinder: FIRE_PIECE.tinderBed, cone: FIRE_PIECE.cone, twig: FIRE_PIECE.twig,
+  kindling: [FIRE_PIECE.kindling1, FIRE_PIECE.kindling2, FIRE_PIECE.kindling3], kindlingFallback: FIRE_PIECE.stick,
   fuel: FIRE_PIECE.stick,
 };
 
@@ -73,7 +75,7 @@ export class FireView {
     this.scene = scene;
     this.ring = ring;
     this.s = ring.w / FIRE.layout.ring.w; // grey shapes and offsets: today's 280-wide ring to this one
-    this.artS = ring.w / R.artRingW; // cut-outs are sized for a 520-wide ring
+    this.artS = pieceScale(ring.w); // cut-outs are sized for a 520-wide ring, prepared at PIECE_RES times that
     this.ghost = !!opts.ghost;
     this.tinderStandIn = opts.tinderStandIn !== false;
     this.ghostTinder = this.ghost && opts.ghostTinder !== false; // the faint tinder bed before it's laid (off where a ring marker shows instead)
@@ -129,12 +131,18 @@ export class FireView {
   buildPieces() {
     const { scene, ring, s } = this;
     const tb = V.tinderBed, tp = V.teepee;
+    const pileY = this.bedY + tb.pileDy * s;
     this.tinder = this.has(ART.tinder)
-      ? this.add(scene.add.image(ring.x, this.bedY, ART.tinder).setScale(this.artS))
+      ? this.add(scene.add.image(ring.x, pileY, ART.tinder).setScale(this.artS))
       : this.tinderStandIn ? this.add(scene.add.ellipse(ring.x, this.bedY, tb.w * s, tb.h * s, ROLE_COLOR.tinder)) : null;
-    // The pine cone lies in the tinder bed, laid with it.
+    // The twigs and the pine cone lie packed in the tinder bed, laid with it. Twig cut-outs stand upright, so each
+    // is turned to its angle (deg from upright).
+    this.tinderTwigs = this.has(ART.twig)
+      ? tb.twigs.map((t) => this.add(scene.add.image(ring.x + t.dx * s, pileY + t.dy * s, ART.twig)
+        .setScale(this.artS).setAngle(t.deg)))
+      : [];
     this.tinderCone = this.has(ART.cone)
-      ? this.add(scene.add.image(ring.x + tb.cone.dx * s, this.bedY + tb.cone.dy * s, ART.cone).setScale(this.artS))
+      ? this.add(scene.add.image(ring.x + tb.cone.dx * s, pileY + tb.cone.dy * s, ART.cone).setScale(this.artS))
       : null;
 
     // The ember glows in the tinder, under the flames.
@@ -282,6 +290,7 @@ export class FireView {
     const L = this.look;
     this.tinder?.setVisible(L.tinder || this.ghostTinder).setAlpha(L.tinder ? 1 : V.ghostAlpha);
     this.tinderCone?.setVisible(L.tinder);
+    for (const t of this.tinderTwigs) t.setVisible(L.tinder);
     this.piecesLeft = null; // update() re-applies the burn-down
     this.sticks.forEach((p, i) => p.setVisible(i < L.kindling));
     this.fuelSticks.forEach((p, i) => p.setVisible(i < L.fuel));
@@ -324,6 +333,7 @@ export class FireView {
       this.piecesLeft = left;
       this.tinder?.setAlpha((this.look.tinder ? 1 : V.ghostAlpha) * left);
       this.tinderCone?.setAlpha(left);
+      for (const p of this.tinderTwigs) p.setAlpha(left);
       for (const p of this.sticks) p.setAlpha(left);
       for (const p of this.fuelSticks) p.setAlpha(left);
     }

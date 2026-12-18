@@ -1,6 +1,9 @@
-// Fire-building: the 5 calm steps from SPEC.md "Area 1 in detail", driven by src/core/fireRules.js.
-// Nothing here can fail: a missed spark fizzles, overblowing dims the ember, and you simply try again.
-// Input is one pointer (mouse or touch). Steps 1, 2, 3 and 5 are taps anywhere; step 4 is press and hold.
+// Fire-building: calm steps driven by src/core/fireRules.js, in the fire's own step list (FIRE.types). The teepee's,
+// in the user's order (design 2026-12-18, section 1): lay the tinder pile (grass and leaves with the pine cone and
+// twigs packed in), lean the kindling in, strike the spark, blow until it catches, feed the bigger sticks, then blow
+// more for the big flame. Nothing here can fail: a missed spark fizzles, overblowing dims the ember, and you simply
+// try again. Input is one pointer (mouse or touch): the breaths are press and hold anywhere, every other step is a tap
+// anywhere. Both breaths use the same meter, each with its own catch band (FIRE.breath, FIRE.breathMore).
 //
 // On a painted clearing it draws the same painting at the same place as the walking scene, and the two switch
 // without a camera fade, so building the fire reads as staying in the clearing. The firelit painting fades in
@@ -14,14 +17,14 @@
 // down through the steps (FireView.setHeat(heatOf(...))) and the firelit painting fades with it. Holds end like the
 // breath does: a finger lifted anywhere, the window blurred or the page hidden, and their progress is kept.
 //
-// Dev only (npm run dev): &step=kindling|spark|breath|feed|done fast-forwards to that step,
-// and &hold=1 starts holding on the breath step, so headless screenshots can show every step.
+// Dev only (npm run dev): &step=<any step in the list>|done fast-forwards to that step (e.g. kindling, spark, breath,
+// feed, breathMore), and &hold=1 starts holding on a breath step, so headless screenshots can show every step.
 // &mode=putOut (with ?start=Fire) puts the fire out instead of building it; with it, &step=stir|feel|... and &round=2
 // start partway through.
 import Phaser from 'phaser';
 import { FIRE, RULES, FADE, SCREEN, LAYOUT, DEPTH, PUT_OUT } from '../config/tuning.js';
 import { GREY, AREA_TINT, ROLE_COLOR, FIRE_UI } from '../config/palette.js';
-import { createFire, tap, holdStart, holdEnd, tick, FIRE_STEPS } from '../core/fireRules.js';
+import { createFire, tap, holdStart, holdEnd, tick, stepKind } from '../core/fireRules.js';
 import { createPutOut, putOutTap, putOutHoldStart, putOutHoldEnd, putOutTick, heatOf } from '../core/putOutRules.js';
 import { fireLook } from '../core/fireLook.js';
 import { markFireLit, markFireOut } from '../core/state.js';
@@ -36,11 +39,12 @@ const PV = V.putOut;
 const TAU = Math.PI * 2;
 
 const HINTS = {
-  tinder: 'tap to lay the tinder bed',
+  tinder: 'tap to lay the tinder',
   kindling: 'tap to lean the kindling in',
   spark: 'tap as the glow passes the green',
   breath: 'press and hold to breathe; let go in the green',
-  feed: 'tap to feed the fire',
+  feed: 'tap to lay on the bigger sticks',
+  breathMore: 'press and hold to breathe again; let go in the green',
   done: '',
 };
 
@@ -164,7 +168,8 @@ export class FireScene extends Phaser.Scene {
     const m = FIRE.layout.meter;
     this.meterUi = this.add.container(0, 0).setDepth(DEPTH.overlay);
     this.meterUi.add(this.add.rectangle(m.x, m.y, m.w, m.h, FIRE_UI.meterBack).setOrigin(0));
-    this.meterUi.add(this.add.rectangle(m.x, m.y, m.w, (1 - this.f.catchAt) * m.h, FIRE_UI.meterCatch).setOrigin(0));
+    this.meterCatch = this.add.rectangle(m.x, m.y, m.w, (1 - this.f.catchAt) * m.h, FIRE_UI.meterCatch).setOrigin(0);
+    this.meterUi.add(this.meterCatch); // each breath has its own catch band (refresh sizes it)
     this.meterFill = this.add.rectangle(m.x, m.y + m.h, m.w, 0, FIRE_UI.meterFill).setOrigin(0);
     this.meterUi.add(this.meterFill);
 
@@ -173,8 +178,9 @@ export class FireScene extends Phaser.Scene {
     this.feedSticks = [];
     for (let i = 0; i < this.f.fuelTotal; i++) {
       const p = fv.at(fs.dx, fs.dy - i * fs.gap);
-      this.feedSticks.push(this.textures.exists(FIRE_PIECE.stick)
-        ? this.add.image(p.x, p.y, FIRE_PIECE.stick).setScale(fv.artS).setRotation(Math.PI / 2).setDepth(d) // cut-outs stand upright
+      const img = this.textures.exists(FIRE_PIECE.stick) ? this.add.image(p.x, p.y, FIRE_PIECE.stick) : null;
+      this.feedSticks.push(img
+        ? img.setScale((fs.len * fv.s) / img.height).setRotation(Math.PI / 2).setDepth(d) // cut-outs stand upright: laid down
         : this.add.rectangle(p.x, p.y, fs.w * fv.s, fs.h * fv.s, ROLE_COLOR.fuel).setDepth(d));
     }
   }
@@ -252,11 +258,16 @@ export class FireScene extends Phaser.Scene {
   refresh({ snap = false } = {}) {
     const f = this.f;
     this.fireView.setLook(fireLook(f, FIRE), { snap });
-    this.marker?.setVisible(!f.done && f.step === 'tinder');
-    this.flint.setVisible(f.step === 'spark');
-    this.sparkUi.setVisible(f.step === 'spark');
-    this.meterUi.setVisible(f.step === 'breath');
-    this.feedSticks.forEach((s, i) => s.setVisible(f.step === 'feed' && i < f.fuelTotal - f.fuelAdded));
+    this.marker?.setVisible(!f.done && stepKind(f.step) === 'tinder');
+    this.flint.setVisible(stepKind(f.step) === 'spark');
+    this.sparkUi.setVisible(stepKind(f.step) === 'spark');
+    const breathing = !f.done && stepKind(f.step) === 'breath';
+    this.meterUi.setVisible(breathing);
+    if (breathing) {
+      const m = FIRE.layout.meter;
+      this.meterCatch.setSize(m.w, (1 - f.catchAt) * m.h);
+    }
+    this.feedSticks.forEach((s, i) => s.setVisible(stepKind(f.step) === 'feed' && i < f.fuelTotal - f.fuelAdded));
     this.hint.setText(HINTS[f.done ? 'done' : f.step]);
   }
 
@@ -276,7 +287,7 @@ export class FireScene extends Phaser.Scene {
     if (this.putOut) { this.putOutDown(p, null); return; }
     const f = this.f;
     if (this.finished || f.done) return;
-    if (f.step === 'breath') {
+    if (stepKind(f.step) === 'breath') {
       // Remember which finger is breathing: only its release ends the hold.
       if (holdStart(f)) this.holdPointer = p ?? null;
       return;
@@ -293,7 +304,7 @@ export class FireScene extends Phaser.Scene {
   onRelease(p) {
     if (this.putOut) { this.putOutRelease(p); return; }
     const f = this.f;
-    if (f.step !== 'breath') return;
+    if (f.done || stepKind(f.step) !== 'breath') return;
     // Ignore other fingers lifting (blur/hidden pass no pointer and always release).
     if (p?.id !== undefined && this.holdPointer && p.id !== this.holdPointer.id) return;
     this.holdPointer = null;
@@ -301,6 +312,7 @@ export class FireScene extends Phaser.Scene {
     if (ok) {
       this.caught();
       this.refresh();
+      if (f.done) this.finish(); // the last breath lights the fire
     }
   }
 
@@ -478,20 +490,20 @@ export class FireScene extends Phaser.Scene {
     if (f.holding && this.holdPointer && !this.holdPointer.isDown) this.onRelease(this.holdPointer);
     tick(f, FIRE, delta / 1000);
 
-    if (f.step === 'spark') {
+    if (stepKind(f.step) === 'spark') {
       const b = FIRE.layout.sparkBar;
       const x = b.x + f.sweepPos * b.w;
       this.sparkMarker.x = x;
       this.sparkGlow.x = x;
     }
 
-    if (f.step === 'breath') {
+    if (!f.done && stepKind(f.step) === 'breath') {
       const m = FIRE.layout.meter;
       const h = Math.min(1, f.meter) * m.h;
       this.meterFill.setSize(m.w, h).setPosition(m.x, m.y + m.h - h);
       if (f.mustRelease && !this.wasMustRelease) this.dimmed();
       this.wasMustRelease = f.mustRelease;
-      this.fireView.setLook(fireLook(f, FIRE)); // the ember brightens with the breath
+      this.fireView.setLook(fireLook(f, FIRE)); // the ember brightens (and later the flame rises) with the breath
     }
   }
 
@@ -511,14 +523,14 @@ export class FireScene extends Phaser.Scene {
     const want = p.get('step');
     if (!want) return;
     const f = this.f;
-    const stopAt = want === 'done' ? FIRE_STEPS.length : FIRE_STEPS.indexOf(want);
-    const at = () => (f.done ? FIRE_STEPS.length : FIRE_STEPS.indexOf(f.step));
+    const stopAt = want === 'done' ? f.steps.length : f.steps.indexOf(want);
+    const at = () => (f.done ? f.steps.length : f.steps.indexOf(f.step));
     while (at() < stopAt) {
-      if (f.step === 'spark') f.sweepPos = FIRE.spark.target;
-      if (f.step === 'breath') { holdStart(f); f.meter = f.catchAt; holdEnd(f, FIRE); continue; }
+      if (stepKind(f.step) === 'spark') f.sweepPos = FIRE.spark.target;
+      if (stepKind(f.step) === 'breath') { holdStart(f); f.meter = f.catchAt; holdEnd(f, FIRE); continue; }
       tap(f, FIRE);
     }
-    if (want === 'breath' && p.get('hold')) holdStart(f);
+    if (stepKind(want) === 'breath' && p.get('hold')) holdStart(f);
     if (f.done) this.finish();
   }
 }

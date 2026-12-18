@@ -1,12 +1,14 @@
+import { PIECE_RES } from '../../src/config/tuning.js';
+
 // Which raw paintings become game images, and how (the dev prep page /dev/art.html reads this).
 // Sources live in raw-art/ (git-ignored). Outputs go to public/assets/art/:
 //   <key>.jpg       the night-graded background, 1280x720
 //   <key>-lit.jpg   the same with firelight, when `lit` is set
 // PIECES are transparent cut-outs of the user's photos (raw-art/cutouts/<key>.png), trimmed, scaled to `height`
-// px and saved as public/assets/art/<key>.png. `grade` night-grades them; flames are never graded. `upright` first
+// px times PIECE_RES (prepHeight: prepared at twice the size they're drawn, so they stay crisp on phones) and saved as public/assets/art/<key>.png. `grade` night-grades them; flames are never graded. `upright` first
 // turns a long piece (the photos lie on their side) so it stands, as FireView expects: `height` is then its length.
 // `lift` (0..1) brings a graded piece part way back toward its own colour, so it stands out.
-// The page quietly skips any piece whose file is missing. Heights are first guesses for a 520-px-wide ring at 1280x720.
+// The page quietly skips any piece whose file is missing. Heights are the drawn size in a 520-px-wide ring at 1280x720.
 export const ART = {
   'a1-edge': {
     // The forest edge, where the walk starts: the style key, restyled with Firefly + Gemini 3.1 from the user's
@@ -25,16 +27,21 @@ export const ART = {
 };
 
 const piece = (key, height, grade = true, more = {}) => [key, { source: `raw-art/cutouts/${key}.png`, height, grade, ...more }];
+// The pixel height the prep page makes a piece: PIECE_RES times the height it's drawn at.
+export const prepHeight = (entry) => entry.height * PIECE_RES;
+
+// The tinder pile fills the middle of the ring's ash bed, with the cone and twigs packed in it (2026-12-18). The
+// dark pieces (bed, twig, cone, flint) are lifted part way back toward their own colour so they read against the ash.
 export const PIECES = Object.fromEntries([
-  piece('tinder-bed', 60),
-  piece('twig', 70, true, { upright: true }),
-  piece('cone', 40),
-  piece('stick', 110, true, { upright: true }),
+  piece('tinder-bed', 160, true, { lift: 0.45 }),
+  piece('twig', 110, true, { upright: true, lift: 0.7 }),
+  piece('cone', 48, true, { lift: 0.45 }),
+  piece('stick', 110, true, { upright: true, lift: 0.45 }),
   // The kindling: the bigger sticks (IMG_5756, IMG_5742 laid fork down, IMG_5755). The game sizes each to its lean,
   // so height here only sets the detail kept. The stirring stick: the long one in IMG_5763, beads painted out.
   ...[1, 2, 3].map((n) => piece(`kindling-${n}`, 300, true, { upright: true })),
   piece('stir-stick', 220, true, { upright: true }),
-  piece('flint', 40),
+  piece('flint', 40, true, { lift: 0.45 }),
   // The shovel was too small and dark to see (user, 2026-12-18): bigger, and lifted halfway back toward its own colour.
   piece('shovel', 240, true, { lift: 0.5 }),
   piece('pail', 110),

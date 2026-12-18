@@ -14,7 +14,7 @@ function fireAt(step, fuel = 1) {
   const f = createFire(game(fuel), RULES, FIRE);
   while (f.step !== step && !f.done) {
     if (f.step === 'spark') f.sweepPos = FIRE.spark.target;
-    if (f.step === 'breath') { holdStart(f); f.meter = f.catchAt; holdEnd(f, FIRE); continue; }
+    if (f.step === 'breath' || f.step === 'breathMore') { holdStart(f); f.meter = f.catchAt; holdEnd(f, FIRE); continue; }
     tap(f, FIRE);
   }
   return f;
@@ -41,18 +41,21 @@ test('kindling counts each twig as it is placed', () => {
   assert.equal(fireLook(f, FIRE).ember, 0);
 });
 
-test('the catch lights a small flame, fuel grows it to full', () => {
+test('the catch lights a small flame, fuel grows it, the second breath makes it full', () => {
+  const L = FIRE.look;
   const f = fireAt('feed', 3);
   let look = fireLook(f, FIRE);
-  assert.equal(look.flame, 0.25);
+  assert.equal(look.flame, L.catchFlame);
   assert.equal(look.ember, 1);
   assert.equal(look.fuel, 0);
   tap(f, FIRE);
   look = fireLook(f, FIRE);
-  assert.ok(Math.abs(look.flame - 0.5) < 1e-9);
+  assert.ok(Math.abs(look.flame - (L.catchFlame + (L.fedFlame - L.catchFlame) / 3)) < 1e-9);
   assert.equal(look.fuel, 1);
   tap(f, FIRE);
   tap(f, FIRE);
+  assert.equal(f.step, 'breathMore');
+  holdStart(f); f.meter = f.catchAt; holdEnd(f, FIRE);
   assert.equal(f.done, true);
   look = fireLook(f, FIRE);
   assert.ok(Math.abs(look.flame - (1 + f.extraFuel * FIRE.look.perExtraFuel)) < 1e-9);
