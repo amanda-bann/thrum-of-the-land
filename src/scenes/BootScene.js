@@ -1,6 +1,7 @@
 // Creates the shared state, then starts the opening.
 // Dev-only shortcuts (npm run dev), for testing any part of the journey directly:
-//   ?start=Fire            start any scene by key (Area1..4, Fire, ShelterStub, TrackingStub, StarSongStub, Ending)
+//   ?start=Fire            start any scene by key (Area1..4, Fire, Tea, Stars, ShelterStub, TrackingStub, StarSongStub, Ending)
+//   &step=pour             with start=Tea: start the tea at that step;  &settled=1 with start=Stars: the finished sky
 //   &view=a2-hollow        set the current view (AreaN is picked from the view if start is omitted)
 //   &skills=flame,shelter  pre-learn skills (flame: the area 1 fire is lit and burning)
 //   &out=1                 with skills=flame: the fire has been put out
@@ -27,6 +28,7 @@ export class BootScene extends Phaser.Scene {
   // that fails to load just leaves that view greybox, that piece or item a grey shape and the flame the stand-in.
   preload() {
     for (const { key, url } of [...artImages(WORLD), ...fireArtImages(), ...itemArtImages(WORLD)]) this.load.image(key, url);
+    this.load.image('kettle', 'assets/art/kettle.png'); // the tea's kettle cut-out, once the user adds it (else a grey stand-in)
   }
 
   // Wait for the title font (index.html's @font-face) so the title never draws in a fallback font; give up after

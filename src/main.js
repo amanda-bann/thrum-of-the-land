@@ -7,6 +7,8 @@ import { HudScene } from './scenes/HudScene.js';
 import { FireScene } from './scenes/FireScene.js';
 import { ShelterStubScene, TrackingStubScene, StarSongStubScene } from './scenes/StubScenes.js';
 import { EndingScene } from './scenes/EndingScene.js';
+import { TeaScene } from './scenes/TeaScene.js';
+import { StarsScene } from './scenes/StarsScene.js';
 
 const game = new Phaser.Game({
   type: Phaser.AUTO,
@@ -20,7 +22,7 @@ const game = new Phaser.Game({
     BootScene, OpeningScene,
     Area1Scene, Area2Scene, Area3Scene, Area4Scene,
     FireScene, ShelterStubScene, TrackingStubScene, StarSongStubScene,
-    EndingScene, HudScene,
+    TeaScene, StarsScene, EndingScene, HudScene,
   ],
 });
 
