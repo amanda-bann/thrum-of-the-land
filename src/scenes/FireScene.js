@@ -16,9 +16,11 @@
 //   cabin   a one-tap tinder and kindling core, a tap per straight stick stacked in crossing layers (the waiting sticks
 //           lie beside the ring), a shorter spark, then several catches of breath before it takes (dots by the meter
 //           count them). Put out like the teepee.
-//   torch   tap the hatchet (it comes up beside the log, with a one-line safety hint), then tap the log per cut;
-//           tuck the tinder into the crack, a very short spark, one good breath, and it burns by itself. Never put
-//           out: once lit it goes on to the 'Tea' scene if the game has one, otherwise back to the clearing.
+//   torch   tap the hatchet (it comes up beside the log, with a one-line safety hint), then tap the log per cut (two
+//           cuts crossing on its top: four pieces); tap to bind the pieces with twine (the spool lies by the ring);
+//           tuck the tinder into the middle of the cross, a very short spark, one good breath, and it burns by
+//           itself. Never put out: once lit it goes on to the 'Tea' scene if the game has one, otherwise back to the
+//           clearing.
 //
 // Putting out (mode 'putOut', src/core/putOutRules.js): the built fire burns in the ring, with a shovel standing in
 // the painted dirt up and to the left and the pail to the right. Tap the shovel (a scoop arcs onto the fire), tap the pail (water pours
@@ -35,7 +37,7 @@
 // start partway through.
 import Phaser from 'phaser';
 import { FIRE, RULES, FADE, SCREEN, LAYOUT, DEPTH, PUT_OUT } from '../config/tuning.js';
-import { GREY, AREA_TINT, ROLE_COLOR, FIRE_UI } from '../config/palette.js';
+import { GREY, AREA_TINT, ROLE_COLOR, FIRE_UI, TWINE_COLOR } from '../config/palette.js';
 import { createFire, tap, holdStart, holdEnd, tick, stepKind } from '../core/fireRules.js';
 import { createPutOut, putOutTap, putOutHoldStart, putOutHoldEnd, putOutTick, heatOf } from '../core/putOutRules.js';
 import { fireLook } from '../core/fireLook.js';
@@ -73,7 +75,8 @@ const TYPE_HINTS = {
   torch: {
     split: 'tap the hatchet',
     cut: 'tap the log to split it',
-    tinder: 'tap to tuck the tinder into the crack',
+    twine: 'tap to bind the pieces with twine',
+    tinder: 'tap to tuck the tinder into the middle of the cross',
     spark: 'tap as the glow passes the green: a tiny target',
     breath: 'one good, long breath: let go in the green',
   },
@@ -248,7 +251,29 @@ export class FireScene extends Phaser.Scene {
 
     // The Swedish torch: the hatchet waiting right of the ring (its cut-out, or a grey handle and head), tappable,
     // and a tap area over the log for the cuts.
-    if (this.type === 'torch') this.drawHatchet(fv, d);
+    if (this.type === 'torch') {
+      this.drawHatchet(fv, d);
+      this.drawSpool(fv, d);
+    }
+  }
+
+  // The spool of twine lying right of the ring while you tie it: its cut-out, or a drawn stand-in (a reel side on,
+  // wound with twine). The step is a tap anywhere, like laying the tinder.
+  drawSpool(fv, d) {
+    const S = TV.twine.spool;
+    const p = fv.at(S.dx, S.dy);
+    if (this.textures.exists(FIRE_PIECE.twine)) {
+      this.spool = this.add.image(p.x, p.y, FIRE_PIECE.twine).setScale(fv.artS).setDepth(d);
+      return;
+    }
+    const s = fv.s, w = S.w * s, h = S.h * s;
+    const g = this.add.graphics();
+    g.fillStyle(TWINE_COLOR.shade, 1).fillRect(-w / 2, -h / 2, w, h);
+    g.lineStyle(1.5 * s, TWINE_COLOR.light, 1);
+    for (let y = -h / 2 + 3 * s; y < h / 2 - s; y += 3.5 * s) g.lineBetween(-w / 2, y, w / 2, y - 2 * s); // the wound turns
+    g.fillStyle(GREY.log, 1).fillEllipse(0, -h / 2, w * 1.25, h * 0.32).fillEllipse(0, h / 2, w * 1.25, h * 0.32); // its ends
+    g.fillStyle(GREY.logTop, 1).fillEllipse(0, -h / 2, w * 1.05, h * 0.24);
+    this.spool = this.add.container(p.x, p.y, [g]).setDepth(d);
   }
 
   drawHatchet(fv, d) {
@@ -361,6 +386,7 @@ export class FireScene extends Phaser.Scene {
     this.roundDots.forEach((dot, i) => dot.setFillStyle(i < f.roundsDone ? FIRE_UI.meterFill : FIRE_UI.meterBack));
     const splitting = !f.done && f.step === 'split';
     this.hatchet?.setVisible(splitting);
+    this.spool?.setVisible(!f.done && f.step === 'twine');
     this.safety.setVisible(splitting && f.hatchetOut);
     const own = TYPE_HINTS[this.type] ?? {};
     let key = f.done ? 'done' : f.step;

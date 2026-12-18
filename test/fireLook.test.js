@@ -22,7 +22,7 @@ function fireAt(step, fuel = 1) {
 
 test('no fire before the spark, an ember while breathing', () => {
   const fresh = fireLook(createFire(game(), RULES, FIRE), FIRE);
-  assert.deepEqual(fresh, { type: 'teepee', tinder: false, kindling: 0, stack: 0, cuts: 0, hatchetOut: false, ember: 0, emberOn: false, flame: 0, light: 0, fuel: 0 });
+  assert.deepEqual(fresh, { type: 'teepee', tinder: false, kindling: 0, stack: 0, cuts: 0, twine: false, hatchetOut: false, ember: 0, emberOn: false, flame: 0, light: 0, fuel: 0 });
 
   const f = fireAt('breath');
   f.meter = f.catchAt / 2;
@@ -67,7 +67,7 @@ test('a finished fire is bigger with extra fuel, but light stays at 1', () => {
   assert.ok(Math.abs(fireLook({ done: true, extraFuel: 2 }, FIRE).flame - 1.3) < 1e-9);
   assert.equal(fireLook({ done: true, extraFuel: 2 }, FIRE).light, 1);
   const done = fireLook({ done: true, extraFuel: 0 }, FIRE);
-  assert.deepEqual(done, { type: 'teepee', tinder: true, kindling: FIRE.kindlingTaps, stack: 0, cuts: 0, hatchetOut: false, ember: 1, emberOn: true, flame: 1, light: 1, fuel: FIRE.look.doneBaseFuel });
+  assert.deepEqual(done, { type: 'teepee', tinder: true, kindling: FIRE.kindlingTaps, stack: 0, cuts: 0, twine: false, hatchetOut: false, ember: 1, emberOn: true, flame: 1, light: 1, fuel: FIRE.look.doneBaseFuel });
   assert.equal(fireLook({ done: true, extraFuel: 2 }, FIRE).fuel, FIRE.look.doneBaseFuel + 2);
 });
 

@@ -23,8 +23,9 @@
 // type: 'teepee' (default) | 'cabin' | 'torch' (design 2026-12-18, sections 2-3), the fire whose pieces it draws:
 //   cabin  a smaller tinder-and-kindling core inside straight sticks stacked in crossing layers (FIRE.view.cabin):
 //          one cut-out (cabin-stick, else stick, else a grey bar), turned and shortened for the crossways layers
-//   torch  a log standing on end (torch-log, else a grey log), the hatchet's cuts down from its top, the tinder
-//          tuft in the crack; the ember and flames sit on its top (FIRE.view.torch)
+//   torch  a log standing on end (torch-log, else a grey log), the hatchet's two cuts crossing on its top (four
+//          pieces), the twine bound round it, the tinder tuft in the middle of the cross; the ember and flames sit on
+//          its top (FIRE.view.torch)
 //
 // Pieces use the cut-outs when their textures exist (viewArt.js FIRE_PIECE_KEYS), otherwise today's grey
 // shapes scaled to the ring. Flames use the painted frames when any loaded (pickFlames), otherwise a stand-in
@@ -32,7 +33,7 @@
 // sines, crossfaded frames), so the flame flickers without jitter and nothing per frame allocates.
 import Phaser from 'phaser';
 import { FIRE, DEPTH, GLOW_TEXTURE } from '../config/tuning.js';
-import { GREY, ROLE_COLOR, FIRE_COLOR, FIRE_LIGHT } from '../config/palette.js';
+import { GREY, ROLE_COLOR, FIRE_COLOR, FIRE_LIGHT, TWINE_COLOR } from '../config/palette.js';
 import { pickFlames, flameSequence, flameOrderOf, wobbleShare, dyingLook } from '../core/fireLook.js';
 import { FLAME_KEYS, FIRE_PIECE, pieceScale } from './viewArt.js';
 import { flickerUntilDestroyed } from './flicker.js';
@@ -51,7 +52,7 @@ const ART = {
   tinder: FIRE_PIECE.tinderBed, cone: FIRE_PIECE.cone, twig: FIRE_PIECE.twig,
   kindling: [FIRE_PIECE.kindling1, FIRE_PIECE.kindling2, FIRE_PIECE.kindling3], kindlingFallback: FIRE_PIECE.stick,
   fuel: FIRE_PIECE.stick,
-  cabin: [FIRE_PIECE.cabinStick, FIRE_PIECE.stick], torchLog: FIRE_PIECE.torchLog,
+  cabin: [FIRE_PIECE.cabinStick, FIRE_PIECE.stick], torchLog: FIRE_PIECE.torchLog, twine: FIRE_PIECE.twine,
 };
 const CAB = V.cabin;
 const TOR = V.torch;
@@ -88,7 +89,7 @@ export class FireView {
     this.ghost = !!opts.ghost;
     this.tinderStandIn = opts.tinderStandIn !== false;
     this.ghostTinder = this.ghost && opts.ghostTinder !== false; // the faint tinder bed before it's laid (off where a ring marker shows instead)
-    this.look = { tinder: false, kindling: 0, stack: 0, cuts: 0, ember: 0, emberOn: false, flame: 0, light: 0, fuel: 0 };
+    this.look = { tinder: false, kindling: 0, stack: 0, cuts: 0, twine: false, ember: 0, emberOn: false, flame: 0, light: 0, fuel: 0 };
     this.shown = { flame: 0, light: 0 }; // eased toward the look
     this.heat = { now: 1, target: 1 };
     this.flameClock = 0; // ms of flame motion: runs slower as the fire dies down (dyingLook speed)
@@ -256,21 +257,85 @@ export class FireView {
       this.logParts.push(this.add(scene.add.ellipse(ring.x, this.logTop, w, top, GREY.logTop)));
     }
     this.logCuts = this.add(scene.add.graphics());
+    // The twine round the four pieces: each band is twineBand() (a strip of the spool's cut-out once it exists, else
+    // drawn), and the knot with its loose ends is drawn on top. Shown from the twine step on (refresh).
+    const T = TOR.twine;
+    this.twineParts = T.bands.map((share) => this.add(this.twineBand(this.logTop + share * h)));
+    this.twineKnot = this.add(scene.add.graphics());
+    this.drawKnot(this.twineKnot, this.logTop + T.bands[T.bands.length - 1] * h);
+    this.twineParts.push(this.twineKnot);
   }
 
-  // The cuts so far: each a line down the log's front from the top, and across its top through the centre.
+  // A point on the log's outline seen at the ring's slant: deg round from its right side (90: the front, facing
+  // you), on the ellipse at height y.
+  logRim(deg, y) {
+    const r = Phaser.Math.DegToRad(deg);
+    const a = (TOR.w * this.s) / 2, b = (TOR.w * TOR.topH * this.s) / 2;
+    return { x: this.ring.x + a * Math.cos(r), y: y + b * Math.sin(r) };
+  }
+
+  // One band of twine round the log at height y: its front half (the back is hidden). With the twine cut-out loaded
+  // (and WebGL), a strip of it bent along the band (a rope); otherwise two thin strands drawn in TWINE_COLOR.
+  twineBand(y) {
+    const { scene, s } = this;
+    const T = TOR.twine;
+    const n = 16;
+    const pts = Array.from({ length: n + 1 }, (_, i) => this.logRim(180 - (180 * i) / n, y));
+    if (this.has(ART.twine) && scene.renderer.type === Phaser.WEBGL) {
+      // The strip's thickness is the texture's height: scale the rope down to the band's width, and its points up.
+      const k = (T.w * 2 * s) / scene.textures.getFrame(ART.twine).height;
+      const rope = scene.add.rope(this.ring.x, y, ART.twine, null, pts.map((p) => ({ x: (p.x - this.ring.x) / k, y: (p.y - y) / k })), true);
+      return rope.setScale(k);
+    }
+    const g = scene.add.graphics();
+    const strand = (dy, color, w) => {
+      g.lineStyle(w * s, color, 1).beginPath().moveTo(pts[0].x, pts[0].y + dy);
+      for (const p of pts.slice(1)) g.lineTo(p.x, p.y + dy);
+      g.strokePath();
+    };
+    strand(T.strand * s, GREY.cut, T.w + 1.4); // a dark edge so it reads on the log
+    strand(0, GREY.cut, T.w + 1.4);
+    strand(T.strand * s, TWINE_COLOR.shade, T.w);
+    strand(0, TWINE_COLOR.light, T.w);
+    return g;
+  }
+
+  // The knot on the lower band, a little right of the middle, with two loose ends hanging from it.
+  drawKnot(g, y) {
+    const s = this.s, T = TOR.twine;
+    const a = (TOR.w * s) / 2;
+    const deg = Phaser.Math.RadToDeg(Math.acos(T.knotDx)); // the rim point knotDx of the half-width right of centre
+    const k = this.logRim(deg, y);
+    const ky = k.y + (T.strand * s) / 2;
+    const tail = T.tail * s;
+    for (const [dx, len, color] of [[-0.5, 1, TWINE_COLOR.shade], [0.9, 0.75, TWINE_COLOR.light]]) {
+      g.lineStyle((T.w + 1.2) * s, GREY.cut, 1).lineBetween(k.x, ky, k.x + dx * a * 0.25, ky + len * tail);
+      g.lineStyle(T.w * 0.8 * s, color, 1).lineBetween(k.x, ky, k.x + dx * a * 0.25, ky + len * tail);
+    }
+    g.fillStyle(GREY.cut, 1).fillCircle(k.x, ky, (T.knotR + 0.9) * s);
+    g.fillStyle(TWINE_COLOR.light, 1).fillCircle(k.x, ky, T.knotR * s);
+  }
+
+  // The cuts so far: each straight across the top through its centre (turned cut.deg as seen from above), and down
+  // the log's side for `depth` of its height wherever its ends show: on the front, or at the very edge.
   drawCuts(n) {
     const g = this.logCuts;
     if (!g) return;
     g.clear();
     const s = this.s;
-    const a = (TOR.w * s) / 2, b = (TOR.w * TOR.topH * s) / 2, x0 = this.ring.x, y0 = this.logTop;
+    const a = (TOR.w * s) / 2, y0 = this.logTop;
+    const inset = TOR.cutW * s * 0.6; // an edge cut stays just inside the outline
+    const down = TOR.depth * TOR.h * s;
     g.lineStyle(TOR.cutW * s, GREY.cut, 1);
-    for (let i = 0; i < Math.min(n, TOR.cuts.length); i++) {
-      const off = TOR.cuts[i];
-      const fy = b * Math.sqrt(1 - off * off);
-      g.lineBetween(x0 - off * a, y0 - fy, x0 + off * a, y0 + fy); // across the top
-      g.lineBetween(x0 + off * a, y0 + fy, x0 + off * a, y0 + fy + TOR.depth * TOR.h * s); // down the front
+    for (const cut of TOR.cuts.slice(0, n)) {
+      const p = this.logRim(cut.deg, y0), q = this.logRim(cut.deg + 180, y0);
+      g.lineBetween(p.x, p.y, q.x, q.y); // across the top
+      for (const e of [p, q]) {
+        const side = (e.x - this.ring.x) / a; // -1 left edge .. 1 right edge
+        if (e.y < y0 - 0.3 * (TOR.w * TOR.topH * s) / 2 && Math.abs(side) < 0.95) continue; // round the back: hidden
+        const x = Phaser.Math.Clamp(e.x, this.ring.x - a + inset, this.ring.x + a - inset);
+        g.lineBetween(x, Math.max(e.y, y0), x, e.y + down);
+      }
     }
   }
 
@@ -395,6 +460,7 @@ export class FireView {
     this.fuelSticks.forEach((p, i) => p.setVisible(i < L.fuel));
     this.cabinSticks.forEach((p, i) => p.setVisible(i < (L.stack ?? 0)));
     this.drawCuts(L.cuts ?? 0);
+    for (const p of this.twineParts ?? []) p.setVisible(!!L.twine);
 
     this.ghostStick.clear();
     if (!this.ghost) return;

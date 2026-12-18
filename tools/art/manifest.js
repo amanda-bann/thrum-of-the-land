@@ -50,6 +50,8 @@ export const PIECES = Object.fromEntries([
   piece('cabin-stick', 360, true, { upright: true, lift: 0.45 }),
   piece('torch-log', 240, true, { upright: true, lift: 0.3 }),
   piece('hatchet', 140, true, { lift: 0.3 }),
+  // The spool of twine (the user's photo to come): beside the ring, and a strip of it for the bands round the log.
+  piece('twine', 70),
   // 2 and 5 are paler and wider than the rest: the user brought them back a little smaller (2026-12-17).
   // 7, 8 and 9 are in-betweens (2.5, 3.5 and 4.5 s) for smoother changes.
   ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => piece(`flame-${n}`, n === 2 || n === 5 ? 220 : 260, false)),

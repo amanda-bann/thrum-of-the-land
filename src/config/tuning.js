@@ -128,12 +128,13 @@ export const FIRE = {
       spark: { windowBase: 0.13, windowPerExtraTinder: 0.04 },
       breath: { rounds: 3, fillPerSec: 0.4, catchAt: 0.72 },
     },
-    // The Swedish torch (design section 3): the hatchet, then cuts down into the log standing in the ring (split: a
-    // tap on the hatchet, then one tap on the log per cut), tinder into the crack at the top, a very short spark, one
-    // good breath, and it burns by itself: no feed. Never put out.
+    // The Swedish torch (design section 3, changed by the user 2026-12-18): the hatchet, then two cuts that cross on
+    // the log's top, so it stands in four even-ish pieces (split: a tap on the hatchet, then one tap on the log per
+    // cut), a tap to bind the pieces with twine, tinder into the middle of the cross, a very short spark, one good
+    // breath, and it burns by itself: no feed. Never put out.
     torch: {
-      steps: ['split', 'tinder', 'spark', 'breath'],
-      cuts: 3,
+      steps: ['split', 'twine', 'tinder', 'spark', 'breath'],
+      cuts: 2,
       spark: { windowBase: 0.08, windowPerExtraTinder: 0.02 },
       breath: { rounds: 1, fillPerSec: 0.4, catchAt: 0.75 },
     },
@@ -229,16 +230,25 @@ export const FIRE = {
     },
     // The Swedish torch: the log standing on end in the middle of the ring (w, h in ring units; its foot sits dy
     // below the ring's centre), the grey stand-in's top ellipse (topH share of w), and the cuts: one per hatchet
-    // tap, each a line from the top down `depth` of the log at its own offset (share of the half-width), crossing
-    // the top through its centre. tinder is the tuft tucked into the crack (scale of the tinder pile's cut-out, or
-    // grey w x h). flameDy places the flame and ember on the log's top.
+    // tap, each straight across the top through its centre, turned deg as seen from above (0: left to right, 90:
+    // toward you), so the two make a cross and four even-ish pieces (a few degrees off square on purpose). Each
+    // shows down the log's front for `depth` of its height where it meets the front or the sides.
+    // twine binds the pieces (the twine step): bands at these shares of the way down, w thick, each wound twice
+    // (a second strand offset `strand`), with a knot on the lower band at knotDx (share of the half-width) and two
+    // loose ends hanging `tail` long. The spool lies right of the ring (in ring units) while you tie it.
+    // tinder is the tuft tucked into the middle of the cross (scale of the tinder pile's cut-out, or grey w x h).
+    // flameDy places the flame and ember on the log's top.
     // The hatchet waits right of the ring; while cutting it moves up beside the log top (swing: a quick chop).
     torch: {
       w: 46, h: 96, dy: 24, topH: 0.32, flameDy: 2,
-      cuts: [0, -0.42, 0.42], depth: 0.75, cutW: 3, // each cut's offset across the log's front (share of the half-width)
+      cuts: [{ deg: 58 }, { deg: -29 }], depth: 0.75, cutW: 3,
+      twine: {
+        bands: [0.3, 0.64], w: 3.2, strand: 2.6, knotDx: 0.34, knotR: 2.6, tail: 9,
+        spool: { dx: 200, dy: 40, w: 30, h: 34, hit: { w: 120, h: 110 } },
+      },
       tinder: { scale: 0.22, w: 34, h: 10, dy: -2 },
       hatchet: { dx: 215, dy: 20, w: 74, h: 20, headW: 22, headH: 30, hit: { w: 130, h: 110 } },
-      chop: { dx: 40, dy: -16, ms: 180, deg: -35 },
+      chop: { dx: 56, dy: -34, ms: 180, deg: -35 }, // beside and above the top, so the cross shows as you cut
     },
     // The shared fire drawing (src/shared/FireView.js), in today's 280-wide ring units (scaled by ring.w / layout.ring.w)
     // unless named px. Cut-outs are sized by the prep page for a 520-wide ring, so they scale by ring.w / artRingW.
