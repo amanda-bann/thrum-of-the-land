@@ -88,6 +88,54 @@ function ensureFlameTexture(scene) {
   g.destroy();
 }
 
+// The Swedish torch's log made round (the user, 2026-12-18): their cut-out is one quarter of a split log, with flat
+// faces. Drawn twice side by side (the second mirrored), the seam is the split down the front; shading darkens both
+// sides like a round trunk, and the top and bottom are cut to ellipses. Built once per texture; returns its key and
+// the end grain's colours, sampled from the cut-out's top.
+function roundLogTexture(scene, srcKey, topH) {
+  const key = `${srcKey}-round`;
+  if (scene.textures.exists(key)) return scene.textures.get(key).customData;
+  const src = scene.textures.get(srcKey).getSourceImage();
+  const half = src.width, ch = src.height, cw = half * 2;
+  const ry = (cw * topH) / 2;
+  const tex = scene.textures.createCanvas(key, cw, ch + ry);
+  const c = tex.getContext();
+  // The round shape: a top ellipse, the body, a bottom ellipse.
+  c.save();
+  c.beginPath();
+  c.ellipse(cw / 2, ry, cw / 2, ry, 0, Math.PI, 0);
+  c.lineTo(cw, ch);
+  c.ellipse(cw / 2, ch, cw / 2, ry, 0, 0, Math.PI);
+  c.closePath();
+  c.clip();
+  c.drawImage(src, 0, 0, half, ch, 0, ry * 0.5, half, ch);
+  c.save();
+  c.translate(cw, 0);
+  c.scale(-1, 1);
+  c.drawImage(src, 0, 0, half, ch, 0, ry * 0.5, half, ch);
+  c.restore();
+  // Round shading: darker at both sides, a soft light down the left of centre.
+  const g = c.createLinearGradient(0, 0, cw, 0);
+  g.addColorStop(0, 'rgba(0,0,0,0.55)'); g.addColorStop(0.22, 'rgba(0,0,0,0.12)'); g.addColorStop(0.38, 'rgba(255,240,210,0.08)');
+  g.addColorStop(0.6, 'rgba(0,0,0,0.05)'); g.addColorStop(0.85, 'rgba(0,0,0,0.3)'); g.addColorStop(1, 'rgba(0,0,0,0.6)');
+  c.fillStyle = g;
+  c.fillRect(0, 0, cw, ch + ry);
+  c.restore();
+  // The end grain's colour: the average of the cut-out's top rows (its own cut end), a little lighter inside.
+  const probe = document.createElement('canvas');
+  probe.width = half; probe.height = Math.max(1, Math.round(ch * 0.06));
+  const pc = probe.getContext('2d');
+  pc.drawImage(src, 0, 0, half, probe.height, 0, 0, half, probe.height);
+  const d = pc.getImageData(0, 0, half, probe.height).data;
+  let r = 0, gg = 0, b = 0, n = 0;
+  for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) { r += d[i]; gg += d[i + 1]; b += d[i + 2]; n++; }
+  const avg = n ? [r / n, gg / n, b / n] : [120, 95, 70];
+  const hexOf = (k) => (Math.round(Math.min(255, avg[0] * k)) << 16) | (Math.round(Math.min(255, avg[1] * k)) << 8) | Math.round(Math.min(255, avg[2] * k));
+  tex.refresh();
+  tex.customData = { key, endGrain: hexOf(0.85), endGrainInner: hexOf(1.05) };
+  return tex.customData;
+}
+
 export class FireView {
   constructor(scene, ring, opts = {}) {
     this.scene = scene;
@@ -299,8 +347,15 @@ export class FireView {
     const w = TOR.w * s, h = TOR.h * s;
     this.logParts = [];
     if (this.has(ART.torchLog)) {
-      const img = scene.add.image(ring.x, this.logFoot, ART.torchLog).setOrigin(0.5, 1);
-      this.logParts.push(this.add(img.setScale(h / img.height)));
+      // A round log built from the user's quarter-split piece (roundLogTexture): fitted to the torch's size so the
+      // drawn cuts, cross and twine line up, with a round top of end grain in the log's own colour.
+      const round = roundLogTexture(scene, ART.torchLog, TOR.topH);
+      this.logArt = true;
+      const img = scene.add.image(ring.x, this.logFoot, round.key).setOrigin(0.5, 1).setDisplaySize(w, h + (w * TOR.topH) / 2);
+      this.logParts.push(this.add(img));
+      const top = w * TOR.topH;
+      this.logParts.push(this.add(scene.add.ellipse(ring.x, this.logTop, w, top, round.endGrain)));
+      this.logParts.push(this.add(scene.add.ellipse(ring.x, this.logTop, w * 0.72, top * 0.72, round.endGrainInner)));
     } else {
       const top = w * TOR.topH;
       this.logParts.push(this.add(scene.add.ellipse(ring.x, this.logFoot, w, top, GREY.log)));
@@ -382,6 +437,7 @@ export class FireView {
     for (const cut of TOR.cuts.slice(0, n)) {
       const p = this.logRim(cut.deg, y0), q = this.logRim(cut.deg + 180, y0);
       g.lineBetween(p.x, p.y, q.x, q.y); // across the top
+      if (this.logArt) continue; // the user's round log shows its own split down the front (roundLogTexture)
       for (const e of [p, q]) {
         const side = (e.x - this.ring.x) / a; // -1 left edge .. 1 right edge
         if (e.y < y0 - 0.3 * (TOR.w * TOR.topH * s) / 2 && Math.abs(side) < 0.95) continue; // round the back: hidden
