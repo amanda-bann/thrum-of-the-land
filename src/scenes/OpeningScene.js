@@ -1,6 +1,11 @@
-// The opening: a black screen with one small glowing wisp. Tapping it begins the game.
+// The opening: a black screen with one small glowing wisp. The forest edge painting (where the walk starts)
+// slowly rises behind it (the user's pick, 2026-12-17). Tapping the wisp begins the game.
+// With the painting up, the tap hands straight over to the walk: the opening wisp fades, the painting finishes
+// rising, and Area1 fades in only its wisp, exits and title over the same painting (fromOpening). Without the
+// painting (it failed to load), the old camera fade through black is kept.
 import Phaser from 'phaser';
 import { SCREEN, WISP, FADE } from '../config/tuning.js';
+import { WORLD } from '../data/world.js';
 import { Wisp } from '../shared/Wisp.js';
 import { getGame } from '../shared/gameState.js';
 
@@ -10,6 +15,11 @@ export class OpeningScene extends Phaser.Scene {
   create() {
     this.leaving = false;
     this.cameras.main.setBackgroundColor(0x000000).fadeIn(FADE.openingInMs);
+    const key = WORLD.views[WORLD.startView].art?.key;
+    this.art = key && this.textures.exists(key) ? this.add.image(0, 0, key).setOrigin(0).setAlpha(0) : null;
+    if (this.art) {
+      this.tweens.add({ targets: this.art, alpha: 1, delay: FADE.openingArtDelayMs, duration: FADE.openingArtMs, ease: 'Sine.easeInOut' });
+    }
     this.wisp = new Wisp(this, SCREEN.width / 2, SCREEN.height / 2, { radius: WISP.openingRadius, size: WISP.openingScale });
     this.wisp.onTap(() => this.begin());
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.wisp?.destroy());
@@ -20,11 +30,19 @@ export class OpeningScene extends Phaser.Scene {
     this.leaving = true;
     const state = getGame(this);
     if (state) state.started = true;
-    this.cameras.main.fadeOut(FADE.sceneMs);
-    this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
+    const go = (data) => {
       if (!this.scene.isActive('Hud')) this.scene.launch('Hud');
-      this.scene.start('Area1', { showTitle: true });
-    });
+      this.scene.start('Area1', { showTitle: true, ...data });
+    };
+    if (this.art) {
+      const ms = FADE.openingHandoverMs, ease = 'Sine.easeInOut';
+      this.tweens.killTweensOf(this.art);
+      this.tweens.add({ targets: this.art, alpha: 1, duration: ms, ease });
+      this.tweens.add({ targets: this.wisp, fade: 0, duration: ms, ease, onComplete: () => go({ fromOpening: true }) });
+      return;
+    }
+    this.cameras.main.fadeOut(FADE.sceneMs);
+    this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => go({}));
   }
 
   update(time, delta) { this.wisp?.update(time, delta); }

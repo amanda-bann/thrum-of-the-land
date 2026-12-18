@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { resolveViewArt, exitRect, clearingRect, artImages, FIRE_PIECE, FIRE_PIECE_KEYS, fireArtImages, onwardDir } from '../src/shared/viewArt.js';
-import { LAYOUT } from '../src/config/tuning.js';
+import { resolveViewArt, exitRect, clearingRect, artImages, FIRE_PIECE, FIRE_PIECE_KEYS, fireArtImages, onwardDir, wispRest } from '../src/shared/viewArt.js';
+import { LAYOUT, WISP } from '../src/config/tuning.js';
 import { WORLD } from '../src/data/world.js';
 
 test('no art, or a missing background, means greybox', () => {
@@ -55,4 +55,10 @@ test('the onward exit is the unlock direction, only once it is open', () => {
 
 test("the first clearing's onward exit is forward, not the way back", () => {
   assert.equal(onwardDir(WORLD.views['a1-clearing'], { back: 'a1-path', forward: 'a2-start' }), 'forward');
+});
+
+test('the wisp waits at the painting\'s own spot, else the usual rest', () => {
+  assert.deepEqual(wispRest({ art: { key: 'k', wisp: { x: 900, y: 420 } } }), { x: 900, y: 420 });
+  assert.deepEqual(wispRest({ art: { key: 'k' } }), { x: WISP.restX, y: WISP.restY });
+  assert.deepEqual(wispRest({}), { x: WISP.restX, y: WISP.restY });
 });

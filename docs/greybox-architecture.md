@@ -21,7 +21,8 @@ How the greybox is put together, and the contracts that the scenes and shared mo
 
 ## Scene flow (keys in quotes)
 ```
-'Boot' --creates state--> 'Opening' --tap wisp--> launches 'Hud', starts 'Area1' { showTitle: true }
+'Boot' --creates state--> 'Opening' --tap wisp--> launches 'Hud', starts 'Area1' { showTitle: true, fromOpening }
+   (the forest edge painting rises behind the opening wisp; with it up, Area1 fades in only its chrome)
 'AreaN' --tap the clearing--> starts area.miniGame { areaId, mode: 'build' | 'putOut' }   (mode is read by 'Fire' only)
    'Fire' | 'ShelterStub' | 'TrackingStub'  --done--> learnSkill, starts 'AreaN' (state.viewId is still the clearing)
       'Fire' on an art clearing returns with { fromFire: true }
@@ -69,7 +70,7 @@ For the current view: the sky (tinted per area), the ground, the layers in depth
 ## Art views (painted art, `src/shared/viewArt.js`)
 A view may carry `art: { key, lit?, front?, target?, exits? }`. When its image has loaded, `ViewRenderer` draws it in place of the grey sky, ground and `layers` (keep the `layers`: they're the fallback if the image fails to load).
 - **Images** live in `public/assets/art/`: `<key>.jpg`, plus `<key>-lit.jpg` (`lit: true`), shown once the clearing's skill is learned. An optional overlay `<key>-front.png` / `<key>-lit-front.png` (`front: true`) is drawn over the fire; none exists yet. Boot preloads them all (`artImages(WORLD)`).
-- **`target`** (centred box, like `LAYOUT.clearingTarget`) is the clearing's invisible tap area and the fire's position. **`exits`** (top-left boxes, like `LAYOUT.exits`) move exits for this view. Use `exitRect(view, dir)` and `clearingRect(view)`, or `exitCentre(view, dir)` and `clearingCentre(view)` from `ViewRenderer`.
+- **`target`** (centred box, like `LAYOUT.clearingTarget`) is the clearing's invisible tap area and the fire's position. **`exits`** (top-left boxes, like `LAYOUT.exits`) move exits for this view. **`wisp`** (`{x, y}`) is where the wisp waits in this painting (`wispRest`); default `WISP.restX/restY`. Use `exitRect(view, dir)` and `clearingRect(view)`, or `exitCentre(view, dir)` and `clearingCentre(view)` from `ViewRenderer`.
 - **The way on** (`onwardDir` in `viewArt.js`): on a painted view, the open exit in the view's `unlock` direction shows a breathing Aspen leaf glow (`WAY_ON_COLOR`, `LAYOUT.wayOn`) instead of its grey box, so it can't be mistaken for the way back; its tap area is unchanged. A locked exit on a painted view draws nothing (greybox views keep the black barrier).
 - **The ring marker** (`src/shared/ringMarker.js`): before the fire, a wisp-blue marker in the painted ring says "the fire goes here": a pulsing glow with a thin outline round it (the user's pick, 2026-12-17). The walking view shows it until the fire is lit, and the fire scene until the tinder is laid (in place of the faint tinder bed, `FireView`'s `ghostTinder: false`). It's centred on the clearing's `target`, which sits on the painted ash bed (moved up 20 px on 2026-12-17), plus `FIRE.ringMarker.dy`.
 - **On a lit art clearing**, the fire is drawn by `FireView` (see "The fire in the ring" below), which has its own glow.

@@ -46,7 +46,9 @@ test('validateWorld rejects bad art', () => {
   badKey.views['a1-clearing'].art.key = '../x';
   const offScreen = structuredClone(WORLD);
   offScreen.views['a1-clearing'].art.target = { x: 1200, y: 500, w: 300, h: 100 };
-  for (const w of [badDir, badKey, offScreen]) {
+  const wispOff = structuredClone(WORLD);
+  wispOff.views['a1-clearing'].art.wisp = { x: 1400, y: 200 };
+  for (const w of [badDir, badKey, offScreen, wispOff]) {
     const errs = validateWorld(w);
     assert.ok(errs.some((e) => e.includes('a1-clearing')), errs.join('; '));
   }

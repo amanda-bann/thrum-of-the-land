@@ -24,6 +24,9 @@ export const FADE = {
   openingTitleHoldMs: 2500, // title glows at the bottom of the opening view...
   openingTitleFadeMs: 1500, // ...then fades as you move forward
   openingInMs: 1500, // the black opening screen's wisp fades up
+  openingArtDelayMs: 1500, // then the forest edge painting starts to rise behind it (user's pick, 2026-12-17)...
+  openingArtMs: 5000, // ...slowly, to full
+  openingHandoverMs: 700, // on the tap: the opening wisp fades and the painting finishes rising, then the walk begins
 };
 
 export const LAYOUT = {

@@ -1,9 +1,10 @@
 // Painted art for a view (Phaser-free, so it's tested). A view may carry
-//   art: { key, lit?, front?, target?: {x, y, w, h}, exits?: { [dir]: {x, y, w, h} } }
+//   art: { key, lit?, front?, target?: {x, y, w, h}, exits?: { [dir]: {x, y, w, h} }, wisp?: {x, y} }
 // key names the images in public/assets/art/ (<key>.jpg, <key>-lit.jpg once the fire is lit,
 // <key>-front.png / <key>-lit-front.png for an optional overlay). target is centred on (x, y),
-// like LAYOUT.clearingTarget; exit boxes are top-left, like LAYOUT.exits.
-import { LAYOUT } from '../config/tuning.js';
+// like LAYOUT.clearingTarget; exit boxes are top-left, like LAYOUT.exits. wisp is where the wisp waits in this
+// painting (default WISP.restX/restY).
+import { LAYOUT, WISP } from '../config/tuning.js';
 
 // Which loaded images to draw, or null for greybox (no art, or its background didn't load).
 export function resolveViewArt(view, hasTexture, lit = false) {
@@ -20,6 +21,9 @@ export function resolveViewArt(view, hasTexture, lit = false) {
   }
   return pick(art.key);
 }
+
+// Where the wisp waits in a view: the painting's own spot, else the usual rest above the forward path.
+export const wispRest = (view) => view.art?.wisp ?? { x: WISP.restX, y: WISP.restY };
 
 export const exitRect = (view, dir) => view.art?.exits?.[dir] ?? LAYOUT.exits[dir];
 export const clearingRect = (view) => view.art?.target ?? LAYOUT.clearingTarget;

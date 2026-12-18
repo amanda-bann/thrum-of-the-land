@@ -2,7 +2,7 @@
 // handles walking between views, gathering, the wisp, wonders and the clearing.
 import Phaser from 'phaser';
 import { SCREEN, LAYOUT, FADE, RULES, WISP, DEPTH } from '../config/tuning.js';
-import { GREY } from '../config/palette.js';
+import { TITLE_COLOR } from '../config/palette.js';
 import { WORLD } from '../data/world.js';
 import {
   viewOf, areaOf, exitsOf, lockedExit, move, visibleItems, gather,
@@ -14,7 +14,7 @@ import { createWonder } from '../shared/Wonders.js';
 import { renderView, drawMissingOutlines, exitCentre, clearingCentre } from '../shared/ViewRenderer.js';
 import { satchelIconCentre } from './HudScene.js';
 import { fireKeepOut } from '../core/keepOut.js';
-import { clearingRect } from '../shared/viewArt.js';
+import { clearingRect, wispRest } from '../shared/viewArt.js';
 
 const FADE_OUT = Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE;
 const FADE_IN = Phaser.Cameras.Scene2D.Events.FADE_IN_COMPLETE;
@@ -47,9 +47,11 @@ class AreaScene extends Phaser.Scene {
     if (data.showTitle) { data.showTitle = false; this.showTitle(); }
     // Back from building the fire on the painted clearing: the painting never left, so only the wisp
     // and the clearing's chrome fade back in (no camera fade). Consumed like showTitle.
-    const fromFire = data.fromFire;
+    // The same from the opening, when the forest edge painting has already risen there (fromOpening).
+    const fromFire = data.fromFire, fromOpening = data.fromOpening;
     data.fromFire = false;
-    if (fromFire && this.view.art) this.fadeChrome(1, FADE.viewInMs);
+    data.fromOpening = false;
+    if ((fromFire || fromOpening) && this.view.art) this.fadeChrome(1, FADE.viewInMs);
     else this.fadeIn(FADE.sceneMs);
   }
 
@@ -82,8 +84,9 @@ class AreaScene extends Phaser.Scene {
 
     this.wisp.clearHover();
     // While the fire burns, the wisp waits beside it, out of the flames (playtest 2026-12-17).
-    const rest = this.fireAvoid() ? WISP.fire : WISP;
-    this.wisp.setPosition(rest.restX, rest.restY);
+    // Otherwise it waits at the painting's own spot, if it has one (wispRest).
+    const rest = this.fireAvoid() ? { x: WISP.fire.restX, y: WISP.fire.restY } : wispRest(view);
+    this.wisp.setPosition(rest.x, rest.y);
     const flint = flintHint(s, WORLD, RULES);
     if (flint) this.wisp.hoverNear(flint.x, flint.y);
 
@@ -116,7 +119,7 @@ class AreaScene extends Phaser.Scene {
   showTitle() {
     const t = LAYOUT.title;
     this.title = this.add.text(SCREEN.width / 2, t.y, 'Thrum of the Land', {
-      fontSize: `${t.fontSize}px`, color: GREY.text,
+      fontSize: `${t.fontSize}px`, color: TITLE_COLOR,
     }).setOrigin(0.5).setAlpha(0).setDepth(DEPTH.wonders);
     this.tweens.add({ targets: this.title, alpha: t.alpha, duration: t.inMs });
     this.time.delayedCall(FADE.openingTitleHoldMs, () => this.fadeTitle());

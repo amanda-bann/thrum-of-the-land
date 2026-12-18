@@ -105,6 +105,12 @@ function artErrors(id, art) {
       errs.push(`${id}: art.target must be a box inside the screen`);
     }
   }
+  if (art.wisp) {
+    const p = art.wisp;
+    if (![p.x, p.y].every(Number.isFinite) || p.x < 0 || p.y < 0 || p.x > SCREEN.width || p.y > SCREEN.height) {
+      errs.push(`${id}: art.wisp must be a point on the screen`);
+    }
+  }
   for (const [dir, r] of Object.entries(art.exits ?? {})) {
     if (!DIRS.includes(dir)) errs.push(`${id}: art.exits has a bad dir ${dir}`);
     if (!isRect(r) || r.x < 0 || r.y < 0 || r.x + r.w > SCREEN.width || r.y + r.h > SCREEN.height) {
