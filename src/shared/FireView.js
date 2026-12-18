@@ -89,7 +89,7 @@ function ensureFlameTexture(scene) {
 }
 
 // The Swedish torch's log made round (the user, 2026-12-18): their cut-out is one quarter of a split log, with flat
-// faces. Drawn twice side by side (the second mirrored), the seam is the split down the front; shading darkens both
+// faces. Drawn four times across (alternately mirrored, the outer two narrower), the seams are the splits; shading darkens both
 // sides like a round trunk, and the top and bottom are cut to ellipses. Built once per texture; returns its key and
 // the end grain's colours, sampled from the cut-out's top.
 function roundLogTexture(scene, srcKey, topH) {
@@ -115,12 +115,21 @@ function roundLogTexture(scene, srcKey, topH) {
   c.ellipse(cw / 2, ch, cw / 2, ry, 0, 0, Math.PI);
   c.closePath();
   c.clip();
-  c.drawImage(src, 0, 0, half, ch, 0, ry * 0.5, half, ch);
-  c.save();
-  c.translate(cw, 0);
-  c.scale(-1, 1);
-  c.drawImage(src, 0, 0, half, ch, 0, ry * 0.5, half, ch);
-  c.restore();
+  // Four pieces across the front (the user, 2026-12-18): the quarter laid four times, alternately mirrored; the
+  // outer two narrower, turning away round the log; a dark seam between each.
+  const strips = [0.2, 0.3, 0.3, 0.2];
+  let x = 0;
+  strips.forEach((share, i) => {
+    const sw = share * cw;
+    c.save();
+    if (i % 2) { c.translate(x + sw, 0); c.scale(-1, 1); c.drawImage(src, 0, 0, half, ch, 0, ry * 0.5, sw, ch); }
+    else c.drawImage(src, 0, 0, half, ch, x, ry * 0.5, sw, ch);
+    c.restore();
+    x += sw;
+  });
+  c.fillStyle = 'rgba(12,8,5,0.85)';
+  x = 0;
+  for (const share of strips.slice(0, -1)) { x += share * cw; c.fillRect(x - cw * 0.008, 0, cw * 0.016, ch - ry * 1.6); }
   // Round shading: darker at both sides, a soft light down the left of centre.
   const g = c.createLinearGradient(0, 0, cw, 0);
   g.addColorStop(0, 'rgba(0,0,0,0.55)'); g.addColorStop(0.22, 'rgba(0,0,0,0.12)'); g.addColorStop(0.38, 'rgba(255,240,210,0.08)');
