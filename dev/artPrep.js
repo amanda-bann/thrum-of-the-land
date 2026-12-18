@@ -4,7 +4,7 @@
 import { ART, PIECES } from '../tools/art/manifest.js';
 import { NIGHT_GRADE } from '../src/config/palette.js';
 import { gradeImageData, firelight } from '../src/art/nightGrade.js';
-import { alphaBounds, fitHeight } from '../src/art/cutout.js';
+import { alphaBounds, fitHeight, longAxisAngle } from '../src/art/cutout.js';
 import { SCREEN } from '../src/config/tuning.js';
 
 const W = SCREEN.width, H = SCREEN.height;
@@ -101,11 +101,29 @@ for (const [key, entry] of Object.entries(ART)) {
   }
 }
 // Cut-out pieces: trim to the visible part, scale to the manifest height, grade if asked, keep the alpha.
-function pieceImage(img, entry) {
+// `upright`: turn the piece so its long axis stands (on a canvas big enough for any turn).
+function sourceCanvas(img, entry) {
+  const w = img.naturalWidth, h = img.naturalHeight;
   const src = document.createElement('canvas');
-  src.width = img.naturalWidth; src.height = img.naturalHeight;
+  src.width = w; src.height = h;
   const sx = src.getContext('2d', { willReadFrequently: true });
   sx.drawImage(img, 0, 0);
+  if (!entry.upright) return src;
+  const angle = longAxisAngle(sx.getImageData(0, 0, w, h).data, w, h);
+  if (angle === null) return src;
+  const side = Math.ceil(Math.hypot(w, h));
+  const turned = document.createElement('canvas');
+  turned.width = side; turned.height = side;
+  const tx = turned.getContext('2d', { willReadFrequently: true });
+  tx.translate(side / 2, side / 2);
+  tx.rotate(Math.PI / 2 - angle);
+  tx.drawImage(src, -w / 2, -h / 2);
+  return turned;
+}
+
+function pieceImage(img, entry) {
+  const src = sourceCanvas(img, entry);
+  const sx = src.getContext('2d', { willReadFrequently: true });
   const box = alphaBounds(sx.getImageData(0, 0, src.width, src.height).data, src.width, src.height);
   if (!box) throw new Error('nothing visible (fully transparent)');
   const size = fitHeight(box.w, box.h, entry.height);

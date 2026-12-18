@@ -3,7 +3,8 @@
 //   <key>.jpg       the night-graded background, 1280x720
 //   <key>-lit.jpg   the same with firelight, when `lit` is set
 // PIECES are transparent cut-outs of the user's photos (raw-art/cutouts/<key>.png), trimmed, scaled to `height`
-// px and saved as public/assets/art/<key>.png. `grade` night-grades them; flames are never graded.
+// px and saved as public/assets/art/<key>.png. `grade` night-grades them; flames are never graded. `upright` first
+// turns a long piece (the photos lie on their side) so it stands, as FireView expects: `height` is then its length.
 // The page quietly skips any piece whose file is missing. Heights are first guesses for a 520-px-wide ring at 1280x720.
 export const ART = {
   'a1-edge': {
@@ -22,12 +23,12 @@ export const ART = {
   },
 };
 
-const piece = (key, height, grade = true) => [key, { source: `raw-art/cutouts/${key}.png`, height, grade }];
+const piece = (key, height, grade = true, more = {}) => [key, { source: `raw-art/cutouts/${key}.png`, height, grade, ...more }];
 export const PIECES = Object.fromEntries([
   piece('tinder-bed', 60),
-  piece('twig', 70),
+  piece('twig', 70, true, { upright: true }),
   piece('cone', 40),
-  piece('stick', 110),
+  piece('stick', 110, true, { upright: true }),
   piece('flint', 40),
   piece('shovel', 120),
   piece('pail', 110),

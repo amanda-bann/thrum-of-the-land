@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { alphaBounds, fitHeight } from '../src/art/cutout.js';
+import { alphaBounds, fitHeight, longAxisAngle } from '../src/art/cutout.js';
 import { PIECES } from '../tools/art/manifest.js';
 
 test('alphaBounds finds the visible part of a cut-out', () => {
@@ -35,4 +35,26 @@ test('every piece has a cut-out source, a height and a grade flag', () => {
     assert.equal(typeof p.grade, 'boolean');
     assert.equal(p.grade, !k.startsWith('flame-'));
   }
+});
+
+// A line of opaque pixels from (x0, y0) along (dx, dy), in a w x h image.
+function line(w, h, x0, y0, dx, dy, n) {
+  const data = new Uint8ClampedArray(w * h * 4);
+  for (let i = 0; i < n; i++) data[(Math.round(y0 + dy * i) * w + Math.round(x0 + dx * i)) * 4 + 3] = 255;
+  return data;
+}
+const near = (a, b) => Math.abs(a - b) < 0.05;
+
+test('longAxisAngle finds which way a long piece lies (y down, radians)', () => {
+  assert.ok(near(longAxisAngle(line(40, 10, 2, 5, 1, 0, 30), 40, 10, 1), 0)); // lying flat
+  assert.ok(near(Math.abs(longAxisAngle(line(10, 40, 5, 2, 0, 1, 30), 10, 40, 1)), Math.PI / 2)); // standing
+  assert.ok(near(longAxisAngle(line(40, 40, 2, 2, 1, 1, 30), 40, 40, 1), Math.PI / 4)); // down to the right
+});
+
+test('longAxisAngle of a fully transparent image is null', () => {
+  assert.equal(longAxisAngle(new Uint8ClampedArray(4 * 3 * 4), 4, 3), null);
+});
+
+test('the twig and stick are turned upright; nothing else is', () => {
+  for (const [k, p] of Object.entries(PIECES)) assert.equal(!!p.upright, k === 'twig' || k === 'stick', k);
 });
