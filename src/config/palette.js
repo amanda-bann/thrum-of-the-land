@@ -69,6 +69,7 @@ export const TITLE_COLOR = '#8fcb7e'; // the game's title on arrival: the same A
 export const MINT_TAG = 0xbfe0c6; // the tag: light mint green
 export const MINT_LEAF = 0x4f8f5e; // the little mint leaf drawn on the tag, and its vein a shade darker
 export const MINT_TEA = 0x5a7a40; // the tea, poured and in the cup: much darker than first tried (user, 2026-12-18)
+export const KETTLE_WATER = 0x9aaebb; // the plain hot water from the kettle, poured and just in the cup before it steeps: a translucent, watery bluish grey (user's pick 2026-12-18)
 export const MINT_TEA_DEEP = 0x2b3d22; // the tea's depth, seen through its surface in the held mug
 export const FIRE_COLOR = 0xd25a2a; // SPEC.md, palette v2 (F3 deep red-orange)
 // The spark bar and breath meter, calmer than first drawn (less garish: the user, 2026-12-18): a dark track, a soft

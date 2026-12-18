@@ -4,7 +4,7 @@
 // Drawn in code as a stand-in: the user's mug photo can replace draw() later, keeping the same API.
 //
 //   addHeldMug(scene, { depth, rise })  (depth: just above the stars ending's fire glow, so it doesn't wash the tea)
-//    -> { raise(ms), place(), destroy() }
+//    -> { raise(ms), setRise(share), place(), destroy() }
 //     rise: true starts it below the screen, for raise() to bring up (the tea scene); otherwise it starts in place
 //     (the stars ending, which follows straight on). It runs its own steam every frame and cleans up on shutdown.
 // Settings: TEA.heldMug in src/config/tuning.js.
@@ -34,6 +34,13 @@ export function addHeldMug(scene, { depth = DEPTH.overlay + 1, rise = false } = 
     raise(ms = m.riseMs) {
       scene.tweens.add({ targets: g, y: m.y, duration: ms, ease: 'Sine.easeOut' });
       scene.tweens.add({ targets: state, amount: 1, delay: ms * 0.4, duration: ms * 0.6 });
+    },
+    // Part way up, 0 (below the screen) .. 1 (in place), eased as raise() is: the tea scene drives it frame by frame
+    // so the mug only starts up once the cup on the rock has gone (teaRules drinkHandoff).
+    setRise(share) {
+      const f = Math.max(0, Math.min(1, share));
+      g.y = below + (m.y - below) * Math.sin((f * Math.PI) / 2);
+      state.amount = Math.max(0, Math.min(1, (f - 0.4) / 0.6));
     },
     // Straight into place, no rise (dev shortcuts).
     place() { g.y = m.y; state.amount = 1; },

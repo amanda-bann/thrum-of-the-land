@@ -555,10 +555,16 @@ export const TEA = {
     backDeg: 145, // where it swings back to once the water is hot, away from the fire (user, 2026-12-18); the kettle comes off the hook only there
   },
   kettle: { x: 205, y: 600, w: 92, h: 70, hangMs: 1100, artW: 120 }, // (x, y): its foot on the ground before it's hung
-  tag: { string: 34, w: 17, h: 21, swayDeg: 6, swaySec: 2.6 }, // the tea bag's tag hanging out under the lid
+  // The tea bag waits in the cup (not the kettle, which goes over the fire: user, 2026-12-18): its string over the
+  // cup's rim and the tag hanging down the cup's outside, swaying gently.
+  tag: { string: 16, w: 13, h: 16, swayDeg: 6, swaySec: 2.6 },
   cup: { x: 1010, y: 600, w: 54, h: 46 }, // on the flat rock right of the ring
   pour: { ms: 1400, tiltDeg: -40, streamMs: 1600, liftAboveCup: 120 },
-  drink: { ms: 2200, rise: 160, scale: 1.8 },
+  // The kettle pours plain hot water (KETTLE_WATER), which steeps to tea in the cup over sec, from the water's
+  // see-through-ness to the tea's (user, 2026-12-18).
+  steep: { sec: 2.5, waterAlpha: 0.5, teaAlpha: 0.9 },
+  // Drinking: the cup lifts a little and fades in fadeMs; only then does the held mug come up (never both at once).
+  drink: { fadeMs: 450, lift: 28 },
   steam: { count: 8, riseSec: 2.6, risePx: 110, spreadPx: 14, drift: 0.8, size: 0.26, grow: 1.6, alpha: 0.35 },
   // The held mug (src/shared/heldMug.js): on drink it comes up to you and stays at the bottom of the view, only its
   // rim and the steaming tea, as if held just below your eyes; it stays there through the stars ending (user, 2026-12-18).

@@ -74,3 +74,53 @@ test('done is the end: more taps change nothing', () => {
   assert.equal(teaTap(t), false);
   assert.equal(t.done, true);
 });
+
+import { steepShare, mixColor, cupSurface, drinkHandoff } from '../src/core/teaRules.js';
+import { KETTLE_WATER, MINT_TEA } from '../src/config/palette.js';
+
+test('the water steeps to tea over TEA.steep.sec, softly, and stays tea', () => {
+  const S = TEA.steep;
+  assert.equal(steepShare(0, S), 0);
+  assert.equal(steepShare(-1, S), 0);
+  const mid = steepShare(S.sec / 2, S);
+  assert.ok(Math.abs(mid - 0.5) < 1e-9);
+  assert.ok(steepShare(S.sec * 0.1, S) < 0.1); // starts gently
+  let last = 0;
+  for (let i = 1; i <= 20; i++) { const v = steepShare((S.sec * i) / 20, S); assert.ok(v >= last); last = v; }
+  assert.equal(steepShare(S.sec, S), 1);
+  assert.equal(steepShare(S.sec * 5, S), 1);
+});
+
+test('colours mix channel by channel', () => {
+  assert.equal(mixColor(0x000000, 0xffffff, 0), 0x000000);
+  assert.equal(mixColor(0x000000, 0xffffff, 1), 0xffffff);
+  assert.equal(mixColor(0x000000, 0xff8040, 0.5), 0x804020);
+  assert.equal(mixColor(0x102030, 0x405060, 2), 0x405060); // clamped
+});
+
+test('the cup goes from watery bluish grey and see-through to the tea colour', () => {
+  const look = { water: KETTLE_WATER, tea: MINT_TEA };
+  const S = TEA.steep;
+  const start = cupSurface(0, look, S), end = cupSurface(1, look, S), mid = cupSurface(0.5, look, S);
+  assert.equal(start.color, KETTLE_WATER);
+  assert.equal(start.alpha, S.waterAlpha);
+  assert.equal(end.color, MINT_TEA);
+  assert.equal(end.alpha, S.teaAlpha);
+  assert.ok(S.waterAlpha < S.teaAlpha && S.waterAlpha < 1); // the water is clearer than the tea
+  assert.ok(mid.alpha > start.alpha && mid.alpha < end.alpha);
+  // The water is bluish: more blue than red.
+  assert.ok((KETTLE_WATER & 0xff) > (KETTLE_WATER >> 16));
+});
+
+test('drinking: the cup is gone before the held mug starts up, so they are never seen together', () => {
+  const D = TEA.drink, rise = TEA.heldMug.riseMs;
+  assert.deepEqual(drinkHandoff(0, D, rise), { cup: 1, lift: 0, mug: 0 });
+  for (let ms = 0; ms <= D.fadeMs + rise + 200; ms += 25) {
+    const h = drinkHandoff(ms, D, rise);
+    if (h.mug > 0) assert.equal(h.cup, 0, `both at ${ms} ms`);
+    assert.ok(h.cup >= 0 && h.cup <= 1 && h.mug >= 0 && h.mug <= 1);
+  }
+  assert.ok(D.fadeMs <= 600); // a quick fade
+  assert.equal(drinkHandoff(D.fadeMs, D, rise).cup, 0);
+  assert.equal(drinkHandoff(D.fadeMs + rise, D, rise).mug, 1);
+});

@@ -47,6 +47,11 @@ Steps, in the user's words:
 - After the water heats, **swing the hook back away from the fire** before you can take the kettle off (it's hot). Steps: hang, swing over, heat, swing back, pour, drink.
 - **Drinking:** the mug comes up to you and **stays in view at the bottom of the screen**, just its rim and the steaming green tea, as if you're holding it. Then you look up from the fire to the stars (below).
 
+**Changed (playtest, 2026-12-18, user):**
+- **The tea bag is in the cup, not the kettle** (it would burn over the fire). The cup on the rock has it from the start: the string over the rim, the light mint green tag with its little mint leaf hanging down the cup's outside, swaying.
+- **The kettle heats plain water.** The stream and the water in the cup are a translucent, watery bluish grey (`KETTLE_WATER`); in the cup it **steeps to tea** over a couple of seconds (`TEA.steep`), shifting to the light green tea colour. The held mug shows the steeped tea, as before.
+- **The hand-off:** on drink, the cup on the rock lifts a little and fades quickly (tag and all), and only once it's gone does the held mug come up. The two are never seen together. The held mug has no tag: its rim's front is below the screen's edge, so a tag over it wouldn't show.
+
 ## 5. The ending: the stars
 - After the tea, the view drifts up from the firelit clearing into the night sky, **the held mug's rim and steam staying at the bottom of the view** with the fire's glow.
 - **Cygnus, the Northern Cross,** placed as it really sits, with **a swan drawn around its stars** as a soft outline, so it reads as a swan, not a cross. The user may draw or supply the swan; otherwise a code-drawn line drawing stands in.

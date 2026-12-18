@@ -1,16 +1,18 @@
 // The tea's pieces, drawn in code, shared by the tea scene and the stars ending (which starts from the same clearing):
 //   drawTorch(scene, ring, depth, { painted }) -> { fireView, top, destroy() }   the Swedish torch, burning
 //   new Crane(scene, depth)        the black wire crane: post, swinging arm, hook. crane.setAngle(deg); crane.hookPoint()
-//   makeKettle(scene, depth)       the kettle (cut-out `kettle` if loaded, else a grey stand-in) with the tea bag's tag;
+//   makeKettle(scene, depth)       the kettle (cut-out `kettle` if loaded, else drawn in enamel), plain water inside;
 //                                  kettle.standAt(x, y) and kettle.besideCup() give where to put its root
-//   makeCup(scene, depth)          the cup (grey stand-in), with tea that fills it: cup.setFill(0..1)
+//   makeCup(scene, depth)          the enamel cup with the tea bag in it (its tag swaying over the rim: cup.update(time)),
+//                                  water that fills it (cup.setFill(0..1)) and steeps to tea (cup.setSteep(0..1))
 //   new Steam(scene, depth, cfg?, { fixed }?)  soft puffs rising from a point: steam.update(dt, x, y, amount);
 //                                  cfg defaults to TEA.steam; fixed: true keeps them on screen as the camera moves
 // The held mug at the end is in src/shared/heldMug.js.
 // Settings: TEA in src/config/tuning.js.
 import Phaser from 'phaser';
 import { TEA, FIRE, DEPTH, GLOW_TEXTURE } from '../config/tuning.js';
-import { GREY, FIRE_LIGHT, MINT_TAG, MINT_LEAF, MINT_TEA, MUG_LOOKS } from '../config/palette.js';
+import { GREY, FIRE_LIGHT, MINT_TAG, MINT_LEAF, MINT_TEA, KETTLE_WATER, MUG_LOOKS } from '../config/palette.js';
+import { cupSurface } from '../core/teaRules.js';
 import { FireView } from './FireView.js';
 import { fireLook } from '../core/fireLook.js';
 import { TEX_GLOW, ensureGlowTexture } from './glowTexture.js';
@@ -65,7 +67,7 @@ export class Crane {
 }
 
 // The kettle, hung from (0, 0) at the top of its handle: the user's cut-out (`kettle`) if it's loaded, else a grey
-// stand-in. The tea bag's tag hangs out under the lid on a thin string, swaying (kettle.update(time)).
+// stand-in. Plain water inside: the tea bag waits in the cup instead (it would burn over the fire: user, 2026-12-18).
 // kettle.spout() gives the spout's tip in the container's space, for the steam and the pour.
 export function makeKettle(scene, depth) {
   const k = TEA.kettle;
@@ -84,16 +86,6 @@ export function makeKettle(scene, depth) {
     drawEnamelKettle(g, w, h, bodyTop, spout);
     c.add(g);
   }
-  // The tea bag's tag: a thin string out from under the lid, over the rim, and the small light mint green paper tag at
-  // its end with a little mint leaf on it (user's pick, 2026-12-18).
-  const tg = TEA.tag;
-  const tag = scene.add.graphics();
-  const tagRoot = scene.add.container(-w * 0.3, bodyTop + 2);
-  tag.lineStyle(1, GREY.text, 0.9).lineBetween(0, 0, -3, tg.string);
-  tag.fillStyle(MINT_TAG, 1).fillRect(-3 - tg.w / 2, tg.string, tg.w, tg.h);
-  drawMintLeaf(tag, -3, tg.string + tg.h * 0.55, tg.h * 0.62, -35);
-  tagRoot.add(tag);
-  c.add(tagRoot);
   return {
     root: c,
     spout: () => spout,
@@ -101,7 +93,6 @@ export function makeKettle(scene, depth) {
     standAt: (x, y) => ({ x, y: y - height }),
     // Set down beside the cup once the tea is poured (the tea scene's end, and where the stars ending finds it).
     besideCup: () => ({ x: TEA.cup.x - TEA.kettle.w * 1.3, y: TEA.cup.y - height }),
-    update(time) { tagRoot.setRotation(Phaser.Math.DegToRad(tg.swayDeg) * Math.sin((TAU * time) / 1000 / tg.swaySec)); },
     destroy() { c.destroy(); },
   };
 }
@@ -170,7 +161,9 @@ function drawMintLeaf(g, x, y, len, deg) {
   g.lineStyle(1, 0x2f5f3a, 1).lineBetween(s0.x, s0.y, s1.x, s1.y);
 }
 
-// The cup (a grey stand-in until there's a cut-out), at TEA.cup, with tea that fills it as it's poured.
+// The cup at TEA.cup, with the tea bag already in it (user, 2026-12-18): the string runs from inside up over the rim
+// and down the cup's outside to the small light mint green tag with a little mint leaf on it (user's pick), swaying.
+// The kettle's plain water fills it (setFill) as a translucent bluish grey that steeps to the tea's green (setSteep).
 export function makeCup(scene, depth) {
   const u = TEA.cup;
   const c = scene.add.container(u.x, u.y).setDepth(depth); // (0, 0) is the cup's foot
@@ -182,13 +175,29 @@ export function makeCup(scene, depth) {
   const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
   for (let i = 0; i < 14; i++) g.fillStyle(E.speckle, 0.3 + rnd() * 0.3).fillCircle((rnd() - 0.5) * u.w * 0.8, -u.h * (0.1 + rnd() * 0.8), 0.6 + rnd());
   g.lineStyle(4, E.side, 1).beginPath().arc(u.w / 2, -u.h * 0.55, u.h * 0.22, -Math.PI / 2, Math.PI / 2, false).strokePath();
-  const tea = scene.add.ellipse(0, -u.h, u.w * 0.9, 9, MINT_TEA).setScale(0);
-  const rim = scene.add.ellipse(0, -u.h, u.w, 10).setStrokeStyle(2, MUG_LOOKS.blue.rim, 1);
-  c.add([g, tea, rim]);
+  // Inside: the dark enamel, then the water that fills it, under the rim.
+  const inside = scene.add.ellipse(0, -u.h, u.w * 0.9, 9, E.inside);
+  const tea = scene.add.ellipse(0, -u.h, u.w * 0.9, 9, KETTLE_WATER, TEA.steep.waterAlpha).setScale(0);
+  const rim = scene.add.ellipse(0, -u.h, u.w, 10).setStrokeStyle(2, E.rim, 1);
+  // The tea bag's string: from the middle of the cup up over the front-left of the rim, where the tag hangs from it.
+  const tg = TEA.tag, over = { x: -u.w * 0.4, y: -u.h + 3 };
+  const string = scene.add.graphics();
+  string.lineStyle(1, GREY.text, 0.9).beginPath().moveTo(-u.w * 0.08, -u.h).lineTo(over.x + 2, over.y - 4).lineTo(over.x, over.y).strokePath();
+  const tagRoot = scene.add.container(over.x, over.y);
+  const tag = scene.add.graphics();
+  tag.lineStyle(1, GREY.text, 0.9).lineBetween(0, 0, -1, tg.string);
+  tag.fillStyle(MINT_TAG, 1).fillRect(-1 - tg.w / 2, tg.string, tg.w, tg.h);
+  drawMintLeaf(tag, -1, tg.string + tg.h * 0.55, tg.h * 0.62, -35);
+  tagRoot.add(tag);
+  c.add([g, inside, tea, rim, string, tagRoot]);
+  const look = { water: KETTLE_WATER, tea: MINT_TEA };
   return {
     root: c,
     top: () => ({ x: c.x, y: c.y - u.h * c.scaleY }),
     setFill(f) { tea.setScale(Math.max(0, Math.min(1, f))); return this; },
+    // 0: just poured, watery bluish grey and see-through; 1: steeped to the tea's light green (teaRules cupSurface).
+    setSteep(share) { const s = cupSurface(share, look, TEA.steep); tea.setFillStyle(s.color, s.alpha); return this; },
+    update(time) { tagRoot.setRotation(Phaser.Math.DegToRad(tg.swayDeg) * Math.sin((TAU * time) / 1000 / tg.swaySec)); },
     destroy() { c.destroy(); },
   };
 }
