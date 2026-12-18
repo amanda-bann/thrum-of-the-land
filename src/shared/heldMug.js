@@ -9,7 +9,7 @@
 //     (the stars ending, which follows straight on). It runs its own steam every frame and cleans up on shutdown.
 // Settings: TEA.heldMug in src/config/tuning.js.
 import { TEA, DEPTH, SCREEN } from '../config/tuning.js';
-import { GREY, MINT_TEA, FIRE_LIGHT } from '../config/palette.js';
+import { MINT_TEA, FIRE_LIGHT, MUG_LOOKS } from '../config/palette.js';
 import { Steam } from './teaPieces.js';
 
 export function addHeldMug(scene, { depth = DEPTH.overlay + 1, rise = false } = {}) {
@@ -42,21 +42,50 @@ export function addHeldMug(scene, { depth = DEPTH.overlay + 1, rise = false } = 
 
 // The mug seen from just above, (0, 0) at the rim's centre: its side running down off the screen, a handle on the
 // right, the rim, the dark inner wall at the back, and the light green tea with a soft firelit sheen.
+// &mug=blue|red|green|grey (dev) picks the enamel; blue by default.
+function mugLook() {
+  const v = typeof location === 'undefined' ? null : new URLSearchParams(location.search).get('mug');
+  return MUG_LOOKS[v] ?? MUG_LOOKS.blue;
+}
+
 function draw(g, m) {
   const { rx, ry, rim, bodyDrop } = m;
+  const L = mugLook();
   // The side: a little narrower toward the bottom, and a handle curving out on the right.
-  g.fillStyle(GREY.mug, 1).fillPoints([{ x: -rx, y: 0 }, { x: rx, y: 0 }, { x: rx * 0.95, y: bodyDrop }, { x: -rx * 0.95, y: bodyDrop }], true);
+  g.fillStyle(L.side, 1).fillPoints([{ x: -rx, y: 0 }, { x: rx, y: 0 }, { x: rx * 0.95, y: bodyDrop }, { x: -rx * 0.95, y: bodyDrop }], true);
   g.fillEllipse(0, 0, rx * 2, ry * 2);
-  g.lineStyle(rim * 1.6, GREY.mug, 1).beginPath();
+  g.lineStyle(rim * 1.6, L.side, 1).beginPath();
   g.arc(rx * 1.02, ry * 1.5, ry * 1.1, -Math.PI * 0.45, Math.PI * 0.5, false);
   g.strokePath();
+  // White enamel speckles over the side (a fixed scatter, so they never change).
+  if (L.speckle !== null) {
+    let seed = 7;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    for (let i = 0; i < 70; i++) {
+      const x = (rnd() * 2 - 1) * rx * 0.97, y = ry * 0.6 + rnd() * (bodyDrop - ry * 0.6);
+      g.fillStyle(L.speckle, 0.3 + rnd() * 0.35).fillCircle(x, y, 0.8 + rnd() * 1.6);
+    }
+  }
   // Firelight catching the left of the side, softly.
   g.fillStyle(FIRE_LIGHT.heart, 0.1).fillPoints([{ x: -rx, y: 0 }, { x: -rx * 0.7, y: ry * 0.9 }, { x: -rx * 0.68, y: bodyDrop }, { x: -rx * 0.95, y: bodyDrop }], true);
   // The rim, then the inside: the dark inner wall, and the tea sitting a little below the rim.
-  g.fillStyle(GREY.mugRim, 1).fillEllipse(0, 0, rx * 2, ry * 2);
+  g.fillStyle(L.rim, 1).fillEllipse(0, 0, rx * 2, ry * 2);
   const ix = rx - rim, iy = ry - rim * 0.55;
-  g.fillStyle(GREY.mugInside, 1).fillEllipse(0, 0, ix * 2, iy * 2);
+  g.fillStyle(L.inside, 1).fillEllipse(0, 0, ix * 2, iy * 2);
   const drop = ry * m.teaDrop, tx = ix * 0.97, ty = iy - drop * 1.05;
+  // Enamel is speckled inside too: dots on the inner wall, in the band above the tea (the part you can see).
+  if (L.speckle !== null) {
+    let seed = 11;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    for (let n = 0, tries = 0; n < 55 && tries < 600; tries++) {
+      const x = (rnd() * 2 - 1) * ix, y = (rnd() * 2 - 1) * iy;
+      const inWall = (x / ix) ** 2 + (y / iy) ** 2 < 0.92;
+      const inTea = (x / tx) ** 2 + ((y - drop) / ty) ** 2 < 1.08;
+      if (!inWall || inTea) continue;
+      g.fillStyle(L.speckle, 0.25 + rnd() * 0.3).fillCircle(x, y, 0.7 + rnd() * 1.3);
+      n++;
+    }
+  }
   g.fillStyle(MINT_TEA, 1).fillEllipse(0, drop, tx * 2, ty * 2);
   // A darker edge round the tea where it meets the wall, and a soft sheen of firelight on its surface.
   g.lineStyle(3, 0x6f9460, 0.6).strokeEllipse(0, drop, tx * 2, ty * 2);

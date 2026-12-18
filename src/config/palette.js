@@ -49,6 +49,15 @@ export const ROLE_COLOR = {
 // The twine round the Swedish torch (stand-in until the spool cut-out): the tinder's straw and the cabin sticks' tan,
 // the two strands of each band, so it reads as wound twice.
 // Natural jute twine, less yellow than straw (the user, 2026-12-18): a muted grey-brown and its shade.
+// The held mug's enamel, night-shaded, to compare on the phone with &mug=blue|red|green|grey (dev). Camp-mug enamel:
+// a coloured side with white speckles and a darker rolled rim. Blue until the user picks (2026-12-18).
+export const MUG_LOOKS = {
+  blue: { side: 0x1f3a5c, rim: 0x101d2e, inside: 0x1a2f47, speckle: 0xc9d6e3 },
+  red: { side: 0x7a2626, rim: 0x2b1111, inside: 0x5c1d1d, speckle: 0xead9cc },
+  green: { side: 0x2d4b37, rim: 0x14221a, inside: 0x22392b, speckle: 0xd9e4d3 },
+  grey: { side: 0x343d41, rim: 0x7a8387, inside: 0x1f2629, speckle: null },
+};
+
 export const TWINE_COLOR = { light: 0xb3a084, shade: 0x86745c };
 
 export const WISP_COLOR = 0x6fb8f0; // SPEC.md, palette v2 ("deeper ghost blue")
