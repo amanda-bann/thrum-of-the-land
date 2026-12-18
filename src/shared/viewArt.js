@@ -61,6 +61,9 @@ export const FIRE_PIECE = {
   tinderBed: 'tinder-bed', twig: 'twig', cone: 'cone', stick: 'stick', flint: 'flint', shovel: 'shovel', pail: 'pail',
   // The bigger sticks are the kindling (the user's call, 2026-12-18); the long one with the beads is the stirring stick.
   kindling1: 'kindling-1', kindling2: 'kindling-2', kindling3: 'kindling-3', stirStick: 'stir-stick',
+  // The log cabin's straight stick (one cut-out, turned for the crossways layers), the Swedish torch's log standing
+  // on end, and the hatchet (also its walk item). Until they exist: the plain stick, then grey shapes.
+  cabinStick: 'cabin-stick', torchLog: 'torch-log', hatchet: 'hatchet',
 };
 export const FIRE_PIECE_KEYS = Object.values(FIRE_PIECE);
 // The painted flames in play order, which is their time in the video: 1.5, 2.0, 2.5, 3.0, 3.5, 4.5, 5.0, 6.0, 6.5 s.

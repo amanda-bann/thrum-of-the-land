@@ -33,6 +33,8 @@ export const ROLE_COLOR = {
   kindling: 0xa07040,
   fuel: 0x6b4a2b,
   flint: 0x9fb4c8,
+  cabin: 0xb89060, // the log cabin's long straight sticks (greybox stand-in)
+  hatchet: 0x9a9ea4, // the hatchet (greybox stand-in)
   branch: 0x7a6a55,
   curiosity: 0xb7a7d0,
 };

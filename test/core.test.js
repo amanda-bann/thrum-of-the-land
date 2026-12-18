@@ -4,6 +4,9 @@ import { RULES, FIRE } from '../src/config/tuning.js';
 import * as S from '../src/core/state.js';
 import * as F from '../src/core/fireRules.js';
 
+// This fixture has only the first fire's materials: with the teepee as its only fire, the wisp leads on once it's out.
+const ONE_FIRE = { ...RULES, fireOrder: ['teepee'] };
+
 // Tiny fixture: area 1 is a loop a -> b -> c -> a with a dead end d off b,
 // and a clearing e off c whose locked exit leads into area 2 (x).
 const W = {
@@ -64,8 +67,11 @@ test('the wisp guides to missing fire items, then the clearing, then onward', ()
   assert.deepEqual(S.guide(s, W, RULES), { dir: 'back' });
   s.viewId = 'e';
   assert.deepEqual(S.guide(s, W, RULES), { clearing: true });
-  S.learnSkill(s, 'flame');
-  assert.deepEqual(S.guide(s, W, RULES), { dir: 'forward' });
+  S.markFireLit(s, 0, 'teepee', ONE_FIRE);
+  S.markFireOut(s);
+  assert.deepEqual(S.guide(s, W, ONE_FIRE), { dir: 'forward' });
+  // With the three fires, the wisp leads back to the clearing for the next one instead (its materials aren't here).
+  assert.deepEqual(S.guide(s, W, RULES), { clearing: true });
 });
 
 test('the flint hint appears after passing it twice', () => {
@@ -150,7 +156,7 @@ test('a burning fire closes the clearing and the wisp asks you to put it out', (
   assert.equal(S.fireStateOf(s), 'out');
   assert.equal(S.exitsOf(s, W).back, 'c');
   assert.equal(S.exitsOf(s, W).forward, 'x');
-  assert.deepEqual(S.guide(s, W, RULES), { dir: 'forward' });
+  assert.deepEqual(S.guide(s, W, ONE_FIRE), { dir: 'forward' });
 });
 
 test('the fire only closes its own clearing', () => {

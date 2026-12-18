@@ -56,6 +56,6 @@ test('longAxisAngle of a fully transparent image is null', () => {
 });
 
 test('the long pieces are turned upright; nothing else is', () => {
-  const long = ['twig', 'stick', 'kindling-1', 'kindling-2', 'kindling-3', 'stir-stick'];
+  const long = ['twig', 'stick', 'kindling-1', 'kindling-2', 'kindling-3', 'stir-stick', 'cabin-stick', 'torch-log'];
   for (const [k, p] of Object.entries(PIECES)) assert.equal(!!p.upright, long.includes(k), k);
 });

@@ -20,7 +20,7 @@ export const WORLD = {
     4: { id: 4, name: 'Heart of the forest', startView: 'a4-start', clearingView: 'a4-heart', miniGame: 'StarSongStub', skill: null, next: null },
   },
   views: {
-    // ---------- Area 1: dark edge. Loop path-fir-glade. Dead ends: stream (flint), hollow. ----------
+    // ---------- Area 1: dark edge. Loop path-fir-glade. Dead ends: stream (flint, hatchet), hollow (straight sticks). ----------
     'a1-edge': view('a1-edge', 1, 'forest edge', { forward: 'a1-path' },
       [T('far', 160, 50), T('far', 880, 60), T('mid', 330, 90), T('mid', 900, 110), B('mid', 740, 140, 60), B('near', 150, 220, 90)],
       { items: [item('a1-grass', 'tinder', 'dry grass', 360, 590)],
@@ -51,10 +51,18 @@ export const WORLD = {
       { items: [
         item('a1-flint', 'flint', 'glinting flint', 450, 610, { hidden: true, art: 'flint' }),
         item('a1-pebble', 'curiosity', 'quartz crystal', 940, 570, { art: 'quartz' }),
+        // The Swedish torch's hatchet (design 2026-12-18, section 3): a tool, kept in the satchel, never used up.
+        item('a1-hatchet', 'hatchet', 'hatchet', 690, 600, { art: 'hatchet' }),
       ] }),
     'a1-hollow': view('a1-hollow', 1, 'root hollow', { right: 'a1-fir' },
       [T('far', 760, 60), T('mid', 300, 150), T('mid', 800, 100), L('near', 400, 380, 60), B('near', 940, 190, 70)],
-      { items: [item('a1-bones', 'curiosity', 'small bones', 560, 580)],
+      { items: [
+        item('a1-bones', 'curiosity', 'small bones', 560, 580),
+        // The log cabin's long straight sticks (design 2026-12-18, section 2): the cabin needs all three.
+        item('a1-straight1', 'cabin', 'long straight stick', 250, 610, { art: ['cabin-stick', 'stick'] }),
+        item('a1-straight2', 'cabin', 'long straight stick', 800, 620, { art: ['cabin-stick', 'stick'] }),
+        item('a1-straight3', 'cabin', 'long straight stick', 1010, 585, { art: ['cabin-stick', 'stick'] }),
+      ],
         wonder: { id: 'w-star-antler', type: 'starMark', constellation: 'antler', x: 330, y: 150, size: 90 } }),
     'a1-clearing': view('a1-clearing', 1, 'first clearing', { back: 'a1-path' },
       [T('far', 160, 50), T('far', 1000, 50), T('mid', 200, 60), T('mid', 980, 70), R('near', 150, 150, 50)],
