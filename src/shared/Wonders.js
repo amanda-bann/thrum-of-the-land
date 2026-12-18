@@ -13,6 +13,7 @@ import { fitSkyShape } from '../core/skyMark.js';
 import { starLook } from '../core/sky.js';
 import { makeSwarm, fireflyAt, swarmGone } from '../core/fireflies.js';
 import { TEX_GLOW, ensureGlowTexture } from './glowTexture.js';
+import { playChime } from './audio.js';
 
 const NOOP = { update() {}, destroy() {} };
 const TAU = Math.PI * 2;
@@ -220,6 +221,7 @@ function createFireflies(scene, data, ctx) {
 
   let elapsed = 0;
   let arrived = false;
+  let chimed = false; // a soft chime once, as the dance begins
   let done = false;
   const at = {};
   const destroy = () => {
@@ -238,6 +240,7 @@ function createFireflies(scene, data, ctx) {
         arrived = true;
         for (const d of dots) d.setVisible(true);
       }
+      if (!chimed && elapsed >= swarm.times.dance) { chimed = true; playChime(); }
       const ts = (elapsed - swarm.times.arrive) / 1000;
       for (let i = 0; i < n; i++) {
         fireflyAt(swarm, i, elapsed, F, at);

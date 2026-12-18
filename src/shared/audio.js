@@ -203,6 +203,32 @@ export function setMuted(m) {
   return muted;
 }
 
+// A soft chime for the fireflies' dance (the user, 2026-12-18): a few bell-like notes rising through the chords' key
+// (D major pentatonic), each a pure tone with a quiet octave overtone, a quick swell and a long fade. Made in code.
+export function playChime() {
+  if (!ctx || ctx.state !== 'running') return;
+  const notes = [74, 78, 81, 83, 86]; // D5 F#5 A5 B5 D6 (MIDI)
+  const t0 = ctx.currentTime + 0.05;
+  const out = ctx.createGain();
+  out.gain.value = AUDIO.chime.gain;
+  out.connect(master);
+  notes.forEach((m, i) => {
+    const t = t0 + i * AUDIO.chime.stepSec + (Math.random() - 0.5) * 0.04;
+    for (const [mult, level] of [[1, 1], [2, 0.18]]) {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.value = 440 * 2 ** ((m - 69) / 12) * mult;
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(level, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + AUDIO.chime.decaySec);
+      o.connect(g).connect(out);
+      o.start(t);
+      o.stop(t + AUDIO.chime.decaySec + 0.1);
+    }
+  });
+  setTimeout(() => out.disconnect(), (notes.length * AUDIO.chime.stepSec + AUDIO.chime.decaySec + 0.5) * 1000);
+}
+
 export const toggleMute = () => setMuted(!muted);
 export const isMuted = () => muted;
 

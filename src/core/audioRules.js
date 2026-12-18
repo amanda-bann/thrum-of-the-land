@@ -8,6 +8,7 @@
 
 export const AUDIO = {
   masterGain: 0.9,
+  chime: { gain: 0.14, stepSec: 0.32, decaySec: 2.6 }, // the fireflies' dance chime (playChime), soft under the bed
   muteMs: 300, // the M key's fade
   bed: {
     gain: 0.4, // volume 80 on /dev/chords.html (its scale is vol / 100 x 0.5)
