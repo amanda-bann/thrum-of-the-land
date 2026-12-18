@@ -5,12 +5,25 @@
 // Each wonder tracks everything it creates (objects, tweens, listeners) and destroy() removes all of it,
 // even mid-animation. destroy() is safe to call twice.
 import Phaser from 'phaser';
-import { DEPTH, SCREEN, WONDERS } from '../config/tuning.js';
-import { GREY, STAR_COLOR } from '../config/palette.js';
+import { DEPTH, SCREEN, SKY, WONDERS, GLOW_TEXTURE } from '../config/tuning.js';
+import { GREY, STAR_COLOR, WISP_COLOR } from '../config/palette.js';
 import { CONSTELLATIONS } from '../data/constellations.js';
+import { SKY_SHAPES } from '../data/skyShapes.js';
+import { fitSkyShape } from '../core/skyMark.js';
+import { starLook } from '../core/sky.js';
+import { makeSwarm, fireflyAt, swarmGone } from '../core/fireflies.js';
+import { TEX_GLOW, ensureGlowTexture } from './glowTexture.js';
 
 const NOOP = { update() {}, destroy() {} };
 const TAU = Math.PI * 2;
+
+// Dev only (npm run dev): &wonderAt=<ms> freezes the view's wonder at that moment, for headless screenshots (where
+// time crawls): the fireflies at that many ms since entering the view, a sky mark that many ms into its trace.
+const DEV_AT = (() => {
+  if (!import.meta.env?.DEV || typeof location === 'undefined') return null;
+  const v = new URLSearchParams(location.search).get('wonderAt');
+  return v === null ? null : Number(v);
+})();
 
 export function createWonder(scene, data, ctx = {}) {
   if (!data) return NOOP;
@@ -87,6 +100,7 @@ function createStag(scene, data, ctx) {
 
 // --- starMark: faint dots on bark; a tap traces the constellation line by line ---
 function createStarMark(scene, data, ctx) {
+  if (data.sky) return createSkyMark(scene, data, ctx);
   const S = WONDERS.starMark;
   const shape = CONSTELLATIONS[data.constellation];
   if (!shape) {
@@ -185,33 +199,21 @@ function constellationTargets(shape, count, cx, cy, size) {
   return out;
 }
 
-// --- fireflies: after stillness they drift in from the edges and gather into a constellation ---
+// --- fireflies: after stillness they drift in from the edges and gather into a constellation, hold it, dance
+// round each other, then flit off the screen, once a visit (the flight itself: src/core/fireflies.js) ---
 function createFireflies(scene, data, ctx) {
-  const F = WONDERS.fireflies;
-  const X = WONDERS.firefliesExtra;
+  const F = { ...WONDERS.fireflies, ...WONDERS.firefliesExtra };
   const shape = CONSTELLATIONS[data.constellation];
   if (!shape) {
     console.warn(`Unknown constellation: ${data.constellation}`);
     return NOOP;
   }
   const n = F.count;
-  const targets = constellationTargets(shape, n, data.x, data.y, data.size ?? X.size);
-  const start = new Float32Array(n * 2);
-  const delay = new Float32Array(n);
-  const phase = new Float32Array(n);
-  const m = X.startMargin;
-  for (let i = 0; i < n; i++) {
-    // Start just off a random edge.
-    const edge = Math.floor(Math.random() * 4);
-    const r = Math.random();
-    start[i * 2] = edge === 0 ? -m : edge === 1 ? SCREEN.width + m : r * SCREEN.width;
-    start[i * 2 + 1] = edge === 2 ? -m : edge === 3 ? SCREEN.height + m : r * SCREEN.height;
-    delay[i] = Math.random() * X.staggerMs;
-    phase[i] = Math.random() * TAU;
-  }
+  const targets = constellationTargets(shape, n, data.x, data.y, data.size ?? F.size);
+  const swarm = makeSwarm(n, targets, { x: data.x, y: data.y }, F, SCREEN);
   const dots = [];
   for (let i = 0; i < n; i++) {
-    dots.push(scene.add.circle(start[i * 2], start[i * 2 + 1], F.radius, STAR_COLOR, 1)
+    dots.push(scene.add.circle(swarm.start[i * 2], swarm.start[i * 2 + 1], F.radius, STAR_COLOR, 1)
       .setDepth(DEPTH.wonders).setAlpha(0).setVisible(false)
       .setBlendMode(Phaser.BlendModes.ADD));
   }
@@ -219,40 +221,127 @@ function createFireflies(scene, data, ctx) {
   let elapsed = 0;
   let arrived = false;
   let done = false;
+  const at = {};
+  const destroy = () => {
+    if (done) return;
+    done = true;
+    for (const d of dots) d.destroy();
+  };
 
   return {
     update(time, delta) {
       if (done) return;
-      elapsed += delta;
-      if (elapsed < F.stillnessMs) return;
+      elapsed = DEV_AT ?? elapsed + delta;
+      if (elapsed < swarm.times.arrive) return;
+      if (swarmGone(swarm, elapsed)) { destroy(); return; } // flown off: not back this visit
       if (!arrived) {
         arrived = true;
         for (const d of dots) d.setVisible(true);
       }
-      const t = elapsed - F.stillnessMs;
-      const ts = t / 1000;
+      const ts = (elapsed - swarm.times.arrive) / 1000;
       for (let i = 0; i < n; i++) {
-        const p = Phaser.Math.Clamp((t - delay[i]) / F.gatherMs, 0, 1);
-        const e = 0.5 - 0.5 * Math.cos(Math.PI * p);
-        const sx = start[i * 2], sy = start[i * 2 + 1];
-        const tx = targets[i * 2], ty = targets[i * 2 + 1];
-        // Bow the path sideways (perpendicular to the straight line) so they drift rather than fly.
-        const dx = tx - sx, dy = ty - sy;
-        const len = Math.hypot(dx, dy) || 1;
-        const bow = Math.sin(Math.PI * e) * X.curvePixels * (i % 2 ? 1 : -1);
-        const wob = F.wanderPixels * e;
-        const ph = phase[i];
-        const x = sx + dx * e + (-dy / len) * bow + wob * Math.sin(TAU * X.wanderPerSec * ts + ph);
-        const y = sy + dy * e + (dx / len) * bow + wob * Math.cos(TAU * X.wanderPerSec * 0.8 * ts + ph * 1.7);
-        const tw = 0.5 + 0.5 * Math.sin(TAU * X.twinklePerSec * ts + ph);
-        const a = (X.alphaMin + (X.alphaMax - X.alphaMin) * tw) * Math.min(1, p * 4);
-        dots[i].setPosition(x, y).setAlpha(a);
+        fireflyAt(swarm, i, elapsed, F, at);
+        const tw = 0.5 + 0.5 * Math.sin(TAU * F.twinklePerSec * ts + swarm.phase[i]);
+        dots[i].setPosition(at.x, at.y).setAlpha((F.alphaMin + (F.alphaMax - F.alphaMin) * tw) * at.alpha);
+      }
+    },
+    destroy,
+  };
+}
+
+// --- a starMark with `sky`: a real bit of the night sky (src/data/skyShapes.js) in the painting's open sky ---
+// Real star positions for the ending's observer, sized by magnitude, twinkling; a tap traces the lines in the wisp's
+// blue with a soft glow, each fading in as it grows, then calls markTraced(). Already traced: drawn at once.
+function createSkyMark(scene, data, ctx) {
+  const K = WONDERS.skyMark;
+  const shape = SKY_SHAPES[data.sky];
+  if (!shape || !data.box) {
+    console.warn(`Unknown sky shape: ${data.sky}`);
+    return NOOP;
+  }
+  ensureGlowTexture(scene);
+  const fit = fitSkyShape(shape, SKY.observer, data.box);
+  const brightest = fit.stars.reduce((b, s, i) => (s.mag < fit.stars[b].mag ? i : b), 0);
+  const stars = fit.stars.map((s, i) => {
+    const look = starLook(s.mag, K.magLimit, K.star);
+    const dot = scene.add.circle(s.x, s.y, look.radius, STAR_COLOR, 1).setDepth(DEPTH.wonders).setAlpha(look.alpha);
+    let glow = null, glowScale = 0;
+    if (s.mag < K.glowBelowMag) {
+      glowScale = K.glowScale * (K.glowBelowMag - s.mag + 1) * (64 / GLOW_TEXTURE.r);
+      glow = scene.add.image(s.x, s.y, TEX_GLOW).setTint(STAR_COLOR).setBlendMode(Phaser.BlendModes.ADD)
+        .setDepth(DEPTH.wonders).setScale(glowScale).setAlpha(K.glowAlpha);
+    }
+    return {
+      dot, glow, glowScale, alpha: look.alpha, pulse: i === brightest,
+      period: Phaser.Math.FloatBetween(K.twinkle.minSec, K.twinkle.maxSec), phase: Math.random() * TAU,
+    };
+  });
+  const lines = scene.add.graphics().setDepth(DEPTH.wonders).setBlendMode(Phaser.BlendModes.ADD);
+
+  const b = data.box, pad = K.hitPad;
+  const zone = scene.add.zone(b.x - pad, b.y - pad, b.w + pad * 2, b.h + pad * 2)
+    .setOrigin(0, 0).setDepth(DEPTH.wonders).setInteractive({ useHandCursor: true });
+
+  // Line i drawn f of the way (0..1), fading in as it grows, stopping short of its stars.
+  const passes = [...K.line.glow, [1, K.line.alpha]];
+  const draw = (fracs) => {
+    lines.clear();
+    for (const [k, a] of passes) {
+      for (let i = 0; i < fit.lines.length; i++) {
+        const f = fracs(i);
+        if (f <= 0) continue;
+        const p = fit.stars[fit.lines[i][0]], q = fit.stars[fit.lines[i][1]];
+        const len = Math.hypot(q.x - p.x, q.y - p.y);
+        if (len <= K.gapPixels * 2) continue;
+        const ux = (q.x - p.x) / len, uy = (q.y - p.y) / len;
+        const x0 = p.x + ux * K.gapPixels, y0 = p.y + uy * K.gapPixels;
+        const run = (len - K.gapPixels * 2) * f;
+        lines.lineStyle(K.line.width * k, WISP_COLOR, a * Math.min(1, f * 1.5));
+        lines.lineBetween(x0, y0, x0 + ux * run, y0 + uy * run);
+      }
+    }
+  };
+  const lineFrac = (ms) => (i) => Phaser.Math.Clamp((ms - i * K.traceMsPerLine) / K.traceMsPerLine, 0, 1);
+  const traceEnd = fit.lines.length * K.traceMsPerLine;
+
+  let traced = !!ctx.traced;
+  let tracing = DEV_AT !== null && !traced;
+  let traceMs = 0;
+  let done = false;
+  if (traced) draw(() => 1);
+  zone.on('pointerdown', () => {
+    if (traced || tracing) return;
+    tracing = true;
+    traceMs = 0;
+  });
+
+  return {
+    update(time, delta) {
+      if (done) return;
+      const sec = time / 1000;
+      for (const s of stars) {
+        s.dot.setAlpha(s.alpha * (1 - K.twinkle.amount * (0.5 + 0.5 * Math.sin(TAU * sec / s.period + s.phase))));
+        if (s.pulse && s.glow) {
+          const p = 0.5 + 0.5 * Math.sin(TAU * sec / K.pulse.sec);
+          s.glow.setScale(s.glowScale * (1 + K.pulse.amount * p)).setAlpha(K.glowAlpha * (1 + K.pulse.amount * p));
+        }
+      }
+      if (!tracing) return;
+      traceMs = DEV_AT ?? traceMs + delta;
+      draw(lineFrac(traceMs));
+      if (traceMs >= traceEnd && DEV_AT === null) {
+        tracing = false;
+        traced = true;
+        draw(() => 1);
+        ctx.markTraced?.();
       }
     },
     destroy() {
       if (done) return;
       done = true;
-      for (const d of dots) d.destroy();
+      for (const s of stars) { s.dot.destroy(); s.glow?.destroy(); }
+      lines.destroy();
+      zone.destroy();
     },
   };
 }

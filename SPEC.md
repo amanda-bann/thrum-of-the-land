@@ -33,8 +33,8 @@ A **Rocky Mountain montane mixed conifer forest, with aspen stands and meadows**
 ## Wonder moments (decided 2026-12-14)
 All four are wordless, and none can be collected or failed.
 - **Glimpse of the stag:** on a few views a far-off stag silhouette stands between the trees and is gone when you step closer. It foreshadows the ending.
-- **Star marks on trees:** faint glowing dot patterns on bark that match constellations from the star song. Tapping one traces it, and you recognise them at the ending.
-- **Fireflies in stillness:** stay on a view without moving for a few seconds and fireflies drift in and gather into a shape, then scatter when you move. (This is a calm reward, not a timer: nothing is lost by moving on.)
+- **Star marks on trees:** faint glowing dot patterns on bark that match constellations from the star song. Tapping one traces it, and you recognise them at the ending. In the first forest's root hollow it's a real bit of sky instead (the user, 2026-12-18): the Big Dipper, low in the north-west as it really stands while Cygnus is overhead, in the painting's open sky, styled like the ending's swan; tapping it traces its lines.
+- **Fireflies in stillness:** stay on a view without moving for a few seconds and fireflies drift in and gather into a shape, then do a little dance round each other and flit off the screen, once a visit (the user, 2026-12-18); moving on before that scatters them. (This is a calm reward, not a timer: nothing is lost by moving on.)
 - **The wisp pauses at a view:** at a few viewpoints (a huge old tree, a misty hollow) the wisp stops and drifts out over the scene, and the view holds until you tap.
 
 ## Structure and goal (~10 minutes total)

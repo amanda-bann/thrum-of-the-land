@@ -416,6 +416,35 @@ export const WONDERS = {
     twinklePerSec: 0.9,
     alphaMin: 0.45,
     alphaMax: 0.95,
+    // After gathering (the user, 2026-12-18): they hold the shape, dance round each other, then flit off the screen
+    // and don't come back that visit (src/core/fireflies.js).
+    holdMs: 1800, // the shape held before the dance
+    danceMs: 6000, // the dance: slow rings round the shape's middle with little loops on them
+    danceBlendMs: 1500, // easing out of the shape into the dance
+    danceRadius: 95, // the widest ring (px); each firefly's is 35-100% of it
+    danceFlatten: 0.6, // rings squashed to ovals, as if seen a little from the side
+    orbitSec: 5.5, // one slow ring
+    loopPixels: 14, // the little loops on the rings...
+    loopSec: 1.7, // ...one every this long
+    leaveStaggerMs: 1600, // they leave one after another over this long
+    leaveMs: 2400, // each one's flit off the screen
+    leaveDeg: -35, // which way they go (screen angle: 0 right, -90 up): up and to the right, into the trees
+    leaveSpreadDeg: 22, // give or take this
+    leaveBowPixels: 40, // their paths weave sideways a little
+    leaveMargin: 40, // they end this far past the edge
+  },
+  // The star wonder drawn as a real bit of sky (a starMark with `sky`; src/data/skyShapes.js, src/core/skyMark.js):
+  // stars sized by magnitude like the ending's (SKY.star), lines in the wisp's blue with the swan's soft glow.
+  skyMark: {
+    magLimit: 5.5,
+    star: { radius: [3.4, 1.2], alpha: [1, 0.5] }, // by magnitude: [at mag 0, at magLimit]
+    glowBelowMag: 2.5, glowScale: 0.1, glowAlpha: 0.4, // the brightest get a soft glow
+    twinkle: { amount: 0.3, minSec: 1.8, maxSec: 4.5 },
+    pulse: { sec: 4, amount: 0.35 }, // the brightest star's glow breathes slowly
+    line: { width: 1.5, alpha: 0.7, glow: [[7, 0.05], [3.5, 0.1]] }, // as SKY.swan
+    gapPixels: 5, // lines stop short of the stars
+    traceMsPerLine: 420, // a tap traces the lines in order, each fading in as it grows
+    hitPad: 24,
   },
   wispPauseExtra: { returnSpeed: 200 },
 };

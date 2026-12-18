@@ -3,6 +3,7 @@
 
 import { DIRS, FIRE_ROLES } from './state.js';
 import { CONSTELLATION_IDS } from '../data/constellations.js';
+import { SKY_SHAPE_IDS } from '../data/skyShapes.js';
 import { SCREEN, RULES } from '../config/tuning.js';
 
 const WONDER_TYPES = ['stag', 'starMark', 'fireflies', 'wispPause'];
@@ -82,7 +83,7 @@ export function validateWorld(world, { viewsPerArea = [5, 7], deadEnds = [1, 2],
     const w = views[id].wonder;
     if (w) {
       if (!WONDER_TYPES.includes(w.type)) errs.push(`${id}: bad wonder ${w.type}`);
-      if (w.type === 'starMark' && !CONSTELLATION_IDS.includes(w.constellation)) errs.push(`${id}: unknown constellation`);
+      if (w.type === 'starMark' && !(w.sky ? SKY_SHAPE_IDS.includes(w.sky) && w.box : CONSTELLATION_IDS.includes(w.constellation))) errs.push(`${id}: unknown constellation`);
       wonderTypes.add(w.type);
     }
   }

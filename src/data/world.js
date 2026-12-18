@@ -91,7 +91,9 @@ export const WORLD = {
         item('a1-straight2', 'cabin', 'long straight stick', 860, 665, { art: ['cabin-stick', 'stick'] }),
         item('a1-straight3', 'cabin', 'long straight stick', 1080, 580, { art: ['cabin-stick', 'stick'] }),
       ],
-        wonder: { id: 'w-star-antler', type: 'starMark', constellation: 'antler', x: 140, y: 170, size: 90 }, // in the patch of sky left of the boulder
+        // The Big Dipper, real and low in the north-west (src/data/skyShapes.js), fitted into the open sky at the
+        // upper left, below the HUD and clear of the branches, above the far hills. The id keeps its old name: it's the wonder's state key.
+        wonder: { id: 'w-star-antler', type: 'starMark', sky: 'bigDipper', box: { x: 55, y: 135, w: 135, h: 110 } },
         // Painted art (2026-12-18): boulders and fallen logs, a dead end. The way back (right) is the open ground
         // past the right-hand boulder. The wisp waits on the dirt by it; the bones lie by the rocks, the bark on
         // the fallen log and the long straight sticks by the fallen logs.
