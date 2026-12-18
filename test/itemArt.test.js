@@ -9,7 +9,7 @@ const allItems = () => Object.values(WORLD.views).flatMap((v) => v.items);
 const byId = (id) => allItems().find((it) => it.id === id);
 
 test('walk items carry the cut-out they show; the rest stay grey', () => {
-  const want = { 'a1-twigs': 'twig', 'a1-cone': 'cone', 'a1-flint': 'flint', 'a1-stick1': ['kindling-1', 'stick'], 'a1-stick2': ['kindling-2', 'stick'], 'a1-stick3': ['kindling-3', 'stick'], 'a1-pebble': 'quartz',
+  const want = { 'a1-grass': 'tinder-bed', 'a1-lichen': 'lichen', 'a1-bones': 'bones', 'a1-bark': 'bark', 'a1-twigs': 'twig', 'a1-cone': 'cone', 'a1-flint': 'flint', 'a1-stick1': ['kindling-1', 'stick'], 'a1-stick2': ['kindling-2', 'stick'], 'a1-stick3': ['kindling-3', 'stick'], 'a1-pebble': 'quartz',
     'a1-hatchet': 'hatchet', ...Object.fromEntries([1, 2, 3].map((n) => [`a1-straight${n}`, ['cabin-stick', 'stick']])) };
   for (const it of allItems()) assert.deepEqual(it.art, want[it.id], it.id);
 });
@@ -35,9 +35,10 @@ test('the tap area covers the whole box (never smaller than the grey box), centr
   assert.ok(Math.abs(r.x + r.w / 2 - 200) < 1e-9 && Math.abs(r.y + r.h / 2 - 50) < 1e-9);
 });
 
-test('item cut-outs not already loaded for the fire are preloaded (the quartz, once its file lands)', () => {
+test('item cut-outs not already loaded for the fire are preloaded (the walk finds, once their files land)', () => {
   const imgs = itemArtImages(WORLD);
-  assert.deepEqual(imgs, [{ key: 'quartz', url: 'assets/art/quartz.png' }]);
+  assert.deepEqual(imgs.map((i) => i.key).sort(), ['bark', 'bones', 'lichen', 'quartz']);
+  for (const i of imgs) assert.equal(i.url, `assets/art/${i.key}.png`);
   const all = [...fireArtImages(), ...imgs].map((i) => i.key);
   assert.equal(new Set(all).size, all.length);
   for (const it of allItems()) for (const k of [it.art ?? []].flat()) assert.ok(all.includes(k), k);

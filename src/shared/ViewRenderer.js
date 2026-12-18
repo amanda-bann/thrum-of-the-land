@@ -3,7 +3,7 @@
 // place of the grey sky, ground and layers; every other view is grey shapes.
 import Phaser from 'phaser';
 import { SCREEN, LAYOUT, DEPTH, FIRE, GLOW_TEXTURE } from '../config/tuning.js';
-import { GREY, AREA_TINT, ROLE_COLOR, WAY_ON_COLOR } from '../config/palette.js';
+import { GREY, AREA_TINT, ROLE_COLOR, WAY_ON_COLOR, STAR_COLOR } from '../config/palette.js';
 import { resolveViewArt, exitRect, clearingRect, onwardDir, exitLook, exitGlowScale, itemArt, fitScale, itemHitRect } from './viewArt.js';
 import { flickerUntilDestroyed } from './flicker.js';
 import { TEX_GLOW, ensureGlowTexture } from './glowTexture.js';
@@ -75,13 +75,25 @@ export function renderView(scene, spec) {
       if (look === 'light') addLighter(scene, add, shape, extras, hidden);
       else addGlow(scene, add, shape, extras, hidden);
       zone.on('pointerdown', () => spec.onItem(it, { shape, extras }));
+    } else if (spec.view.art) {
+      // No cut-out yet on a painted view: a soft, slowly breathing glow marks the find instead of a grey box, so
+      // the painting reads cleanly (shipping without every cut-out: the user, 2026-12-18).
+      ensureGlowTexture(scene);
+      const m = LAYOUT.itemMote;
+      shape = add(scene.add.image(it.x, it.y, TEX_GLOW).setTint(STAR_COLOR).setBlendMode(Phaser.BlendModes.ADD)
+        .setScale((m.radius * (it.size ?? 1)) / GLOW_TEXTURE.r).setAlpha(m.alpha));
+      flickerUntilDestroyed(scene, shape, { alpha: { from: m.alpha, to: m.alpha * 0.55 }, duration: m.pulseMs, ease: 'Sine.easeInOut' });
+      const zone = add(scene.add.zone(it.x, it.y, LAYOUT.itemMinTap.w, LAYOUT.itemMinTap.h)).setInteractive({ useHandCursor: true });
+      extras.push(zone);
+      shape.once('destroy', () => { if (zone.scene) zone.destroy(); });
+      zone.on('pointerdown', () => spec.onItem(it, { shape, extras }));
     } else {
       shape = add(scene.add.rectangle(it.x, it.y, LAYOUT.itemSize.w, LAYOUT.itemSize.h, ROLE_COLOR[it.role] ?? GREY.mid));
       shape.setInteractive({ useHandCursor: true });
       shape.on('pointerdown', () => spec.onItem(it, { shape, extras }));
     }
     // A hidden cut-out is drawn solid (its glow is softer instead); only the grey stand-in box fades.
-    if (it.hidden && !key) shape.setAlpha(LAYOUT.hiddenItemAlpha);
+    if (it.hidden && !key && !spec.view.art) shape.setAlpha(LAYOUT.hiddenItemAlpha);
     itemNodes[it.id] = { shape, extras };
   }
 

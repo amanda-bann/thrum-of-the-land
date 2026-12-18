@@ -5,6 +5,8 @@ import { createFire, tap, holdStart, holdEnd } from '../src/core/fireRules.js';
 import { fireLook, pickFlames, flameSequence, flameOrderOf, wobbleShare, dyingLook } from '../src/core/fireLook.js';
 import { FIRE_PIECE_KEYS, FLAME_KEYS, fireArtImages } from '../src/shared/viewArt.js';
 import { PIECES } from '../tools/art/manifest.js';
+import { itemArtImages } from '../src/shared/viewArt.js';
+import { WORLD } from '../src/data/world.js';
 
 // Just enough game state for createFire: a satchel with one of each, or more fuel.
 const game = (fuel = 1) => ({ satchel: { tinder: 1, kindling: 1, fuel, flint: 1, branch: 0 } });
@@ -144,8 +146,9 @@ test('the fire plays the flames in video-time order, in-betweens 7-9 included; 2
   for (const k of ['flame-2', 'flame-5']) assert.ok(PIECES[k].height < PIECES['flame-1'].height, k);
 });
 
-test("the game's fire art keys match the prep page's pieces", () => {
-  assert.deepEqual([...FIRE_PIECE_KEYS, ...FLAME_KEYS].sort(), Object.keys(PIECES).sort());
+test("the prep page's pieces are exactly the fire's art and the walk finds' cut-outs", () => {
+  const walk = itemArtImages(WORLD).map((i) => i.key);
+  assert.deepEqual([...FIRE_PIECE_KEYS, ...FLAME_KEYS, ...walk].sort(), Object.keys(PIECES).sort());
   for (const k of FLAME_KEYS) assert.equal(PIECES[k].grade, false);
   const imgs = fireArtImages();
   assert.equal(imgs.length, FIRE_PIECE_KEYS.length + FLAME_KEYS.length);

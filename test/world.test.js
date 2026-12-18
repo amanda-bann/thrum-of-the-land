@@ -57,11 +57,11 @@ test('validateWorld rejects bad art', () => {
   }
 });
 
-test('the user walkthrough (2026-12-18): only the lichen at the fir, bark in the hollow, flower on the path, the creek', () => {
+test('the user walkthrough (2026-12-18): only the lichen at the fir, bark in the hollow, the creek', () => {
   const ids = (v) => WORLD.views[v].items.map((it) => it.id);
   assert.deepEqual(ids('a1-fir'), ['a1-lichen']);
   assert.ok(ids('a1-hollow').includes('a1-bark'));
-  assert.ok(ids('a1-path').includes('a1-flower'));
+  assert.ok(!ids('a1-path').includes('a1-flower'), 'the flower is cut for the jam (2026-12-18)');
   assert.equal(WORLD.views['a1-stream'].label, 'the creek');
   // The worn path's right exit is the bottom-right corner, clear of the way back.
   const r = WORLD.views['a1-path'].art.exits.right;

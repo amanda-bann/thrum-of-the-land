@@ -49,6 +49,7 @@ export const LAYOUT = {
   },
   // Hidden things (the flint) are hidden by where they lie, not by fading (user, 2026-12-18): a cut-out is drawn
   // solid with its glow scaled by hiddenItemGlow; only a grey stand-in box is still drawn at hiddenItemAlpha.
+  itemMote: { radius: 26, alpha: 0.55, pulseMs: 1600 }, // a find with no cut-out yet, on a painted view
   itemMinTap: { w: 110, h: 90 }, // the smallest tap area for a walk item drawn small (`size` on the item)
   hiddenItemAlpha: 0.5,
   hiddenItemGlow: 0.5,
@@ -206,7 +207,7 @@ export const FIRE = {
     // ember of putting out but the other way round, with a thin wisp of smoke; it grows and brightens as you blow and
     // hands over to the flames. Sizes in ring units at no breath (0) and full breath (1).
     kindle: { h: [10, 20], w: [7, 12], alpha: [0.55, 0.95], flickerSec: 0.7, flicker: 0.12,
-      smoke: { count: 6, riseSec: 2.6, risePx: 75, size: 0.16, grow: 2.4, alpha: 0.22, swayPx: 7 } },
+      smoke: { count: 7, riseSec: 2.6, risePx: 85, size: 0.22, grow: 2.6, alpha: 0.42, swayPx: 8 } }, // more visible (user, 2026-12-18)
     ember: { show: false, dy: -6, radius: 12, ringW: 2, minAlpha: 0.25, glowRadius: 40, glowAlpha: 0.1, glowGrow: 0.5, dimAlpha: 0.15, dimMs: 700 },
     caughtFlashMs: 350,
     caughtFlashScale: 1.3, // the ember glow pops to this size when the spark catches

@@ -23,7 +23,7 @@ export const WORLD = {
     // ---------- Area 1: dark edge. Loop path-fir-glade. Dead ends: stream (flint, hatchet), hollow (straight sticks). ----------
     'a1-edge': view('a1-edge', 1, 'forest edge', { forward: 'a1-path' },
       [T('far', 160, 50), T('far', 880, 60), T('mid', 330, 90), T('mid', 900, 110), B('mid', 740, 140, 60), B('near', 150, 220, 90)],
-      { items: [item('a1-grass', 'tinder', 'dry grass', 360, 590)],
+      { items: [item('a1-grass', 'tinder', 'dry grass', 560, 655, { art: 'tinder-bed' })],
         // Painted art: the style-key forest edge. The way forward sits on the painted path, right of centre,
         // and the wisp waits on it, at the top of the exit (the user's call, 2026-12-17).
         art: { key: 'a1-edge', exits: { forward: { x: 860, y: 400, w: 150, h: 200 } }, wisp: { x: 935, y: 430 } } }),
@@ -33,7 +33,6 @@ export const WORLD = {
         item('a1-twigs', 'tinder', 'twigs', 190, 670, { art: 'twig' }),
         item('a1-stick1', 'kindling', 'fallen stick', 690, 650, { art: ['kindling-1', 'stick'] }),
         // Moved from the fir (user, 2026-12-18); which flower is still the user's pick (not the pasqueflower).
-        item('a1-flower', 'curiosity', 'pale flower', 540, 545),
       ],
         // Painted art (2026-12-18): forward is where the path climbs into the trees between the two trunks, left is
         // the big trunk with the dead branches, back the foot of the path. Right is the bottom-right corner, down
@@ -45,7 +44,7 @@ export const WORLD = {
       [T('far', 200, 30), T('far', 760, 30), T('mid', 250, 50), T('mid', 460, 45), T('mid', 800, 55), T('near', 960, 70)],
       { items: [
         // Only the lichen is found here (user, 2026-12-18): the bark went to the hollow, the flower to the path.
-        item('a1-lichen', 'tinder', "old man's beard", 490, 610),
+        item('a1-lichen', 'tinder', "old man's beard", 490, 610, { art: 'lichen' }),
       ],
         // Painted art (2026-12-18): looking up into the tree, so there's no ground. Forward is the gap by the pale
         // birch trunks, left the dark foliage, right the open gap. The lichen hangs in the strands below the
@@ -55,7 +54,6 @@ export const WORLD = {
     'a1-glade': view('a1-glade', 1, 'pine glade', { left: 'a1-path', back: 'a1-fir', forward: 'a1-stream' },
       [T('far', 180, 60), T('far', 900, 55), T('mid', 330, 130), T('mid', 760, 120), B('mid', 1000, 130, 70), R('near', 160, 200, 80)],
       { items: [
-        item('a1-needles', 'tinder', 'pine needles', 250, 590),
         item('a1-cone', 'tinder', 'old pine cone', 1010, 590, { art: 'cone' }),
         item('a1-stick2', 'kindling', 'long stick', 420, 650, { art: ['kindling-2', 'stick'] }),
         item('a1-stick3', 'fuel', 'stout branch', 95, 670, { art: ['kindling-3', 'stick'] }),
@@ -83,9 +81,9 @@ export const WORLD = {
     'a1-hollow': view('a1-hollow', 1, 'root hollow', { right: 'a1-fir' },
       [T('far', 760, 60), T('mid', 300, 150), T('mid', 800, 100), L('near', 400, 380, 60), B('near', 940, 190, 70)],
       { items: [
-        item('a1-bones', 'curiosity', 'small bones', 420, 600),
+        item('a1-bones', 'curiosity', 'small bones', 420, 600, { art: 'bones' }),
         // Bark off a fallen log (moved from the fir, user 2026-12-18).
-        item('a1-bark', 'tinder', 'juniper bark', 740, 565),
+        item('a1-bark', 'tinder', 'bark', 740, 565, { art: 'bark' }),
         // The log cabin's long straight sticks (design 2026-12-18, section 2): the cabin needs all three.
         item('a1-straight1', 'cabin', 'long straight stick', 610, 670, { art: ['cabin-stick', 'stick'] }),
         item('a1-straight2', 'cabin', 'long straight stick', 860, 665, { art: ['cabin-stick', 'stick'] }),
