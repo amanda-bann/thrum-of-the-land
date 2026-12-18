@@ -395,6 +395,14 @@ export class FireView {
     ensureFlameTexture(scene);
     this.heart = [FIRE_COLOR, FIRE_LIGHT.heart].map((tint) => this.add(scene.add.image(ring.x, this.flameY, TEX_FLAME)
       .setOrigin(0.5, R.teardrop.baseY).setTint(tint).setBlendMode(Phaser.BlendModes.ADD).setVisible(false)));
+    // The kindling ember (V.kindle): the same two layers, tiny, in the tinder from the catch; and its wisp of smoke.
+    this.kindle = [FIRE_COLOR, FIRE_LIGHT.heart].map((tint) => this.add(scene.add.image(ring.x, this.emberY, TEX_FLAME)
+      .setOrigin(0.5, R.teardrop.baseY).setTint(tint).setBlendMode(Phaser.BlendModes.ADD).setVisible(false)));
+    const ks = V.kindle.smoke;
+    this.kindleSmoke = Array.from({ length: ks.count }, (_, i) => ({
+      img: this.add(scene.add.image(ring.x, this.emberY, TEX_GLOW).setTint(GREY.steam).setVisible(false)),
+      t: i / ks.count, seed: Math.random() * TAU,
+    }));
   }
 
   // --- state ---------------------------------------------------------------
@@ -502,6 +510,29 @@ export class FireView {
     this.ember.setVisible(em.show && emberOn && handover > 0).setAlpha((em.minAlpha + (1 - em.minAlpha) * ember) * this.emberDim * handover);
     this.emberGlow.setVisible(em.show && emberOn && handover > 0).setAlpha(em.glowAlpha * handover)
       .setScale((1 + ember * em.glowGrow) * this.emberGlowScale);
+
+    // The kindling ember: tiny, growing and brightening with the breath, flickering a little, handing over to the flame.
+    const K = V.kindle, kOn = emberOn && handover > 0;
+    const lerp = ([a, b], t) => a + (b - a) * t;
+    const kf = 1 + Math.sin((TAU * time) / 1000 / K.flickerSec) * K.flicker;
+    const kh = lerp(K.h, ember) * s * kf, kw = lerp(K.w, ember) * s;
+    const ka = lerp(K.alpha, ember) * this.emberDim * handover;
+    const kst = R.standIn;
+    this.kindle.forEach((img, i) => {
+      const [mw, mh, a] = i ? [kst.heartW, kst.heartH, kst.heartAlpha] : [1, 1, kst.edgeAlpha];
+      img.setVisible(kOn).setAlpha(a * ka).setScale((kw * mw) / kst.texW, (kh * mh) / (kst.texH * R.teardrop.bodyH));
+    });
+    // Its wisp of smoke: soft grey puffs rising slowly and swaying, fading as they go.
+    const kSmoke = K.smoke, kdt = delta / 1000;
+    for (const p of this.kindleSmoke) {
+      p.t += kdt / kSmoke.riseSec;
+      if (p.t >= 1) { p.t -= 1; p.seed = Math.random() * TAU; }
+      p.img.setVisible(kOn);
+      if (!kOn) continue;
+      const y = this.emberY - kh * 0.6 - p.t * kSmoke.risePx * s;
+      const x = this.ring.x + Math.sin(p.seed + p.t * TAU * 0.8) * kSmoke.swayPx * s * p.t;
+      p.img.setPosition(x, y).setScale(kSmoke.size * s * (1 + p.t * kSmoke.grow)).setAlpha(kSmoke.alpha * Math.sin(Math.PI * p.t) * handover);
+    }
 
     // The pieces burn down as the heat falls (only once putting out has begun), gone by the time it's cold.
     // No wet-ash shape over the ring: the painting's own ash shows (the user's call, 2026-12-17).

@@ -196,11 +196,17 @@ export const FIRE = {
     // ring units (FireView.at); on the Swedish torch, resting on the log top by the tuft. A soft wisp-blue outline
     // (glow: outer strength, distance) makes it stand out. Each strike throws sparks off its top (strike).
     flint: { dx: 4, dy: 12, w: 70, h: 44, torch: { dx: 15, dy: -73 }, glow: { outer: 3, distance: 14, pulse: 0.35, pulseMs: 1400 } },
-    strike: { count: 10, radius: 5, riseMs: 950, upPx: 55, sidePx: 40, catchCount: 4 }, // sparks off the flint's top; on a catch, catchCount land in the tinder
+    // sparks as streaks (the user, 2026-12-18): thin bright lines flying fast and gone quickly; len and w in ring units
+    strike: { count: 12, len: 9, w: 1.2, riseMs: 260, upPx: 55, sidePx: 40, catchCount: 4 }, // sparks off the flint's top; on a catch, catchCount land in the tinder
     sparkGlow: { radius: 11, alpha: 0.3 },
     fizzle: { count: 7, radius: 4, spreadPx: 60, riseMs: 550 },
     // The ember while you blow: hidden (show: false). The filled disc, then a thin ring, were too much, and the second
     // breath never had one (the user, 2026-12-18); the breath meter and the flame carry it. ringW: the ring's line width.
+    // The kindling ember instead (the user, 2026-12-18): from the catch, a tiny glowing ember in the grass, like the last
+    // ember of putting out but the other way round, with a thin wisp of smoke; it grows and brightens as you blow and
+    // hands over to the flames. Sizes in ring units at no breath (0) and full breath (1).
+    kindle: { h: [10, 20], w: [7, 12], alpha: [0.55, 0.95], flickerSec: 0.7, flicker: 0.12,
+      smoke: { count: 6, riseSec: 2.6, risePx: 75, size: 0.16, grow: 2.4, alpha: 0.22, swayPx: 7 } },
     ember: { show: false, dy: -6, radius: 12, ringW: 2, minAlpha: 0.25, glowRadius: 40, glowAlpha: 0.1, glowGrow: 0.5, dimAlpha: 0.15, dimMs: 700 },
     caughtFlashMs: 350,
     caughtFlashScale: 1.3, // the ember glow pops to this size when the spark catches

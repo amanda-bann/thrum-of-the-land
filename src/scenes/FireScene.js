@@ -620,21 +620,24 @@ export class FireScene extends Phaser.Scene {
 
   caught() { this.fireView.caught(); }
 
-  // The strike: bright sparks fly off the flint's top. On a catch, a few of them arc down into the tinder where the
-  // ember starts; the rest wink out in the air.
+  // The strike: bright streaks fly off the flint's top, fast, and are gone in a moment (the user, 2026-12-18). On a
+  // catch, a few shoot down into the tinder where the ember starts.
   strikeSparks(ok) {
     const k = V.strike, s = this.fireView.s;
     const top = { x: this.flint.x, y: this.flint.y - this.flint.displayHeight * 0.4 };
     const ember = { x: this.ring.x, y: this.fireView.emberY };
     for (let i = 0; i < k.count; i++) {
-      const dot = this.add.circle(top.x, top.y, k.radius * s * Phaser.Math.FloatBetween(0.6, 1.1), FIRE_LIGHT.heart).setDepth(DEPTH.wonders);
       const lands = ok && i < k.catchCount;
       const tx = lands ? ember.x + Phaser.Math.FloatBetween(-8, 8) * s : top.x + Phaser.Math.FloatBetween(-1, 1) * k.sidePx * s;
-      const ty = lands ? ember.y : top.y - Phaser.Math.FloatBetween(0.4, 1) * k.upPx * s;
+      const ty = lands ? ember.y : top.y - Phaser.Math.FloatBetween(0.3, 1) * k.upPx * s;
+      const ang = Math.atan2(ty - top.y, tx - top.x);
+      // A thin streak pointing the way it flies, its tail at the flint, shooting out and fading fast.
+      const streak = this.add.rectangle(top.x, top.y, k.len * s * Phaser.Math.FloatBetween(0.7, 1.3), k.w * s, i % 3 ? FIRE_LIGHT.heart : 0xfff1c9)
+        .setOrigin(0, 0.5).setRotation(ang).setBlendMode(Phaser.BlendModes.ADD).setDepth(DEPTH.wonders);
       this.tweens.add({
-        targets: dot, x: tx, y: ty, alpha: lands ? 1 : 0, scale: lands ? 0.6 : 0.2,
-        duration: k.riseMs * Phaser.Math.FloatBetween(0.7, 1.2), ease: lands ? 'Quad.easeIn' : 'Quad.easeOut',
-        onComplete: () => dot.destroy(),
+        targets: streak, x: tx, y: ty, alpha: 0, scaleX: lands ? 0.6 : 1.4,
+        duration: k.riseMs * Phaser.Math.FloatBetween(0.7, 1.2), ease: 'Quad.easeOut',
+        onComplete: () => streak.destroy(),
       });
     }
   }
