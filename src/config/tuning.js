@@ -329,7 +329,8 @@ export const FIRE = {
     // unless named px. Cut-outs are sized by the prep page for a 520-wide ring, so they scale by ring.w / artRingW.
     ring: {
       artRingW: 520,
-      stickReach: 1.08, // a leaning cut-out stick reaches this share of the way from its base to the apex (a little past it)
+      stickReach: 1.08,
+      bigStickSlim: 0.55, // the bigger sticks' width, as a share of the user's thick stick picture (2026-12-18) // a leaning cut-out stick reaches this share of the way from its base to the apex (a little past it)
       fuel: { slots: [-72, 72, -44, 46, 16], apexDy: -6, stickW: 10, apexSpread: 6 }, // base x of each added stick, in order (inside the stones: playtest)
       flame: { fullH: 156, w: 108, dy: -4, widthPow: 0.6 }, // 20% bigger (user, 2026-12-17); // fullH at flame 1; width grows as flame^widthPow
       // Two flame layers, each with two slow waves in height and a sway; slow, smooth waves flicker without jitter.

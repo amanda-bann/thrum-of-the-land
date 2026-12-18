@@ -238,6 +238,7 @@ export class FireView {
     if (key && this.has(key)) {
       const img = this.scene.add.image(bx, by, key).setOrigin(0.5, 1);
       img.setScale((Math.hypot(ax - bx, ay - by) * R.stickReach) / img.height);
+      if (key === FIRE_PIECE.stick) img.scaleX *= R.bigStickSlim; // the user's thick stick, slimmed to read as a stick
       img.setRotation(Math.atan2(ay - by, ax - bx) + Math.PI / 2);
       return this.add(img);
     }
@@ -424,7 +425,9 @@ export class FireView {
     const T = TOR.twine;
     const n = 16;
     const pts = Array.from({ length: n + 1 }, (_, i) => this.logRim(180 - (180 * i) / n, y));
-    if (this.has(ART.twine) && scene.renderer.type === Phaser.WEBGL) {
+    // The user's twine photo is a loose coil (it lies by the ring as the bundle), so the band stays drawn unless a strip
+    // picture is wanted (TOR.twine.bandFromArt).
+    if (T.bandFromArt && this.has(ART.twine) && scene.renderer.type === Phaser.WEBGL) {
       // The strip's thickness is the texture's height: scale the rope down to the band's width, and its points up.
       const k = (T.w * 2 * s) / scene.textures.getFrame(ART.twine).height;
       const rope = scene.add.rope(this.ring.x, y, ART.twine, null, pts.map((p) => ({ x: (p.x - this.ring.x) / k, y: (p.y - y) / k })), true);
