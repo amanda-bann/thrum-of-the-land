@@ -24,6 +24,38 @@ export const ART = {
     crop: { x: 0, y: 2400, w: 3584, h: 2016 }, // a 16:9 band around the ring, in source pixels
     lit: { centre: [650, 465], radius: 420, strength: 0.8 }, // firelight, in 1280x720 space; centre is the ash bed. Strength 0.8 picked by the user 2026-12-17
   },
+  // The walk views (2026-12-18): the user's photos restyled with Firefly + Gemini 3.1 (CREDITS.md). Crops keep the
+  // ground and the view's feature and drop most of the sky (the night grade darkens what's left).
+  'a1-path': {
+    // The worn path, from IMG_2085: the big trunk at left, the path climbing from the bottom, the conifers right.
+    source: 'raw-art/worn-path.png',
+    sourceSize: { w: 2752, h: 1536 },
+    crop: { x: 136, y: 294, w: 2208, h: 1242 },
+  },
+  'a1-fir': {
+    // The lichen-hung fir, from IMG_1240: looking up into the tree, so no ground. The whole width, the bottom 75%.
+    source: 'raw-art/lichen-hung-fir.png',
+    sourceSize: { w: 2400, h: 1792 },
+    crop: { x: 0, y: 442, w: 2400, h: 1350 },
+  },
+  'a1-glade': {
+    // The pine glade, from IMG_0711: the whole width, the cone-strewn floor, the top of the canopy dropped.
+    source: 'raw-art/pine-glade.png',
+    sourceSize: { w: 4800, h: 3584 },
+    crop: { x: 0, y: 884, w: 4800, h: 2700 },
+  },
+  'a1-stream': {
+    // The stream bed, from IMG_4903 (a tall painting): a band across the water bending away and the gravel bank.
+    source: 'raw-art/dry-stream-bed.png',
+    sourceSize: { w: 1536, h: 2752 },
+    crop: { x: 0, y: 1300, w: 1536, h: 864 },
+  },
+  'a1-hollow': {
+    // The root hollow, from IMG_2921: the boulders, the fallen logs and the open dirt; most of the sky dropped.
+    source: 'raw-art/root-hollow.png',
+    sourceSize: { w: 2752, h: 1536 },
+    crop: { x: 176, y: 186, w: 2400, h: 1350 },
+  },
 };
 
 const piece = (key, height, grade = true, more = {}) => [key, { source: `raw-art/cutouts/${key}.png`, height, grade, ...more }];

@@ -29,41 +29,65 @@ export const WORLD = {
         art: { key: 'a1-edge', exits: { forward: { x: 860, y: 400, w: 150, h: 200 } }, wisp: { x: 935, y: 430 } } }),
     'a1-path': view('a1-path', 1, 'worn path', { back: 'a1-edge', forward: 'a1-clearing', right: 'a1-glade', left: 'a1-fir' },
       [T('far', 200, 40), T('far', 420, 40), T('far', 780, 50), T('mid', 250, 100), T('mid', 800, 90), L('near', 180, 260, 50)],
-      { items: [item('a1-twigs', 'tinder', 'twigs', 330, 560, { art: 'twig' }), item('a1-stick1', 'kindling', 'fallen stick', 930, 600, { art: ['kindling-1', 'stick'] })] }),
+      { items: [item('a1-twigs', 'tinder', 'twigs', 190, 670, { art: 'twig' }), item('a1-stick1', 'kindling', 'fallen stick', 690, 650, { art: ['kindling-1', 'stick'] })],
+        // Painted art (2026-12-18): forward is where the path climbs into the trees between the two trunks, left is
+        // the big trunk with the dead branches, right the dark conifers, back the foot of the path. The wisp waits
+        // on the path below the way forward; the items lie in the dry grass.
+        art: { key: 'a1-path', wisp: { x: 340, y: 560 },
+          exits: { forward: { x: 255, y: 390, w: 160, h: 190 }, left: { x: 0, y: 200, w: 140, h: 300 }, right: { x: 1120, y: 280, w: 160, h: 260 }, back: { x: 280, y: 600, w: 240, h: 120 } } } }),
     'a1-fir': view('a1-fir', 1, 'lichen-hung fir', { right: 'a1-path', forward: 'a1-glade', left: 'a1-hollow' },
       [T('far', 200, 30), T('far', 760, 30), T('mid', 250, 50), T('mid', 460, 45), T('mid', 800, 55), T('near', 960, 70)],
       { items: [
-        item('a1-bark', 'tinder', 'juniper bark', 300, 580),
-        item('a1-lichen', 'tinder', "old man's beard", 880, 560),
-        item('a1-flower', 'curiosity', 'pale flower', 1050, 610),
-      ] }),
+        item('a1-bark', 'tinder', 'juniper bark', 290, 640),
+        item('a1-lichen', 'tinder', "old man's beard", 490, 610),
+        item('a1-flower', 'curiosity', 'pale flower', 1000, 640),
+      ],
+        // Painted art (2026-12-18): looking up into the tree, so there's no ground. Forward is the gap by the pale
+        // birch trunks, left the dark foliage, right the open gap. The items hang low: the bark on the trunk's base,
+        // the lichen in the strands below the branches, the flower in the low leaves; the wisp waits under the gap.
+        art: { key: 'a1-fir', wisp: { x: 700, y: 560 },
+          exits: { forward: { x: 620, y: 330, w: 160, h: 200 }, left: { x: 0, y: 220, w: 150, h: 260 }, right: { x: 1130, y: 200, w: 150, h: 280 } } } }),
     'a1-glade': view('a1-glade', 1, 'pine glade', { left: 'a1-path', back: 'a1-fir', forward: 'a1-stream' },
       [T('far', 180, 60), T('far', 900, 55), T('mid', 330, 130), T('mid', 760, 120), B('mid', 1000, 130, 70), R('near', 160, 200, 80)],
       { items: [
-        item('a1-needles', 'tinder', 'pine needles', 300, 580),
-        item('a1-cone', 'tinder', 'old pine cone', 900, 570, { art: 'cone' }),
-        item('a1-stick2', 'kindling', 'long stick', 1040, 620, { art: ['kindling-2', 'stick'] }),
-        item('a1-stick3', 'fuel', 'stout branch', 220, 640, { art: ['kindling-3', 'stick'] }),
+        item('a1-needles', 'tinder', 'pine needles', 250, 590),
+        item('a1-cone', 'tinder', 'old pine cone', 1010, 590, { art: 'cone' }),
+        item('a1-stick2', 'kindling', 'long stick', 420, 650, { art: ['kindling-2', 'stick'] }),
+        item('a1-stick3', 'fuel', 'stout branch', 95, 670, { art: ['kindling-3', 'stick'] }),
       ],
-      wonder: { id: 'w-fly1', type: 'fireflies', x: 380, y: 230, constellation: 'ember' } }),
+      wonder: { id: 'w-fly1', type: 'fireflies', x: 380, y: 230, constellation: 'ember' },
+        // Painted art (2026-12-18): forward is the gap between the trunks where the pale ground runs on, left the
+        // open ground at the left edge, back the floor at the bottom. The wisp waits on the ground below the gap;
+        // the items lie on the cone-strewn floor.
+        art: { key: 'a1-glade', wisp: { x: 670, y: 505 },
+          exits: { forward: { x: 600, y: 300, w: 140, h: 180 }, left: { x: 0, y: 330, w: 150, h: 220 }, back: { x: 520, y: 610, w: 260, h: 110 } } } }),
     'a1-stream': view('a1-stream', 1, 'dry stream bed', { back: 'a1-glade' },
       [T('far', 240, 50), T('far', 960, 50), T('mid', 400, 80), R('mid', 740, 200, 70), R('near', 840, 260, 100), B('far', 140, 160, 40)],
       { items: [
-        item('a1-flint', 'flint', 'glinting flint', 450, 610, { hidden: true, art: 'flint' }),
-        item('a1-pebble', 'curiosity', 'quartz crystal', 940, 570, { art: 'quartz' }),
+        item('a1-flint', 'flint', 'glinting flint', 370, 560, { hidden: true, art: 'flint' }),
+        item('a1-pebble', 'curiosity', 'quartz crystal', 430, 440, { art: 'quartz' }),
         // The Swedish torch's hatchet (design 2026-12-18, section 3): a tool, kept in the satchel, never used up.
-        item('a1-hatchet', 'hatchet', 'hatchet', 690, 600, { art: 'hatchet' }),
-      ] }),
+        item('a1-hatchet', 'hatchet', 'hatchet', 210, 655, { art: 'hatchet' }),
+      ],
+        // Painted art (2026-12-18): the water bends away into the bushes; a dead end, so only the way back, at the
+        // bottom. The wisp waits on the pale gravel bar; the items lie on the gravel bank at the left.
+        art: { key: 'a1-stream', wisp: { x: 580, y: 470 },
+          exits: { back: { x: 440, y: 600, w: 400, h: 120 } } } }),
     'a1-hollow': view('a1-hollow', 1, 'root hollow', { right: 'a1-fir' },
       [T('far', 760, 60), T('mid', 300, 150), T('mid', 800, 100), L('near', 400, 380, 60), B('near', 940, 190, 70)],
       { items: [
-        item('a1-bones', 'curiosity', 'small bones', 560, 580),
+        item('a1-bones', 'curiosity', 'small bones', 420, 600),
         // The log cabin's long straight sticks (design 2026-12-18, section 2): the cabin needs all three.
-        item('a1-straight1', 'cabin', 'long straight stick', 250, 610, { art: ['cabin-stick', 'stick'] }),
-        item('a1-straight2', 'cabin', 'long straight stick', 800, 620, { art: ['cabin-stick', 'stick'] }),
-        item('a1-straight3', 'cabin', 'long straight stick', 1010, 585, { art: ['cabin-stick', 'stick'] }),
+        item('a1-straight1', 'cabin', 'long straight stick', 610, 670, { art: ['cabin-stick', 'stick'] }),
+        item('a1-straight2', 'cabin', 'long straight stick', 860, 665, { art: ['cabin-stick', 'stick'] }),
+        item('a1-straight3', 'cabin', 'long straight stick', 1080, 580, { art: ['cabin-stick', 'stick'] }),
       ],
-        wonder: { id: 'w-star-antler', type: 'starMark', constellation: 'antler', x: 330, y: 150, size: 90 } }),
+        wonder: { id: 'w-star-antler', type: 'starMark', constellation: 'antler', x: 140, y: 170, size: 90 }, // in the patch of sky left of the boulder
+        // Painted art (2026-12-18): boulders and fallen logs, a dead end. The way back (right) is the open ground
+        // past the right-hand boulder. The wisp waits on the dirt by it; the bones lie by the rocks and the long
+        // straight sticks by the fallen logs.
+        art: { key: 'a1-hollow', wisp: { x: 990, y: 510 },
+          exits: { right: { x: 1110, y: 300, w: 170, h: 220 } } } }),
     'a1-clearing': view('a1-clearing', 1, 'first clearing', { back: 'a1-path' },
       [T('far', 160, 50), T('far', 1000, 50), T('mid', 200, 60), T('mid', 980, 70), R('near', 150, 150, 50)],
       { clearing: true, unlock: { dir: 'forward', to: 'a2-start', requires: 'flame' },
