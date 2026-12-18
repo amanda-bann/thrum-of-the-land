@@ -216,23 +216,26 @@ export const FIRE = {
     // back: drawn behind the tinder and kindling core. len is the stick's length, w the grey stand-in's thickness;
     // each layer sits layerLift higher than the one below. The waiting sticks lie beside the ring like the feed sticks.
     cabin: {
-      len: 190, w: 13, layerLift: 13, foreshorten: 0.45,
+      // The back and front sticks sit as far apart as a crossways stick reaches (len x foreshorten), less a little
+      // overhang, so the corners meet: a square cabin seen at the ring's slant.
+      len: 170, w: 13, layerLift: 16, foreshorten: 0.45,
       slots: [
-        { layer: 0, dir: 'across', dy: -22, back: true }, { layer: 0, dir: 'across', dy: 20 },
-        { layer: 1, dir: 'cross', dx: -72 }, { layer: 1, dir: 'cross', dx: 72 },
-        { layer: 2, dir: 'across', dy: -20, back: true }, { layer: 2, dir: 'across', dy: 18 },
+        { layer: 0, dir: 'across', dy: -30, back: true }, { layer: 0, dir: 'across', dy: 30 },
+        { layer: 1, dir: 'cross', dx: -70 }, { layer: 1, dir: 'cross', dx: 70 },
+        { layer: 2, dir: 'across', dy: -30, back: true }, { layer: 2, dir: 'across', dy: 30 },
       ],
-      waiting: { dx: 240, dy: 110, gap: 22 },
+      waiting: { dx: 240, dy: 110, gap: 22, len: 140 }, // a little longer than the waiting bigger sticks
       coreScale: 0.6, // the quick core: the tinder pile and kindling drawn smaller inside the cabin
     },
     // The Swedish torch: the log standing on end in the middle of the ring (w, h in ring units; its foot sits dy
     // below the ring's centre), the grey stand-in's top ellipse (topH share of w), and the cuts: one per hatchet
-    // tap, each a line from the top down `depth` of the log at its own offset (share of the half-width) and slant
-    // across the top. tinder is the tuft tucked into the crack (scale of the tinder pile's cut-out, or grey w x h).
+    // tap, each a line from the top down `depth` of the log at its own offset (share of the half-width), crossing
+    // the top through its centre. tinder is the tuft tucked into the crack (scale of the tinder pile's cut-out, or
+    // grey w x h). flameDy places the flame and ember on the log's top.
     // The hatchet waits right of the ring; while cutting it moves up beside the log top (swing: a quick chop).
     torch: {
-      w: 62, h: 130, dy: 24, topH: 0.32, flameDy: 2,
-      cuts: [{ off: 0, slant: 0 }, { off: -0.42, slant: 35 }, { off: 0.42, slant: -35 }], depth: 0.75, cutW: 3,
+      w: 46, h: 96, dy: 24, topH: 0.32, flameDy: 2,
+      cuts: [0, -0.42, 0.42], depth: 0.75, cutW: 3, // each cut's offset across the log's front (share of the half-width)
       tinder: { scale: 0.22, w: 34, h: 10, dy: -2 },
       hatchet: { dx: 215, dy: 20, w: 74, h: 20, headW: 22, headH: 30, hit: { w: 130, h: 110 } },
       chop: { dx: 40, dy: -16, ms: 180, deg: -35 },

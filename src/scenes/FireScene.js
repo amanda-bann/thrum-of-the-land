@@ -8,7 +8,17 @@
 // On a painted clearing it draws the same painting at the same place as the walking scene, and the two switch
 // without a camera fade, so building the fire reads as staying in the clearing. The firelit painting fades in
 // over the unlit one as the fire grows. The ring's contents are the shared FireView, fed fireLook().
-// data: { areaId, mode: 'build' | 'putOut' }.
+// data: { areaId, mode: 'build' | 'putOut', type? }. type is the fire to build (the next in RULES.fireOrder by default)
+// or, putting out, the one burning (the game state's fireType).
+//
+// The three fires (design 2026-12-18, sections 2-3) share all of this; their steps differ (FIRE.types):
+//   teepee  as above
+//   cabin   a one-tap tinder and kindling core, a tap per straight stick stacked in crossing layers (the waiting sticks
+//           lie beside the ring), a shorter spark, then several catches of breath before it takes (dots by the meter
+//           count them). Put out like the teepee.
+//   torch   tap the hatchet (it comes up beside the log, with a one-line safety hint), then tap the log per cut;
+//           tuck the tinder into the crack, a very short spark, one good breath, and it burns by itself. Never put
+//           out: once lit it goes on to the 'Tea' scene if the game has one, otherwise back to the clearing.
 //
 // Putting out (mode 'putOut', src/core/putOutRules.js): the built fire burns in the ring, with a shovel standing in
 // the painted dirt up and to the left and the pail to the right. Tap the shovel (a scoop arcs onto the fire), tap the pail (water pours
@@ -17,8 +27,10 @@
 // down through the steps (FireView.setHeat(heatOf(...))) and the firelit painting fades with it. Holds end like the
 // breath does: a finger lifted anywhere, the window blurred or the page hidden, and their progress is kept.
 //
-// Dev only (npm run dev): &step=<any step in the list>|done fast-forwards to that step (e.g. kindling, spark, breath,
-// feed, breathMore), and &hold=1 starts holding on a breath step, so headless screenshots can show every step.
+// Dev only (npm run dev): &fire=teepee|cabin|torch picks the fire. &step=<any step in its list>|done fast-forwards to
+// that step (e.g. kindling, stack, split, spark, breath, feed, breathMore), &hold=1 starts holding on a breath step,
+// &round=N starts a breath of several rounds with N caught, and &cuts=N (with step=split) has the hatchet out and N
+// cuts made, so headless screenshots can show every step.
 // &mode=putOut (with ?start=Fire) puts the fire out instead of building it; with it, &step=stir|feel|... and &round=2
 // start partway through.
 import Phaser from 'phaser';
@@ -27,7 +39,7 @@ import { GREY, AREA_TINT, ROLE_COLOR, FIRE_UI } from '../config/palette.js';
 import { createFire, tap, holdStart, holdEnd, tick, stepKind } from '../core/fireRules.js';
 import { createPutOut, putOutTap, putOutHoldStart, putOutHoldEnd, putOutTick, heatOf } from '../core/putOutRules.js';
 import { fireLook } from '../core/fireLook.js';
-import { markFireLit, markFireOut } from '../core/state.js';
+import { markFireLit, markFireOut, nextFire } from '../core/state.js';
 import { WORLD } from '../data/world.js';
 import { getGame, changed } from '../shared/gameState.js';
 import { FireView } from '../shared/FireView.js';
@@ -36,7 +48,9 @@ import { addRingMarker } from '../shared/ringMarker.js';
 
 const V = FIRE.view;
 const PV = V.putOut;
+const TV = V.torch;
 const TAU = Math.PI * 2;
+const TYPES = Object.keys(FIRE.types);
 
 const HINTS = {
   tinder: 'tap to lay the tinder',
@@ -45,8 +59,27 @@ const HINTS = {
   breath: 'press and hold to breathe; let go in the green',
   feed: 'tap to lay on the bigger sticks',
   breathMore: 'press and hold to breathe again; let go in the green',
+  stack: 'tap to stack the straight sticks, each layer crossing the last',
   done: '',
 };
+
+// Where a fire's own wording differs (the step's id, or the moment: puff, cut).
+const TYPE_HINTS = {
+  cabin: {
+    kindling: 'tap to lean a little kindling in',
+    breath: 'press and hold to breathe; let go in the green',
+    puff: 'smoke, but not yet: breathe again',
+  },
+  torch: {
+    split: 'tap the hatchet',
+    cut: 'tap the log to split it',
+    tinder: 'tap to tuck the tinder into the crack',
+    spark: 'tap as the glow passes the green: a tiny target',
+    breath: 'one good, long breath: let go in the green',
+  },
+};
+// The hatchet's safety line while it's out (wording for the user to approve).
+const SAFETY_HINT = 'keep your free hand and your feet clear of the blade';
 
 const PUT_OUT_HINTS = {
   dirt: 'tap the shovel to put dirt on',
@@ -66,6 +99,9 @@ export class FireScene extends Phaser.Scene {
     this.mode = data?.mode ?? devMode ?? 'build';
     this.putOut = this.mode === 'putOut';
     this.game_ = getGame(this);
+    const devFire = import.meta.env.DEV ? new URLSearchParams(location.search).get('fire') : null;
+    const want = data?.type ?? (TYPES.includes(devFire) ? devFire : null);
+    this.type = want ?? (this.putOut ? this.game_.fireType : nextFire(this.game_, RULES)) ?? 'teepee';
     this.finished = false;
     this.holdPointer = null;
 
@@ -74,12 +110,14 @@ export class FireScene extends Phaser.Scene {
       this.p = createPutOut();
       this.drawPutOut();
     } else {
-      this.f = createFire(this.game_, RULES, FIRE);
+      this.f = createFire(this.game_, RULES, FIRE, this.type);
       this.wasMustRelease = false;
       this.drawStatic();
     }
     this.hint = this.add.text(SCREEN.width / 2, V.hint.y, '', { fontSize: `${V.hint.fontSize}px`, color: GREY.dimText })
       .setOrigin(0.5).setDepth(DEPTH.overlay);
+    this.safety = this.add.text(SCREEN.width / 2, V.safetyHint.y, SAFETY_HINT, { fontSize: `${V.safetyHint.fontSize}px`, color: GREY.dimText })
+      .setOrigin(0.5).setDepth(DEPTH.overlay).setVisible(false);
 
     // One full-screen zone below the HUD: taps anywhere count. Releases are caught everywhere.
     const zone = this.add.zone(0, 0, SCREEN.width, SCREEN.height).setOrigin(0).setInteractive();
@@ -143,7 +181,7 @@ export class FireScene extends Phaser.Scene {
     const d = DEPTH.items;
     // The pieces, ember and flames: the shared fire drawing, with today's ghost prompts for the next piece.
     // On the painted clearing, the blue ring marker stands in for the faint tinder bed until the tinder is laid.
-    const fv = this.fireView = new FireView(this, this.ring, { depth: d + 1, ghost: true, ghostTinder: !this.art, tinderStandIn: !this.art });
+    const fv = this.fireView = new FireView(this, this.ring, { depth: d + 1, ghost: true, ghostTinder: !this.art && this.type !== 'torch', tinderStandIn: !this.art, type: this.type });
     if (this.art) {
       const markerLayer = this.add.container(0, 0).setDepth(d);
       this.marker = addRingMarker(this, (obj) => { markerLayer.add(obj); return obj; }, this.ring);
@@ -172,6 +210,17 @@ export class FireScene extends Phaser.Scene {
     this.meterUi.add(this.meterCatch); // each breath has its own catch band (refresh sizes it)
     this.meterFill = this.add.rectangle(m.x, m.y + m.h, m.w, 0, FIRE_UI.meterFill).setOrigin(0);
     this.meterUi.add(this.meterFill);
+    // A breath of several rounds (the log cabin): a dot per catch below the meter, lit as each one catches.
+    this.roundDots = [];
+    const rounds = this.f.breaths.breath?.rounds ?? 1;
+    if (rounds > 1) {
+      const r = m.w / 5, gap = r * 3;
+      for (let i = 0; i < rounds; i++) {
+        const dot = this.add.circle(m.x + m.w / 2, m.y + m.h + gap * (i + 1), r, FIRE_UI.meterBack).setStrokeStyle(1, FIRE_UI.meterFill);
+        this.roundDots.push(dot);
+        this.meterUi.add(dot);
+      }
+    }
 
     // Step 5: the sticks waiting to be fed, beside the ring.
     const fs = V.feedSticks;
@@ -183,14 +232,53 @@ export class FireScene extends Phaser.Scene {
         ? img.setScale((fs.len * fv.s) / img.height).setRotation(Math.PI / 2).setDepth(d) // cut-outs stand upright: laid down
         : this.add.rectangle(p.x, p.y, fs.w * fv.s, fs.h * fv.s, ROLE_COLOR.fuel).setDepth(d));
     }
+
+    // The log cabin: the straight sticks waiting beside the ring, stacked upward, one fewer per tap.
+    const cw = V.cabin.waiting;
+    const cabinKey = [FIRE_PIECE.cabinStick, FIRE_PIECE.stick].find((k) => this.textures.exists(k));
+    this.waitingCabin = [];
+    for (let i = 0; i < this.f.stackTaps; i++) {
+      const p = fv.at(cw.dx, cw.dy - i * cw.gap);
+      const img = cabinKey ? this.add.image(p.x, p.y, cabinKey) : null;
+      const len = cw.len * fv.s;
+      this.waitingCabin.push(img
+        ? img.setScale(len / img.height).setRotation(Math.PI / 2).setDepth(d)
+        : this.add.rectangle(p.x, p.y, len, V.cabin.w * fv.s, ROLE_COLOR.cabin).setDepth(d));
+    }
+
+    // The Swedish torch: the hatchet waiting right of the ring (its cut-out, or a grey handle and head), tappable,
+    // and a tap area over the log for the cuts.
+    if (this.type === 'torch') this.drawHatchet(fv, d);
+  }
+
+  drawHatchet(fv, d) {
+    const H = TV.hatchet;
+    const s = fv.s;
+    const p = fv.at(H.dx, H.dy);
+    if (this.textures.exists(FIRE_PIECE.hatchet)) {
+      this.hatchet = this.add.image(p.x, p.y, FIRE_PIECE.hatchet).setScale(fv.artS).setDepth(d + 2);
+    } else {
+      const handle = this.add.rectangle(0, 0, H.w * s, (H.h * s) / 3, GREY.tool);
+      const head = this.add.rectangle((-H.w * s) / 2, 0, H.headW * s, H.headH * s, GREY.hatchetHead);
+      this.hatchet = this.add.container(p.x, p.y, [handle, head]).setDepth(d + 2);
+    }
+    this.hatchetRest = { x: p.x, y: p.y, scale: this.hatchet.scale, angle: 0 };
+    // While cutting it waits up beside the log's top, ready to chop.
+    const c = TV.chop;
+    this.hatchetReady = { x: this.ring.x + c.dx * s, y: fv.logTop + c.dy * s };
+    this.add.zone(p.x, p.y, H.hit.w * s, H.hit.h * s).setDepth(d + 3)
+      .setInteractive({ useHandCursor: true }).on('pointerdown', (ptr) => this.onDown(ptr, 'hatchet'));
+    const logH = TV.h * s;
+    this.add.zone(this.ring.x, fv.logFoot - logH / 2, Math.max(TV.w * s * 2, 120), logH * 1.3).setDepth(d + 3)
+      .setInteractive({ useHandCursor: true }).on('pointerdown', (ptr) => this.onDown(ptr, 'log'));
   }
 
   // Putting out: the built fire (as the walking scene shows it), the shovel in the painted dirt, the pail, the
   // stirring stick. The shovel and pail use their cut-outs when they exist, grey shapes otherwise.
   drawPutOut() {
     const d = DEPTH.items;
-    const fv = this.fireView = new FireView(this, this.ring, { depth: d + 1, tinderStandIn: !this.art });
-    fv.setLook(fireLook({ done: true, extraFuel: this.game_.fireExtraFuel ?? 0 }, FIRE), { snap: true });
+    const fv = this.fireView = new FireView(this, this.ring, { depth: d + 1, tinderStandIn: !this.art, type: this.type });
+    fv.setLook(fireLook({ done: true, extraFuel: this.game_.fireExtraFuel ?? 0, type: this.type }, FIRE), { snap: true });
     const s = fv.s;
     const L = FIRE.putOutLayout;
 
@@ -258,7 +346,8 @@ export class FireScene extends Phaser.Scene {
   refresh({ snap = false } = {}) {
     const f = this.f;
     this.fireView.setLook(fireLook(f, FIRE), { snap });
-    this.marker?.setVisible(!f.done && stepKind(f.step) === 'tinder');
+    // (Not for the torch: its tinder goes in the log's crack, not on the ash.)
+    this.marker?.setVisible(!f.done && stepKind(f.step) === 'tinder' && this.type !== 'torch');
     this.flint.setVisible(stepKind(f.step) === 'spark');
     this.sparkUi.setVisible(stepKind(f.step) === 'spark');
     const breathing = !f.done && stepKind(f.step) === 'breath';
@@ -268,7 +357,16 @@ export class FireScene extends Phaser.Scene {
       this.meterCatch.setSize(m.w, (1 - f.catchAt) * m.h);
     }
     this.feedSticks.forEach((s, i) => s.setVisible(stepKind(f.step) === 'feed' && i < f.fuelTotal - f.fuelAdded));
-    this.hint.setText(HINTS[f.done ? 'done' : f.step]);
+    this.waitingCabin.forEach((s, i) => s.setVisible(stepKind(f.step) === 'stack' && i < f.stackTaps - f.stacked));
+    this.roundDots.forEach((dot, i) => dot.setFillStyle(i < f.roundsDone ? FIRE_UI.meterFill : FIRE_UI.meterBack));
+    const splitting = !f.done && f.step === 'split';
+    this.hatchet?.setVisible(splitting);
+    this.safety.setVisible(splitting && f.hatchetOut);
+    const own = TYPE_HINTS[this.type] ?? {};
+    let key = f.done ? 'done' : f.step;
+    if (splitting && f.hatchetOut) key = 'cut';
+    else if (breathing && f.roundsDone > 0 && f.roundsDone < f.rounds) key = 'puff';
+    this.hint.setText(own[key] ?? HINTS[key] ?? '');
   }
 
   // Putting out: the hint and the stick for the current step.
@@ -283,7 +381,8 @@ export class FireScene extends Phaser.Scene {
 
   // --- input ---------------------------------------------------------------
 
-  onDown(p) {
+  // on: 'hatchet' or 'log' when the press was on one of them (the torch's split), else nothing.
+  onDown(p, on) {
     if (this.putOut) { this.putOutDown(p, null); return; }
     const f = this.f;
     if (this.finished || f.done) return;
@@ -293,12 +392,37 @@ export class FireScene extends Phaser.Scene {
       return;
     }
     const step = f.step;
-    const ok = tap(f, FIRE);
+    const ok = tap(f, FIRE, on);
     if (step === 'spark') {
       if (ok) this.caught(); else this.fizzle();
     }
+    if (step === 'split') this.splitFeedback();
     this.refresh();
     if (f.done) this.finish();
+  }
+
+  // The torch's split: the hatchet comes up beside the log, chops with each cut, and goes back after the last;
+  // a tap anywhere else swells whichever one to tap.
+  splitFeedback() {
+    const f = this.f, h = this.hatchet;
+    if (!h) return;
+    const c = TV.chop;
+    if (f.lastEvent === 'nudge') {
+      if (f.hatchetOut) return; // the log has no picture of its own to swell: the hint says where to tap
+      const base = this.hatchetRest.scale;
+      if (!this.tweens.isTweening(h)) {
+        this.tweens.add({ targets: h, scale: base * PV.nudge.scale, duration: PV.nudge.ms, yoyo: true, ease: 'Sine.easeInOut', onComplete: () => h.setScale(base) });
+      }
+    } else if (f.lastEvent === 'hatchet') {
+      this.tweens.killTweensOf(h);
+      h.setScale(this.hatchetRest.scale);
+      this.tweens.add({ targets: h, x: this.hatchetReady.x, y: this.hatchetReady.y, duration: FADE.viewInMs, ease: 'Sine.easeOut' });
+    } else if (f.lastEvent === 'cut') {
+      // A quick chop down onto the log (the last one shows before the hatchet is put away).
+      this.tweens.killTweensOf(h);
+      h.setPosition(this.hatchetReady.x, this.hatchetReady.y).setAngle(0);
+      this.tweens.add({ targets: h, angle: c.deg, duration: c.ms, yoyo: true, ease: 'Quad.easeIn' });
+    }
   }
 
   onRelease(p) {
@@ -310,9 +434,22 @@ export class FireScene extends Phaser.Scene {
     this.holdPointer = null;
     const ok = holdEnd(f, FIRE);
     if (ok) {
-      this.caught();
+      this.caught(); // a catch, or a puff that isn't enough yet (the log cabin's struggle for air)
+      if (f.lastEvent === 'puff') this.puff();
       this.refresh();
       if (f.done) this.finish(); // the last breath lights the fire
+    }
+  }
+
+  // Smoke but no flame yet: a few grey wisps rise from the core.
+  puff() {
+    const fz = V.fizzle;
+    const s = this.fireView.s;
+    const x = this.ring.x, y = this.fireView.emberY;
+    for (let i = 0; i < fz.count; i++) {
+      const dot = this.add.circle(x + Phaser.Math.FloatBetween(-1, 1) * fz.spreadPx * s * 0.4, y, fz.radius * s * 1.6, GREY.steam, 0.5)
+        .setDepth(DEPTH.wonders);
+      this.tweens.add({ targets: dot, y: y - fz.spreadPx * s * 1.5, alpha: 0, scale: 2, duration: fz.riseMs * 2, ease: 'Sine.easeOut', onComplete: () => dot.destroy() });
     }
   }
 
@@ -457,9 +594,22 @@ export class FireScene extends Phaser.Scene {
     if (this.finished) return;
     this.finished = true;
     const game = this.game_;
-    markFireLit(game, this.f.extraFuel);
+    markFireLit(game, this.f.extraFuel, this.type, RULES);
     changed(this);
-    this.backToClearing(V.holdLitMs);
+    if (this.type === 'torch') this.toTea(V.holdLitMs);
+    else this.backToClearing(V.holdLitMs);
+  }
+
+  // The Swedish torch isn't put out: the tea comes next, if the game has its scene (built separately); otherwise
+  // back to the clearing, where the torch burns on.
+  toTea(holdMs) {
+    if (!this.scene.get('Tea')) { this.backToClearing(holdMs); return; }
+    this.time.delayedCall(holdMs, () => {
+      const go = () => this.scene.start('Tea', { areaId: this.areaId, fromFire: true });
+      if (this.art) { go(); return; }
+      this.cameras.main.fadeOut(FADE.sceneMs);
+      this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, go);
+    });
   }
 
   // After holdMs, back to the area's walking scene (only area 1 has a fire). On the painted clearing it draws
@@ -528,8 +678,18 @@ export class FireScene extends Phaser.Scene {
     while (at() < stopAt) {
       if (stepKind(f.step) === 'spark') f.sweepPos = FIRE.spark.target;
       if (stepKind(f.step) === 'breath') { holdStart(f); f.meter = f.catchAt; holdEnd(f, FIRE); continue; }
-      tap(f, FIRE);
+      tap(f, FIRE, f.step === 'split' ? (f.hatchetOut ? 'log' : 'hatchet') : undefined);
     }
+    // Partway through the split: the hatchet out and some cuts made.
+    const cuts = Number(p.get('cuts'));
+    if (f.step === 'split' && p.has('cuts')) {
+      tap(f, FIRE, 'hatchet');
+      for (let i = 0; i < Math.min(cuts, f.cuts - 1); i++) tap(f, FIRE, 'log');
+      this.hatchet?.setPosition(this.hatchetReady.x, this.hatchetReady.y);
+    }
+    // Partway through a breath of several rounds.
+    const round = Number(p.get('round'));
+    if (stepKind(f.step) === 'breath' && round > 0) f.roundsDone = Math.min(round, f.rounds - 1);
     if (stepKind(want) === 'breath' && p.get('hold')) holdStart(f);
     if (f.done) this.finish();
   }

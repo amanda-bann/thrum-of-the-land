@@ -20,6 +20,11 @@
 // ghostTinder: false leaves out the faint tinder bed (the painted clearing shows the ring marker there instead).
 // tinderStandIn: false draws no grey tinder shape when there's no cut-out (painted views: the user's call,
 // 2026-12-17, nothing until the photo).
+// type: 'teepee' (default) | 'cabin' | 'torch' (design 2026-12-18, sections 2-3), the fire whose pieces it draws:
+//   cabin  a smaller tinder-and-kindling core inside straight sticks stacked in crossing layers (FIRE.view.cabin):
+//          one cut-out (cabin-stick, else stick, else a grey bar), turned and shortened for the crossways layers
+//   torch  a log standing on end (torch-log, else a grey log), the hatchet's cuts down from its top, the tinder
+//          tuft in the crack; the ember and flames sit on its top (FIRE.view.torch)
 //
 // Pieces use the cut-outs when their textures exist (viewArt.js FIRE_PIECE_KEYS), otherwise today's grey
 // shapes scaled to the ring. Flames use the painted frames when any loaded (pickFlames), otherwise a stand-in
@@ -46,7 +51,10 @@ const ART = {
   tinder: FIRE_PIECE.tinderBed, cone: FIRE_PIECE.cone, twig: FIRE_PIECE.twig,
   kindling: [FIRE_PIECE.kindling1, FIRE_PIECE.kindling2, FIRE_PIECE.kindling3], kindlingFallback: FIRE_PIECE.stick,
   fuel: FIRE_PIECE.stick,
+  cabin: [FIRE_PIECE.cabinStick, FIRE_PIECE.stick], torchLog: FIRE_PIECE.torchLog,
 };
+const CAB = V.cabin;
+const TOR = V.torch;
 
 // A soft white teardrop, tip up, like the wisp's but taller: stacked layers so the edge is soft.
 function ensureFlameTexture(scene) {
@@ -74,12 +82,13 @@ export class FireView {
   constructor(scene, ring, opts = {}) {
     this.scene = scene;
     this.ring = ring;
+    this.type = opts.type ?? 'teepee';
     this.s = ring.w / FIRE.layout.ring.w; // grey shapes and offsets: today's 280-wide ring to this one
     this.artS = pieceScale(ring.w); // cut-outs are sized for a 520-wide ring, prepared at PIECE_RES times that
     this.ghost = !!opts.ghost;
     this.tinderStandIn = opts.tinderStandIn !== false;
     this.ghostTinder = this.ghost && opts.ghostTinder !== false; // the faint tinder bed before it's laid (off where a ring marker shows instead)
-    this.look = { tinder: false, kindling: 0, ember: 0, emberOn: false, flame: 0, light: 0, fuel: 0 };
+    this.look = { tinder: false, kindling: 0, stack: 0, cuts: 0, ember: 0, emberOn: false, flame: 0, light: 0, fuel: 0 };
     this.shown = { flame: 0, light: 0 }; // eased toward the look
     this.heat = { now: 1, target: 1 };
     this.flameClock = 0; // ms of flame motion: runs slower as the fire dies down (dyingLook speed)
@@ -93,9 +102,18 @@ export class FireView {
     const tb = V.tinderBed, tp = V.teepee;
     this.bedY = ring.y + tb.dy * this.s;
     this.stickBaseY = this.bedY - tp.baseDy * this.s;
-    this.apex = { x: ring.x, y: this.stickBaseY - tp.h * this.s };
+    // The log cabin's core is a smaller teepee inside the stacked sticks.
+    this.coreK = this.type === 'cabin' ? CAB.coreScale : 1;
+    this.apex = { x: ring.x, y: this.stickBaseY - tp.h * this.coreK * this.s };
     this.emberY = this.bedY + V.ember.dy * this.s;
     this.flameY = this.bedY + R.flame.dy * this.s;
+    if (this.type === 'torch') {
+      // The torch's log stands on end; the ember and flames sit in the crack at its top.
+      this.logFoot = ring.y + TOR.dy * this.s;
+      this.logTop = this.logFoot - TOR.h * this.s;
+      this.emberY = this.logTop + TOR.flameDy * this.s;
+      this.flameY = this.emberY;
+    }
 
     this.buildPieces();
     this.buildFlames();
@@ -125,24 +143,66 @@ export class FireView {
   kindlingBase(i) {
     const n = FIRE.kindlingTaps;
     const t = n === 1 ? 0.5 : i / (n - 1);
-    return this.ring.x + (-V.teepee.spread + t * V.teepee.spread * 2) * this.s;
+    return this.ring.x + (-V.teepee.spread + t * V.teepee.spread * 2) * this.coreK * this.s;
+  }
+
+  // The log cabin's straight stick in slot i: where it lies and how (FIRE.view.cabin). 'across' lies left to right;
+  // 'cross' points away from you: the same stick turned and shortened (foreshorten), as the ring is seen at a slant.
+  cabinSlot(i) {
+    const sl = CAB.slots[i];
+    const s = this.s;
+    return {
+      x: this.ring.x + (sl.dx ?? 0) * s,
+      y: this.bedY + (sl.dy ?? 0) * s - sl.layer * CAB.layerLift * s,
+      len: CAB.len * s * (sl.dir === 'cross' ? CAB.foreshorten : 1),
+      across: sl.dir === 'across',
+      back: !!sl.back,
+    };
+  }
+
+  // One straight stick in a slot: the cut-out (prepared upright) laid across or turned to point away, keeping its
+  // thickness, or a grey bar.
+  cabinStick(i) {
+    const p = this.cabinSlot(i);
+    const key = ART.cabin.find((k) => this.has(k));
+    if (key) {
+      const img = this.scene.add.image(p.x, p.y, key);
+      const k = (CAB.len * this.s) / img.height; // the full stick's scale: its thickness stays the same either way
+      return img.setScale(k, p.len / img.height).setRotation(p.across ? Math.PI / 2 : 0);
+    }
+    const w = CAB.w * this.s;
+    return this.scene.add.rectangle(p.x, p.y, p.across ? p.len : w, p.across ? w : p.len, ROLE_COLOR.cabin);
   }
 
   buildPieces() {
     const { scene, ring, s } = this;
     const tb = V.tinderBed, tp = V.teepee;
     const pileY = this.bedY + tb.pileDy * s;
+    // The log cabin's back sticks lie behind its core; the torch's log is drawn first, with its cuts and tuft.
+    this.cabinSticks = [];
+    if (this.type === 'cabin') {
+      CAB.slots.forEach((sl, i) => { if (sl.back) this.cabinSticks[i] = this.add(this.cabinStick(i)); });
+    }
+    if (this.type === 'torch') this.buildLog();
+    const core = this.coreK;
+    // The tinder: the pile in the ring (smaller in the cabin's core), or the torch's tuft in its crack.
+    const tinderAt = this.type === 'torch'
+      ? { x: ring.x, y: this.logTop + TOR.tinder.dy * s, k: TOR.tinder.scale, w: TOR.tinder.w * s, h: TOR.tinder.h * s }
+      : { x: ring.x, y: pileY, k: core, w: tb.w * s * core, h: tb.h * s * core };
     this.tinder = this.has(ART.tinder)
-      ? this.add(scene.add.image(ring.x, pileY, ART.tinder).setScale(this.artS))
-      : this.tinderStandIn ? this.add(scene.add.ellipse(ring.x, this.bedY, tb.w * s, tb.h * s, ROLE_COLOR.tinder)) : null;
+      ? this.add(scene.add.image(tinderAt.x, tinderAt.y, ART.tinder).setScale(this.artS * tinderAt.k))
+      : this.tinderStandIn || this.type === 'torch'
+        ? this.add(scene.add.ellipse(tinderAt.x, this.type === 'torch' ? tinderAt.y : this.bedY, tinderAt.w, tinderAt.h, ROLE_COLOR.tinder))
+        : null;
     // The twigs and the pine cone lie packed in the tinder bed, laid with it. Twig cut-outs stand upright, so each
-    // is turned to its angle (deg from upright).
-    this.tinderTwigs = this.has(ART.twig)
-      ? tb.twigs.map((t) => this.add(scene.add.image(ring.x + t.dx * s, pileY + t.dy * s, ART.twig)
-        .setScale(this.artS).setAngle(t.deg)))
+    // is turned to its angle (deg from upright). (Not in the torch's crack: that tinder is a small tuft.)
+    const packed = this.type !== 'torch';
+    this.tinderTwigs = packed && this.has(ART.twig)
+      ? tb.twigs.map((t) => this.add(scene.add.image(ring.x + t.dx * s * core, pileY + t.dy * s * core, ART.twig)
+        .setScale(this.artS * core).setAngle(t.deg)))
       : [];
-    this.tinderCone = this.has(ART.cone)
-      ? this.add(scene.add.image(ring.x + tb.cone.dx * s, pileY + tb.cone.dy * s, ART.cone).setScale(this.artS))
+    this.tinderCone = packed && this.has(ART.cone)
+      ? this.add(scene.add.image(ring.x + tb.cone.dx * s * core, pileY + tb.cone.dy * s * core, ART.cone).setScale(this.artS * core))
       : null;
 
     // The ember glows in the tinder, under the flames.
@@ -156,13 +216,17 @@ export class FireView {
     this.flameBack = this.add(scene.add.container(0, 0));
 
     this.sticks = [];
-    for (let i = 0; i < FIRE.kindlingTaps; i++) {
+    const leans = this.type === 'torch' ? 0 : FIRE.kindlingTaps; // the torch has no kindling
+    for (let i = 0; i < leans; i++) {
       const want = ART.kindling[i % ART.kindling.length];
       const key = this.has(want) ? want : ART.kindlingFallback;
       this.sticks.push(this.stickPiece(key, this.kindlingBase(i), this.stickBaseY, this.apex.x, this.apex.y, tp.stickW * s, ROLE_COLOR.kindling));
     }
+    if (this.type === 'cabin') {
+      CAB.slots.forEach((sl, i) => { if (!sl.back) this.cabinSticks[i] = this.add(this.cabinStick(i)); });
+    }
     const fu = R.fuel;
-    this.fuelSticks = fu.slots.map((dx, j) => {
+    this.fuelSticks = (this.type === 'teepee' ? fu.slots : []).map((dx, j) => {
       const ax = this.apex.x + (j % 2 ? 1 : -1) * fu.apexSpread * s;
       return this.stickPiece(ART.fuel, this.ring.x + dx * s, this.stickBaseY, ax, this.apex.y + fu.apexDy * s, fu.stickW * s, ROLE_COLOR.fuel);
     });
@@ -174,6 +238,40 @@ export class FireView {
       });
     }
 
+  }
+
+  // The Swedish torch's log, standing on end in the ring: its cut-out (prepared upright) or a grey log with a lighter
+  // cut end; then a graphics layer for the hatchet's cuts (drawn in refresh).
+  buildLog() {
+    const { scene, ring, s } = this;
+    const w = TOR.w * s, h = TOR.h * s;
+    this.logParts = [];
+    if (this.has(ART.torchLog)) {
+      const img = scene.add.image(ring.x, this.logFoot, ART.torchLog).setOrigin(0.5, 1);
+      this.logParts.push(this.add(img.setScale(h / img.height)));
+    } else {
+      const top = w * TOR.topH;
+      this.logParts.push(this.add(scene.add.ellipse(ring.x, this.logFoot, w, top, GREY.log)));
+      this.logParts.push(this.add(scene.add.rectangle(ring.x, this.logFoot - h / 2, w, h, GREY.log)));
+      this.logParts.push(this.add(scene.add.ellipse(ring.x, this.logTop, w, top, GREY.logTop)));
+    }
+    this.logCuts = this.add(scene.add.graphics());
+  }
+
+  // The cuts so far: each a line down the log's front from the top, and across its top through the centre.
+  drawCuts(n) {
+    const g = this.logCuts;
+    if (!g) return;
+    g.clear();
+    const s = this.s;
+    const a = (TOR.w * s) / 2, b = (TOR.w * TOR.topH * s) / 2, x0 = this.ring.x, y0 = this.logTop;
+    g.lineStyle(TOR.cutW * s, GREY.cut, 1);
+    for (let i = 0; i < Math.min(n, TOR.cuts.length); i++) {
+      const off = TOR.cuts[i];
+      const fy = b * Math.sqrt(1 - off * off);
+      g.lineBetween(x0 - off * a, y0 - fy, x0 + off * a, y0 + fy); // across the top
+      g.lineBetween(x0 + off * a, y0 + fy, x0 + off * a, y0 + fy + TOR.depth * TOR.h * s); // down the front
+    }
   }
 
   buildFlames() {
@@ -292,13 +390,25 @@ export class FireView {
     this.tinderCone?.setVisible(L.tinder);
     for (const t of this.tinderTwigs) t.setVisible(L.tinder);
     this.piecesLeft = null; // update() re-applies the burn-down
-    this.sticks.forEach((p, i) => p.setVisible(i < L.kindling));
+    // The log cabin's quick core: its one kindling tap leans all of them in at once.
+    this.sticks.forEach((p, i) => p.setVisible(this.type === 'cabin' ? L.kindling > 0 : i < L.kindling));
     this.fuelSticks.forEach((p, i) => p.setVisible(i < L.fuel));
+    this.cabinSticks.forEach((p, i) => p.setVisible(i < (L.stack ?? 0)));
+    this.drawCuts(L.cuts ?? 0);
 
     this.ghostStick.clear();
-    if (this.ghost && L.tinder && L.kindling < FIRE.kindlingTaps) {
+    if (!this.ghost) return;
+    if (this.type === 'teepee' && L.tinder && L.kindling < FIRE.kindlingTaps) {
       this.ghostStick.lineStyle(V.teepee.stickW * this.s, GREY.outline, 1)
         .lineBetween(this.kindlingBase(L.kindling), this.stickBaseY, this.apex.x, this.apex.y);
+    }
+    // The log cabin: an outline where the next straight stick goes, once the core is in.
+    const next = L.stack ?? 0;
+    if (this.type === 'cabin' && L.kindling > 0 && next < CAB.slots.length) {
+      const p = this.cabinSlot(next);
+      const w = CAB.w * this.s;
+      const [rw, rh] = p.across ? [p.len, w] : [w, p.len];
+      this.ghostStick.lineStyle(2, GREY.outline, 1).strokeRect(p.x - rw / 2, p.y - rh / 2, rw, rh);
     }
   }
 
@@ -336,6 +446,7 @@ export class FireView {
       for (const p of this.tinderTwigs) p.setAlpha(left);
       for (const p of this.sticks) p.setAlpha(left);
       for (const p of this.fuelSticks) p.setAlpha(left);
+      for (const p of this.cabinSticks) p?.setAlpha(left);
     }
 
     // Flames: two layers, each with its own slow waves and sway.

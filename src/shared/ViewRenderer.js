@@ -22,7 +22,8 @@ export function exitCentre(view, dir) {
 export const clearingCentre = (view) => { const t = clearingRect(view); return { x: t.x, y: t.y }; };
 
 // spec = { view, areaId, exits: {dir: id}, locked: unlock|null, items: [...visible],
-//          clearingDone: bool, fire: 'none'|'burning'|'out' (area 1), fireExtraFuel, onItem(item, obj), onExit(dir), onClearing() }
+//          clearingDone: bool, fire: 'none'|'burning'|'out' (area 1), fireType: which fire burns ('teepee'|'cabin'|'torch'),
+//          fireExtraFuel, onItem(item, obj), onExit(dir), onClearing() }
 // Returns { root, itemNodes: { [id]: { shape, extras } }, art, chrome, fireView }: art is the drawn painting (or null for
 // greybox), chrome the containers holding the ring hint, exits and view label, which the walking scene
 // fades out on its own when it hands the painted clearing over to the fire scene, and fireView the clearing's
@@ -143,8 +144,9 @@ function drawClearing(scene, root, add, spec, art, chrome) {
   const fire = spec.areaId === 1 ? fireStateOfSpec(spec) : 'none';
   if (fire === 'out') return null;
   if (fire !== 'none') {
-    const fv = new FireView(scene, t, { parent: root, tinderStandIn: !art });
-    fv.setLook(fireLook({ done: true, extraFuel: spec.fireExtraFuel ?? 0 }, FIRE), { snap: true });
+    const type = spec.fireType ?? 'teepee';
+    const fv = new FireView(scene, t, { parent: root, tinderStandIn: !art, type });
+    fv.setLook(fireLook({ done: true, extraFuel: spec.fireExtraFuel ?? 0, type }, FIRE), { snap: true });
     if (art?.front) add(scene.add.image(0, 0, art.front).setOrigin(0));
     tappable();
     return fv;
@@ -212,6 +214,9 @@ function addExitGlow(scene, add, e, w) {
   return img;
 }
 
+// The outline label for a role, where its name isn't what you'd call the thing.
+const ROLE_LABEL = { cabin: 'straight sticks' };
+
 // Outlines of the fire roles still missing, in a row above the clearing target.
 export function drawMissingOutlines(scene, roles) {
   const root = scene.add.container(0, 0).setDepth(DEPTH.items);
@@ -224,7 +229,7 @@ export function drawMissingOutlines(scene, roles) {
   roles.forEach((role, i) => {
     const x = t.x - total / 2 + w / 2 + i * (w + gap);
     root.add(scene.add.rectangle(x, y, w, h).setStrokeStyle(LAYOUT.outlineStroke, GREY.outline));
-    root.add(scene.add.text(x, y - h / 2 - LAYOUT.outlineLabelGap, role, {
+    root.add(scene.add.text(x, y - h / 2 - LAYOUT.outlineLabelGap, ROLE_LABEL[role] ?? role, {
       fontSize: `${LAYOUT.labelFontSize}px`, color: GREY.dimText,
     }).setOrigin(0.5, 1));
   });
