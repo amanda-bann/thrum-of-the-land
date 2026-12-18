@@ -116,7 +116,9 @@ export const RULES = {
   // (how many of each role must be in the satchel), and building it uses them up, except the kept tools
   // (keptRoles: the flint is struck, the hatchet swung; neither is spent). Extras carry over to the next fire.
   // The Swedish torch's log lies ready beside the ring (it's no satchel item), so it needs only tinder and the tools.
-  fireOrder: ['teepee', 'cabin', 'torch'],
+  // The Campfire Pack ships with two fires: the teepee, then the Swedish torch (the user, 2026-12-18: no time for the
+  // log cabin; it's built and waits for an update: put 'cabin' back between them, and the straight sticks in world.js).
+  fireOrder: ['teepee', 'torch'],
   fireNeeds: {
     teepee: { tinder: 1, kindling: 1, fuel: 1, flint: 1 },
     cabin: { tinder: 1, kindling: 1, cabin: 3, flint: 1 }, // cabin: the long straight sticks from the root hollow

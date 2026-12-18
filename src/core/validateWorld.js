@@ -87,7 +87,9 @@ export function validateWorld(world, { viewsPerArea = [5, 7], deadEnds = [1, 2],
       wonderTypes.add(w.type);
     }
   }
-  for (const r of FIRE_ROLES) if (!roleCount[r]) errs.push(`no ${r} in the world`);
+  // Every role the fires in play need (all fire roles when no order is given).
+  const needed = rules.fireOrder ? [...new Set(rules.fireOrder.flatMap((t) => Object.keys(rules.fireNeeds[t])))] : FIRE_ROLES;
+  for (const r of needed) if (!roleCount[r]) errs.push(`no ${r} in the world`);
   // Enough of each role for all three fires: what each uses up, plus the most any one needs of a kept tool.
   const want = {};
   for (const type of rules.fireOrder ?? []) {

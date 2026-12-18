@@ -88,9 +88,10 @@ export const WORLD = {
         // Bark off a fallen log (moved from the fir, user 2026-12-18).
         item('a1-bark', 'tinder', 'bark', 740, 565, { art: 'bark' }),
         // The log cabin's long straight sticks (design 2026-12-18, section 2): the cabin needs all three.
-        item('a1-straight1', 'cabin', 'long straight stick', 610, 670, { art: ['cabin-stick', 'stick'] }),
-        item('a1-straight2', 'cabin', 'long straight stick', 860, 665, { art: ['cabin-stick', 'stick'] }),
-        item('a1-straight3', 'cabin', 'long straight stick', 1080, 580, { art: ['cabin-stick', 'stick'] }),
+        // The log cabin's long straight sticks: out of the Campfire Pack for now (no cabin fire yet: the user, 2026-12-18).
+        // item('a1-straight1', 'cabin', 'long straight stick', 610, 670, { art: ['cabin-stick', 'stick'] }),
+        // item('a1-straight2', 'cabin', 'long straight stick', 860, 665, { art: ['cabin-stick', 'stick'] }),
+        // item('a1-straight3', 'cabin', 'long straight stick', 1080, 580, { art: ['cabin-stick', 'stick'] }),
       ],
         // The Big Dipper, real and low in the north-west (src/data/skyShapes.js), fitted into the open sky at the
         // upper left, below the HUD and clear of the branches, above the far hills. The id keeps its old name: it's the wonder's state key.

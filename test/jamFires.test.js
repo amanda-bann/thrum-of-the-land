@@ -13,9 +13,16 @@ import { FIRE_PIECE, FIRE_PIECE_KEYS } from '../src/shared/viewArt.js';
 import { PIECES } from '../tools/art/manifest.js';
 import { isUprightKey } from '../src/shared/itemLook.js';
 
+// These tests cover the full game's three fires (the log cabin is built but out of the Campfire Pack for now, the
+// user, 2026-12-18): the cabin goes back between the teepee and the torch, with its straight sticks in the hollow.
+const RULES3 = { ...RULES, fireOrder: ['teepee', 'cabin', 'torch'] };
+const WORLD3 = structuredClone(WORLD);
+WORLD3.views['a1-hollow'].items.push(
+  ...[[610, 670], [860, 665], [1080, 580]].map(([x, y], i) => ({ id: `a1-straight${i + 1}`, role: 'cabin', name: 'long straight stick', x, y, art: ['cabin-stick', 'stick'] })));
+
 const satchel = (more = {}) => ({ tinder: 1, kindling: 1, fuel: 1, flint: 1, branch: 0, cabin: 3, hatchet: 1, ...more });
 const game = (more) => ({ satchel: satchel(more) });
-const items = () => Object.values(WORLD.views).flatMap((v) => v.items.map((it) => ({ ...it, view: v.id })));
+const items = () => Object.values(WORLD3.views).flatMap((v) => v.items.map((it) => ({ ...it, view: v.id })));
 
 // One breath that catches: hold until just past the catch line, then let go.
 function breatheToCatch(f) {
@@ -28,14 +35,14 @@ const strike = (f) => { f.sweepPos = FIRE.spark.target; return tap(f, FIRE); };
 // --- the step lists ----------------------------------------------------------
 
 test('the three fires, in order, each with its own steps', () => {
-  assert.deepEqual(RULES.fireOrder, ['teepee', 'cabin', 'torch']);
+  assert.deepEqual(RULES3.fireOrder, ['teepee', 'cabin', 'torch']);
   assert.deepEqual(stepsOf(FIRE, 'cabin'), ['tinder', 'kindling', 'stack', 'spark', 'breath']);
   assert.deepEqual(stepsOf(FIRE, 'torch'), ['stand', 'split', 'twine', 'tinder', 'spark', 'breath']);
   assert.equal(stepKind('stand'), 'stand');
   assert.equal(stepKind('stack'), 'stack');
   assert.equal(stepKind('split'), 'split');
   assert.equal(stepKind('twine'), 'twine');
-  for (const t of RULES.fireOrder) assert.ok(FIRE.types[t], t);
+  for (const t of RULES3.fireOrder) assert.ok(FIRE.types[t], t);
 });
 
 test('the cabin stacks one stick per slot, in crossing layers (one diagonal, the other, the first again)', () => {
@@ -52,7 +59,7 @@ test('the cabin stacks one stick per slot, in crossing layers (one diagonal, the
 // --- the log cabin -------------------------------------------------------------
 
 test('cabin: a one-tap tinder and kindling core, then a tap per straight stick', () => {
-  const f = createFire(game(), RULES, FIRE, 'cabin');
+  const f = createFire(game(), RULES3, FIRE, 'cabin');
   assert.equal(f.type, 'cabin');
   tap(f, FIRE);
   assert.equal(f.step, 'kindling');
@@ -70,17 +77,17 @@ test('cabin: a one-tap tinder and kindling core, then a tap per straight stick',
 });
 
 test('cabin: a shorter spark window than the teepee, still widened a little by extra tinder', () => {
-  const teepee = createFire(game(), RULES, FIRE, 'teepee');
-  const cabin = createFire(game(), RULES, FIRE, 'cabin');
+  const teepee = createFire(game(), RULES3, FIRE, 'teepee');
+  const cabin = createFire(game(), RULES3, FIRE, 'cabin');
   assert.ok(cabin.sparkWindow < teepee.sparkWindow);
-  const rich = createFire(game({ tinder: 9 }), RULES, FIRE, 'cabin');
+  const rich = createFire(game({ tinder: 9 }), RULES3, FIRE, 'cabin');
   assert.ok(rich.sparkWindow > cabin.sparkWindow);
 });
 
 test('cabin: several catches are needed before it takes, and none of them can fail', () => {
   const rounds = FIRE.types.cabin.breath.rounds;
   assert.ok(rounds >= 2);
-  const f = createFire(game(), RULES, FIRE, 'cabin');
+  const f = createFire(game(), RULES3, FIRE, 'cabin');
   while (f.step !== 'breath') { if (f.step === 'spark') strike(f); else tap(f, FIRE); }
   // An overblow and a short breath along the way: neither fails, neither counts.
   holdStart(f); tick(f, FIRE, 10); assert.equal(f.lastEvent, 'dimmed'); holdEnd(f, FIRE);
@@ -106,16 +113,16 @@ test('cabin: several catches are needed before it takes, and none of them can fa
 
 test('cabin: its breath has its own fill and catch line, still widened by extra kindling', () => {
   const B = { ...FIRE.breath, ...FIRE.types.cabin.breath };
-  const f = createFire(game(), RULES, FIRE, 'cabin');
+  const f = createFire(game(), RULES3, FIRE, 'cabin');
   assert.equal(f.breaths.breath.rate, B.fillPerSec);
   assert.equal(f.breaths.breath.catchAt, B.catchAt);
   assert.equal(f.breaths.breath.rounds, B.rounds);
-  const rich = createFire(game({ kindling: 9 }), RULES, FIRE, 'cabin');
+  const rich = createFire(game({ kindling: 9 }), RULES3, FIRE, 'cabin');
   assert.ok(rich.breaths.breath.catchAt < f.breaths.breath.catchAt);
 });
 
 test("the teepee's breaths still take a single catch", () => {
-  const f = createFire(game(), RULES, FIRE, 'teepee');
+  const f = createFire(game(), RULES3, FIRE, 'teepee');
   assert.equal(f.breaths.breath.rounds, 1);
   assert.equal(f.breaths.breathMore.rounds, 1);
 });
@@ -123,7 +130,7 @@ test("the teepee's breaths still take a single catch", () => {
 // --- the Swedish torch ---------------------------------------------------------
 
 test('torch: the hatchet first, then a tap on the log per cut', () => {
-  const f = createFire(game(), RULES, FIRE, 'torch');
+  const f = createFire(game(), RULES3, FIRE, 'torch');
   const cuts = FIRE.types.torch.cuts;
   assert.equal(cuts, 2, 'two cuts crossing on the top: four even-ish pieces');
   tap(f, FIRE, 'log'); // stood on end in the ring
@@ -156,7 +163,7 @@ test('torch: the four cuts cross on the top through its centre, each a different
 });
 
 test('torch: one tap binds the split pieces with twine, then the tinder goes into the cross', () => {
-  const f = createFire(game(), RULES, FIRE, 'torch');
+  const f = createFire(game(), RULES3, FIRE, 'torch');
   tap(f, FIRE, 'log');
   tap(f, FIRE, 'hatchet');
   assert.equal(fireLook(f, FIRE).twine, false);
@@ -173,8 +180,8 @@ test('torch: one tap binds the split pieces with twine, then the tinder goes int
 });
 
 test('torch: tinder in the crack, a very short spark, a few blows, and it burns by itself', () => {
-  const f = createFire(game({ tinder: 9 }), RULES, FIRE, 'torch');
-  const cabin = createFire(game({ tinder: 9 }), RULES, FIRE, 'cabin');
+  const f = createFire(game({ tinder: 9 }), RULES3, FIRE, 'torch');
+  const cabin = createFire(game({ tinder: 9 }), RULES3, FIRE, 'cabin');
   assert.ok(f.sparkWindow < cabin.sparkWindow, 'the shortest window of the three, even with extra tinder');
   assert.equal(f.fuelTotal, 0, 'no feed step');
   assert.equal(f.extraFuel, 0);
@@ -216,86 +223,86 @@ test("a finished fire remembered by the game state looks like its own type's", (
 // --- order, materials, carry-over ------------------------------------------------
 
 test('the next fire follows the order; each is offered once the one before is built', () => {
-  const s = S.createGameState(WORLD);
-  assert.equal(S.nextFire(s, RULES), 'teepee');
-  S.markFireLit(s, 0, 'teepee', RULES);
-  assert.equal(S.nextFire(s, RULES), 'cabin');
+  const s = S.createGameState(WORLD3);
+  assert.equal(S.nextFire(s, RULES3), 'teepee');
+  S.markFireLit(s, 0, 'teepee', RULES3);
+  assert.equal(S.nextFire(s, RULES3), 'cabin');
   assert.equal(s.fireType, 'teepee');
   S.markFireOut(s);
-  S.markFireLit(s, 0, 'cabin', RULES);
-  assert.equal(S.nextFire(s, RULES), 'torch');
+  S.markFireLit(s, 0, 'cabin', RULES3);
+  assert.equal(S.nextFire(s, RULES3), 'torch');
   S.markFireOut(s);
-  S.markFireLit(s, 0, 'torch', RULES);
-  assert.equal(S.nextFire(s, RULES), null);
+  S.markFireLit(s, 0, 'torch', RULES3);
+  assert.equal(S.nextFire(s, RULES3), null);
   assert.deepEqual(s.firesBuilt, ['teepee', 'cabin', 'torch']);
   assert.equal(S.fireStateOf(s), 'burning');
 });
 
 test("the missing roles follow the next fire's needs", () => {
-  const s = S.createGameState(WORLD);
-  assert.deepEqual(S.missingFireRoles(s, RULES), ['tinder', 'kindling', 'fuel', 'flint']);
+  const s = S.createGameState(WORLD3);
+  assert.deepEqual(S.missingFireRoles(s, RULES3), ['tinder', 'kindling', 'fuel', 'flint']);
   Object.assign(s.satchel, { tinder: 1, kindling: 1, fuel: 1, flint: 1 });
-  assert.deepEqual(S.missingFireRoles(s, RULES), []);
-  S.markFireLit(s, 0, 'teepee', RULES);
+  assert.deepEqual(S.missingFireRoles(s, RULES3), []);
+  S.markFireLit(s, 0, 'teepee', RULES3);
   S.markFireOut(s);
-  assert.deepEqual(S.missingFireRoles(s, RULES), ['tinder', 'kindling', 'cabin']);
+  assert.deepEqual(S.missingFireRoles(s, RULES3), ['tinder', 'kindling', 'cabin']);
   s.satchel.cabin = 2;
-  assert.ok(S.missingFireRoles(s, RULES).includes('cabin'), 'the cabin needs all its straight sticks');
-  assert.deepEqual(S.missingFireRoles(s, RULES, 'torch'), ['tinder', 'hatchet']);
+  assert.ok(S.missingFireRoles(s, RULES3).includes('cabin'), 'the cabin needs all its straight sticks');
+  assert.deepEqual(S.missingFireRoles(s, RULES3, 'torch'), ['tinder', 'hatchet']);
 });
 
 test('building a fire uses up what it needs; extras carry over and the flint and hatchet are kept', () => {
-  const s = S.createGameState(WORLD);
+  const s = S.createGameState(WORLD3);
   Object.assign(s.satchel, { tinder: 3, kindling: 2, fuel: 1, flint: 1, cabin: 3, hatchet: 1 });
-  S.markFireLit(s, 0, 'teepee', RULES);
+  S.markFireLit(s, 0, 'teepee', RULES3);
   assert.deepEqual([s.satchel.tinder, s.satchel.kindling, s.satchel.fuel, s.satchel.flint, s.satchel.cabin], [2, 1, 0, 1, 3]);
   S.markFireOut(s);
-  S.markFireLit(s, 0, 'cabin', RULES);
+  S.markFireLit(s, 0, 'cabin', RULES3);
   assert.equal(s.satchel.tinder, 1);
   assert.equal(s.satchel.kindling, 0);
   assert.equal(s.satchel.cabin, 0);
   assert.equal(s.satchel.flint, 1);
   S.markFireOut(s);
-  S.markFireLit(s, 0, 'torch', RULES);
+  S.markFireLit(s, 0, 'torch', RULES3);
   assert.equal(s.satchel.tinder, 0);
   assert.equal(s.satchel.hatchet, 1, 'the hatchet is a tool: never used up');
   assert.equal(s.satchel.flint, 1);
 });
 
 test("leftover extras still give their bonus to the next fire (each bonus capped)", () => {
-  const s = S.createGameState(WORLD);
+  const s = S.createGameState(WORLD3);
   Object.assign(s.satchel, { tinder: 3, kindling: 1, fuel: 1, flint: 1 });
-  S.markFireLit(s, 0, 'teepee', RULES);
+  S.markFireLit(s, 0, 'teepee', RULES3);
   S.markFireOut(s);
   Object.assign(s.satchel, { kindling: 1, cabin: 3 });
-  const plain = createFire(game(), RULES, FIRE, 'cabin');
-  const left = createFire(s, RULES, FIRE, 'cabin');
+  const plain = createFire(game(), RULES3, FIRE, 'cabin');
+  const left = createFire(s, RULES3, FIRE, 'cabin');
   assert.ok(left.sparkWindow > plain.sparkWindow, 'the extra tinder carried over');
 });
 
 test('lighting the teepee learns the flame skill (area unlocking unchanged)', () => {
-  const s = S.createGameState(WORLD);
-  S.markFireLit(s, 0, 'teepee', RULES);
+  const s = S.createGameState(WORLD3);
+  S.markFireLit(s, 0, 'teepee', RULES3);
   assert.equal(s.skills.flame, true);
   S.markFireOut(s);
   s.viewId = 'a1-clearing';
-  assert.equal(S.exitsOf({ ...s }, { ...WORLD, oneForest: false }).forward, 'a2-start', 'in the full game the way to area 2 opens once the teepee is out');
+  assert.equal(S.exitsOf({ ...s }, { ...WORLD3, oneForest: false }).forward, 'a2-start', 'in the full game the way to area 2 opens once the teepee is out');
 });
 
 test('a burning torch holds the clearing and the wisp points to the tea; it is never put out', () => {
-  const s = S.createGameState(WORLD);
+  const s = S.createGameState(WORLD3);
   s.viewId = 'a1-clearing';
-  for (const t of ['teepee', 'cabin']) { S.markFireLit(s, 0, t, RULES); S.markFireOut(s); }
-  S.markFireLit(s, 0, 'torch', RULES);
-  assert.deepEqual(S.exitsOf(s, WORLD), {});
-  assert.deepEqual(S.guide(s, WORLD, RULES), { tea: true });
+  for (const t of ['teepee', 'cabin']) { S.markFireLit(s, 0, t, RULES3); S.markFireOut(s); }
+  S.markFireLit(s, 0, 'torch', RULES3);
+  assert.deepEqual(S.exitsOf(s, WORLD3), {});
+  assert.deepEqual(S.guide(s, WORLD3, RULES3), { tea: true });
 });
 
 // --- the world ---------------------------------------------------------------------
 
 test('the long straight sticks lie in the root hollow and the hatchet at the creek (both dead ends)', () => {
   const sticks = items().filter((it) => it.role === 'cabin');
-  assert.ok(sticks.length >= RULES.fireNeeds.cabin.cabin && sticks.length <= 3);
+  assert.ok(sticks.length >= RULES3.fireNeeds.cabin.cabin && sticks.length <= 3);
   for (const it of sticks) {
     assert.equal(it.view, 'a1-hollow');
     assert.deepEqual([it.art].flat(), ['cabin-stick', 'stick']);
@@ -308,17 +315,17 @@ test('the long straight sticks lie in the root hollow and the hatchet at the cre
 });
 
 test('the world holds enough of every role for all three fires', () => {
-  assert.deepEqual(validateWorld(WORLD), []);
-  const bad = structuredClone(WORLD);
+  assert.deepEqual(validateWorld(WORLD3, { rules: RULES3 }), []);
+  const bad = structuredClone(WORLD3);
   bad.views['a1-hollow'].items = bad.views['a1-hollow'].items.filter((it) => it.role !== 'cabin');
-  assert.ok(validateWorld(bad).some((e) => e.includes('cabin')));
+  assert.ok(validateWorld(bad, { rules: RULES3 }).some((e) => e.includes('cabin')));
 });
 
 test('following the wisp alone builds all three fires, putting out the first two, and ends at the tea', () => {
-  const s = S.createGameState(WORLD);
+  const s = S.createGameState(WORLD3);
   const out = [];
   for (let steps = 0; steps < 600; steps++) {
-    const g = S.guide(s, WORLD, RULES);
+    const g = S.guide(s, WORLD3, RULES3);
     assert.ok(g, `the wisp gave up in ${s.viewId}`);
     if (g.tea) {
       assert.deepEqual(s.firesBuilt, ['teepee', 'cabin', 'torch']);
@@ -326,13 +333,13 @@ test('following the wisp alone builds all three fires, putting out the first two
       assert.equal(s.satchel.hatchet, 1);
       return;
     }
-    if (g.item) assert.ok(S.gather(s, WORLD, g.item.id));
-    else if (g.dir) assert.ok(S.move(s, WORLD, g.dir), `${s.viewId} ${g.dir}`);
+    if (g.item) assert.ok(S.gather(s, WORLD3, g.item.id));
+    else if (g.dir) assert.ok(S.move(s, WORLD3, g.dir), `${s.viewId} ${g.dir}`);
     else if (g.putOut) { out.push(s.fireType); S.markFireOut(s); }
     else if (g.clearing) {
-      const type = S.nextFire(s, RULES);
-      assert.deepEqual(S.missingFireRoles(s, RULES), [], `the wisp sent you to build the ${type} without its materials`);
-      S.markFireLit(s, 0, type, RULES);
+      const type = S.nextFire(s, RULES3);
+      assert.deepEqual(S.missingFireRoles(s, RULES3), [], `the wisp sent you to build the ${type} without its materials`);
+      S.markFireLit(s, 0, type, RULES3);
     } else assert.fail(JSON.stringify(g));
   }
   assert.fail('did not finish in 600 steps');
@@ -351,4 +358,14 @@ test("the new pieces are registered for the user's cut-outs (cabin stick, torch 
   }
   assert.equal(PIECES['cabin-stick'].upright, true);
   assert.equal(PIECES['torch-log'].upright, true);
+});
+
+test('the Campfire Pack: two fires (teepee, then the Swedish torch); the wisp alone leads through both to the tea', () => {
+  assert.deepEqual(RULES.fireOrder, ['teepee', 'torch']);
+  assert.deepEqual(validateWorld(WORLD, { rules: RULES }), []);
+  assert.ok(!Object.values(WORLD.views).some((v) => v.items.some((it) => it.role === 'cabin')), 'no straight sticks on the walk');
+  const s = S.createGameState(WORLD);
+  S.markFireLit(s, 0, 'teepee', RULES);
+  S.markFireOut(s);
+  assert.equal(S.nextFire(s, RULES), 'torch');
 });

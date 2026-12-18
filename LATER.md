@@ -24,6 +24,7 @@ These ideas were deliberately left out to fit the 5-day jam. Revisit them after 
 - Explaining the mystery (it stays unexplained on purpose)
 
 ## Cut to ship the jam (2026-12-18)
+- The log cabin fire: built and tested; put 'cabin' back in `RULES.fireOrder` and its straight sticks in `world.js`.
 - The pine needles (a third tinder) and the flower on the worn path: dropped so the jam game ships; bring them back with their cut-outs.
 - Phone polish: the jam build targets desktop browsers first.
 
