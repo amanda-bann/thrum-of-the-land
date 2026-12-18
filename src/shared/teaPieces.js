@@ -10,7 +10,7 @@
 // Settings: TEA in src/config/tuning.js.
 import Phaser from 'phaser';
 import { TEA, FIRE, DEPTH, GLOW_TEXTURE } from '../config/tuning.js';
-import { GREY, FIRE_LIGHT, MINT_TAG, MINT_LEAF, MINT_TEA } from '../config/palette.js';
+import { GREY, FIRE_LIGHT, MINT_TAG, MINT_LEAF, MINT_TEA, MUG_LOOKS } from '../config/palette.js';
 import { FireView } from './FireView.js';
 import { fireLook } from '../core/fireLook.js';
 import { TEX_GLOW, ensureGlowTexture } from './glowTexture.js';
@@ -81,16 +81,7 @@ export function makeKettle(scene, depth) {
     height = img.displayHeight;
   } else {
     const g = scene.add.graphics();
-    // The handle (bail), the body, the lid and its knob, the spout.
-    g.lineStyle(3, GREY.overlay, 1).beginPath();
-    g.arc(0, bodyTop + 4, w * 0.42, Math.PI * 1.05, Math.PI * 1.95, false);
-    g.strokePath();
-    g.fillStyle(GREY.tool, 1);
-    g.fillPoints([{ x: -w * 0.36, y: bodyTop }, { x: w * 0.36, y: bodyTop }, { x: w / 2, y: bodyTop + h * 0.75 },
-      { x: w * 0.42, y: bodyTop + h }, { x: -w * 0.42, y: bodyTop + h }, { x: -w / 2, y: bodyTop + h * 0.75 }], true);
-    g.fillStyle(GREY.shovel, 1).fillEllipse(0, bodyTop, w * 0.72, 10).fillCircle(0, bodyTop - 6, 5);
-    g.fillStyle(GREY.tool, 1).fillPoints([{ x: w * 0.42, y: bodyTop + h * 0.45 }, { x: w * 0.48, y: bodyTop + h * 0.7 },
-      { x: spout.x, y: spout.y - 2 }, { x: spout.x + 2, y: spout.y + 4 }], true);
+    drawEnamelKettle(g, w, h, bodyTop, spout);
     c.add(g);
   }
   // The tea bag's tag: a thin string out from under the lid, over the rim, and the small light mint green paper tag at
@@ -115,6 +106,57 @@ export function makeKettle(scene, depth) {
   };
 }
 
+// The kettle drawn in code, gouache-like (the user, 2026-12-18): a camp kettle in the same speckled blue enamel as the
+// mug, flat shapes with a few brushy light and dark streaks, soot darkening the bottom, firelight on the side that faces
+// the fire, a domed lid with a knob, a wire bail and a spout. (0, 0) is the bail's top centre; bodyTop is the shoulder.
+function drawEnamelKettle(g, w, h, bodyTop, spout) {
+  const E = MUG_LOOKS.blue;
+  const top = bodyTop, foot = bodyTop + h;
+  // The body: narrow shoulders sloping out to a wide, rounded bottom.
+  const body = [];
+  const prof = [[0, 0.34], [0.12, 0.4], [0.3, 0.46], [0.55, 0.5], [0.8, 0.5], [0.93, 0.47], [1, 0.42]];
+  for (const [v, r] of prof) body.push({ x: r * w, y: top + v * h });
+  for (const [v, r] of [...prof].reverse()) body.push({ x: -r * w, y: top + v * h });
+  // The spout first (behind the body's edge): from low on the right, curving up and out.
+  g.fillStyle(E.side, 1).fillPoints([{ x: w * 0.4, y: top + h * 0.42 }, { x: w * 0.47, y: top + h * 0.72 },
+    { x: spout.x + 3, y: spout.y + 5 }, { x: spout.x, y: spout.y - 3 }], true);
+  g.fillStyle(E.rim, 1).fillCircle(spout.x + 1, spout.y + 1, 3);
+  g.fillStyle(E.side, 1).fillPoints(body, true);
+  // Brush streaks along the curve: a few lighter, a few darker, soft-edged by low alpha (the gouache look).
+  const streak = (x0, y0, x1, y1, x2, y2, width, color, alpha) => {
+    const c = new Phaser.Curves.QuadraticBezier(new Phaser.Math.Vector2(x0, y0), new Phaser.Math.Vector2(x1, y1), new Phaser.Math.Vector2(x2, y2));
+    g.lineStyle(width, color, alpha).strokePoints(c.getPoints(12), false);
+  };
+  const light = 0x3d5f86, dark = 0x0d1726;
+  streak(-w * 0.28, top + h * 0.1, -w * 0.36, top + h * 0.5, -w * 0.3, top + h * 0.88, 7, light, 0.35);
+  streak(-w * 0.12, top + h * 0.08, -w * 0.16, top + h * 0.45, -w * 0.1, top + h * 0.86, 5, light, 0.22);
+  streak(w * 0.08, top + h * 0.12, w * 0.12, top + h * 0.5, w * 0.06, top + h * 0.9, 6, dark, 0.3);
+  streak(w * 0.3, top + h * 0.1, w * 0.4, top + h * 0.5, w * 0.34, top + h * 0.9, 6, dark, 0.35);
+  streak(-w * 0.4, top + h * 0.62, 0, top + h * 0.7, w * 0.42, top + h * 0.6, 4, light, 0.15);
+  // A few white enamel speckles (a fixed scatter).
+  let seed = 5;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  for (let i = 0; i < 26; i++) {
+    const v = 0.08 + rnd() * 0.84, r = 0.34 + (0.5 - 0.34) * Math.min(1, v * 1.8);
+    g.fillStyle(E.speckle, 0.25 + rnd() * 0.3).fillCircle((rnd() * 2 - 1) * r * w * 0.92, top + v * h, 0.7 + rnd() * 1.1);
+  }
+  // Soot round the bottom, then firelight on the right-hand side (toward the fire).
+  g.fillStyle(0x05080c, 0.55).fillPoints([{ x: -w * 0.5, y: top + h * 0.74 }, { x: w * 0.5, y: top + h * 0.74 },
+    { x: w * 0.42, y: foot }, { x: -w * 0.42, y: foot }], true);
+  streak(w * 0.4, top + h * 0.15, w * 0.5, top + h * 0.45, w * 0.44, top + h * 0.78, 4, FIRE_LIGHT.heart, 0.28);
+  // The lid: a low dome with a darker rim and a knob; then the wire bail over the top.
+  g.fillStyle(E.rim, 1).fillEllipse(0, top + 1, w * 0.7, 9);
+  g.fillStyle(E.side, 1).fillEllipse(0, top - 2, w * 0.5, 10);
+  streak(-w * 0.18, top - 4, 0, top - 7, w * 0.16, top - 4, 3, light, 0.35);
+  g.fillStyle(E.rim, 1).fillCircle(0, top - 8, 4.5);
+  g.lineStyle(2.5, GREY.overlay, 1).beginPath();
+  g.arc(0, top + 4, w * 0.4, Math.PI * 1.05, Math.PI * 1.95, false);
+  g.strokePath();
+  g.lineStyle(1, FIRE_LIGHT.heart, 0.3).beginPath();
+  g.arc(0, top + 4, w * 0.4, Math.PI * 1.55, Math.PI * 1.9, false);
+  g.strokePath();
+}
+
 // A tiny mint leaf: a pointed oval with a darker centre vein, centred at (x, y), len long, turned by deg.
 function drawMintLeaf(g, x, y, len, deg) {
   const a = Phaser.Math.DegToRad(deg), ca = Math.cos(a), sa = Math.sin(a);
@@ -133,10 +175,15 @@ export function makeCup(scene, depth) {
   const u = TEA.cup;
   const c = scene.add.container(u.x, u.y).setDepth(depth); // (0, 0) is the cup's foot
   const g = scene.add.graphics();
-  g.fillStyle(GREY.shovel, 1).fillPoints([{ x: -u.w / 2, y: -u.h }, { x: u.w / 2, y: -u.h }, { x: u.w * 0.38, y: 0 }, { x: -u.w * 0.38, y: 0 }], true);
-  g.lineStyle(4, GREY.shovel, 1).beginPath().arc(u.w / 2, -u.h * 0.55, u.h * 0.22, -Math.PI / 2, Math.PI / 2, false).strokePath();
+  // The same speckled blue enamel as the held mug and the kettle (the user, 2026-12-18).
+  const E = MUG_LOOKS.blue;
+  g.fillStyle(E.side, 1).fillPoints([{ x: -u.w / 2, y: -u.h }, { x: u.w / 2, y: -u.h }, { x: u.w * 0.38, y: 0 }, { x: -u.w * 0.38, y: 0 }], true);
+  let seed = 9;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  for (let i = 0; i < 14; i++) g.fillStyle(E.speckle, 0.3 + rnd() * 0.3).fillCircle((rnd() - 0.5) * u.w * 0.8, -u.h * (0.1 + rnd() * 0.8), 0.6 + rnd());
+  g.lineStyle(4, E.side, 1).beginPath().arc(u.w / 2, -u.h * 0.55, u.h * 0.22, -Math.PI / 2, Math.PI / 2, false).strokePath();
   const tea = scene.add.ellipse(0, -u.h, u.w * 0.9, 9, MINT_TEA).setScale(0);
-  const rim = scene.add.ellipse(0, -u.h, u.w, 10).setStrokeStyle(2, GREY.tool, 1);
+  const rim = scene.add.ellipse(0, -u.h, u.w, 10).setStrokeStyle(2, MUG_LOOKS.blue.rim, 1);
   c.add([g, tea, rim]);
   return {
     root: c,
