@@ -95,8 +95,15 @@ function ensureFlameTexture(scene) {
 function roundLogTexture(scene, srcKey, topH) {
   const key = `${srcKey}-round`;
   if (scene.textures.exists(key)) return scene.textures.get(key).customData;
-  const src = scene.textures.get(srcKey).getSourceImage();
-  const half = src.width, ch = src.height, cw = half * 2;
+  const orig = scene.textures.get(srcKey).getSourceImage();
+  const half = orig.width, ch = orig.height, cw = half * 2;
+  // The photo stood the other way up (the user, 2026-12-18): flip it top to bottom first.
+  const src = document.createElement('canvas');
+  src.width = half; src.height = ch;
+  const sc = src.getContext('2d');
+  // Leave out the photo's angled cut end (its top ~8%): at the bottom it would notch the seam (the round top replaces it).
+  const cut = Math.round(ch * 0.08);
+  sc.translate(0, ch); sc.scale(1, -1); sc.drawImage(orig, 0, cut, half, ch - cut, 0, 0, half, ch);
   const ry = (cw * topH) / 2;
   const tex = scene.textures.createCanvas(key, cw, ch + ry);
   const c = tex.getContext();
@@ -125,7 +132,7 @@ function roundLogTexture(scene, srcKey, topH) {
   const probe = document.createElement('canvas');
   probe.width = half; probe.height = Math.max(1, Math.round(ch * 0.06));
   const pc = probe.getContext('2d');
-  pc.drawImage(src, 0, 0, half, probe.height, 0, 0, half, probe.height);
+  pc.drawImage(orig, 0, 0, half, probe.height, 0, 0, half, probe.height); // the photo's own cut end
   const d = pc.getImageData(0, 0, half, probe.height).data;
   let r = 0, gg = 0, b = 0, n = 0;
   for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) { r += d[i]; gg += d[i + 1]; b += d[i + 2]; n++; }
