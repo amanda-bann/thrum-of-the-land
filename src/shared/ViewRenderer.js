@@ -235,7 +235,7 @@ function addExitGlow(scene, add, e, w) {
 }
 
 // The outline label for a role, where its name isn't what you'd call the thing.
-const ROLE_LABEL = { cabin: 'straight sticks' };
+const ROLE_LABEL = { cabin: 'straight sticks', hatchet: 'axe' }; // players see axe (the user, 2026-12-18)
 
 // Outlines of the fire roles still missing, in a row above the clearing target.
 export function drawMissingOutlines(scene, roles) {

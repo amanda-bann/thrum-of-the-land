@@ -74,7 +74,7 @@ export const WORLD = {
         item('a1-flint', 'flint', 'glinting flint', 1212, 648, { hidden: true, art: 'flint', size: 0.45 }),
         item('a1-pebble', 'curiosity', 'quartz crystal', 430, 440, { art: 'quartz' }),
         // The Swedish torch's hatchet (design 2026-12-18, section 3): a tool, kept in the satchel, never used up.
-        item('a1-hatchet', 'hatchet', 'hatchet', 210, 655, { art: 'hatchet' }),
+        item('a1-hatchet', 'hatchet', 'axe', 210, 655, { art: 'hatchet' }),
       ],
         // Painted art (2026-12-18): the water bends away into the bushes; a dead end, so only the way back, at the
         // bottom. The wisp waits on the pale gravel bar; the quartz and hatchet lie on the gravel bank at the left,

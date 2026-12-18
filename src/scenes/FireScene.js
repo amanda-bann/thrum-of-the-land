@@ -78,7 +78,7 @@ const TYPE_HINTS = {
   },
   torch: {
     stand: 'tap the log to stand it on end in the ring',
-    split: 'tap the hatchet',
+    split: 'tap the axe', // the player-facing word is axe (the user, 2026-12-18); the code keeps 'hatchet'
     cut: 'tap the log to split it',
     twine: 'tap to bind the pieces with twine',
     tinder: 'tap to tuck the tinder into the middle of the cross',
