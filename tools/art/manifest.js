@@ -9,6 +9,9 @@ import { PIECE_RES } from '../../src/config/tuning.js';
 // turns a long piece (the photos lie on their side) so it stands, as FireView expects: `height` is then its length.
 // `lift` (0..1) brings a graded piece part way back toward its own colour, so it stands out.
 // The page quietly skips any piece whose file is missing. Heights are the drawn size in a 520-px-wide ring at 1280x720.
+// raw-art/ tidied 2026-12-18: the walk paintings live in raw-art/paintings/. The forest edge's and first clearing's
+// Firefly originals (below) aren't in raw-art/ any more; their prepared images in public/assets/art/ are what the game
+// uses. To re-prepare either, put its original back at the path given (or point `source` at it).
 export const ART = {
   'a1-edge': {
     // The forest edge, where the walk starts: the style key, restyled with Firefly + Gemini 3.1 from the user's
@@ -28,31 +31,31 @@ export const ART = {
   // ground and the view's feature and drop most of the sky (the night grade darkens what's left).
   'a1-path': {
     // The worn path, from IMG_2085: the big trunk at left, the path climbing from the bottom, the conifers right.
-    source: 'raw-art/worn-path.png',
+    source: 'raw-art/paintings/worn-path.png',
     sourceSize: { w: 2752, h: 1536 },
     crop: { x: 136, y: 294, w: 2208, h: 1242 },
   },
   'a1-fir': {
     // The lichen-hung fir, from IMG_1240: looking up into the tree, so no ground. The whole width, the bottom 75%.
-    source: 'raw-art/lichen-hung-fir.png',
+    source: 'raw-art/paintings/lichen-hung-fir.png',
     sourceSize: { w: 2400, h: 1792 },
     crop: { x: 0, y: 442, w: 2400, h: 1350 },
   },
   'a1-glade': {
     // The pine glade, from IMG_0711: the whole width, the cone-strewn floor, the top of the canopy dropped.
-    source: 'raw-art/pine-glade.png',
+    source: 'raw-art/paintings/pine-glade.png',
     sourceSize: { w: 4800, h: 3584 },
     crop: { x: 0, y: 884, w: 4800, h: 2700 },
   },
   'a1-stream': {
     // The stream bed, from IMG_4903 (a tall painting): a band across the water bending away and the gravel bank.
-    source: 'raw-art/dry-stream-bed.png',
+    source: 'raw-art/paintings/dry-stream-bed.png',
     sourceSize: { w: 1536, h: 2752 },
     crop: { x: 0, y: 1300, w: 1536, h: 864 },
   },
   'a1-hollow': {
     // The root hollow, from IMG_2921: the boulders, the fallen logs and the open dirt; most of the sky dropped.
-    source: 'raw-art/root-hollow.png',
+    source: 'raw-art/paintings/root-hollow.png',
     sourceSize: { w: 2752, h: 1536 },
     crop: { x: 176, y: 186, w: 2400, h: 1350 },
   },
